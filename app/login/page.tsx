@@ -17,10 +17,14 @@ export default function LoginPage() {
     );
   }, []);
 
-  function continueToOtp() {
-    const callback = window.location.origin + "/api/auth/callback";
-    const account = "https://lumbwadigital-ai.vercel.app/account?returnTo=" + encodeURIComponent(callback);
-    window.location.assign(account);
+  async function continueToOtp() {
+    setError("");
+    try {
+      const response = await fetch("/api/auth/sso/start", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok || !data.ok || !data.loginUrl) throw new Error("Imeshindikana kuanzisha kuingia. Jaribu tena.");
+      window.location.assign(data.loginUrl);
+    } catch (e) { setError(e instanceof Error ? e.message : "Jaribu tena."); }
   }
 
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24,background:"#07111f",color:"#f5f7fb",fontFamily:"Arial,sans-serif"}}>
