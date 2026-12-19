@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createMasterSession, masterSessionCookie, clearMasterSessionCookie } from "../../../../lib/master-session";
+import { createMasterSession, masterSessionCookie } from "../../../../lib/master-session";
 
 export const runtime = "nodejs";
 
