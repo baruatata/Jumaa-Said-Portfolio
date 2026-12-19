@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createMasterSession, masterSessionCookie } from "@/lib/master-session";
+import { createMasterSession, masterSessionCookie } from "../../../../lib/master-session";
 
 export const runtime = "nodejs";
 
