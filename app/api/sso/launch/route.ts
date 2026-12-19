@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { readMasterSession } from "@/lib/master-session";
+import { readMasterSession } from "../../../../lib/master-session";
 
 export const runtime = "nodejs";
 
