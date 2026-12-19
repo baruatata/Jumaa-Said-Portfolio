@@ -144,8 +144,13 @@ export default function Home() {
         </div>
 
         <div className="portrait">
+          <img
+            className="portraitImage"
+            src="/jumaa-said-portrait.svg"
+            alt="Jumaa Said"
+          />
+          <div className="portraitShade" />
           <div className="rings" />
-          <div className="initials">JS</div>
           <div className="portraitnote">
             CREATIVE MIND
             <br />
