@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, CheckCircle2, Layers3, Zap, ShieldCheck, Globe2, ChevronDown } from "lucide-react";
+import { Menu, X, ArrowUpRight, Workflow, Smartphone, Palette, Mail, CheckCircle2, Layers3, Zap, ShieldCheck, Globe2, ChevronDown } from "lucide-react";
 
 const services = [
   { title: "Websites & Platforms", text: "Tovuti za kisasa na mifumo ya kidijitali inayorahisisha kazi za biashara.", Icon: Globe2 },
@@ -18,7 +18,7 @@ const outcomes = [
   ["Uzoefu bora", "Tovuti na bidhaa zinazompa mtumiaji njia rahisi ya kupata anachohitaji.", Layers3],
   ["Usalama na uthabiti", "Tunazingatia ubora wa utekelezaji, ulinzi na matumizi ya muda mrefu.", ShieldCheck],
   ["Ukuaji wa kidijitali", "Suluhisho zinazosaidia biashara kufikia wateja na fursa zaidi.", Globe2],
-];
+] as const;
 const faqs = [
   ["Lumbwa Digital inatoa huduma gani?", "Tunatoa huduma za utengenezaji wa website, mifumo ya biashara, apps, AI automation na ubunifu wa kidijitali."],
   ["Je, mnaweza kutengeneza mfumo kulingana na mahitaji yangu?", "Ndiyo. Tunaanza kwa kuelewa changamoto na mahitaji yako, kisha tunapanga na kujenga suluhisho linalokufaa."],
