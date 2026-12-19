@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Menu,
@@ -82,6 +82,23 @@ const navigation = [
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  useEffect(() => {
+    const items = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -35px 0px" }
+    );
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <main>
       <header className="nav">
@@ -161,8 +178,8 @@ export default function Home() {
       </div>
 
       <section className="section" id="about">
-        <div className="tag">01 / KUHUSU MIMI</div>
-        <div className="twocol">
+        <div className="tag reveal">01 / KUHUSU MIMI</div>
+        <div className="twocol reveal">
           <h2>
             Mawazo makubwa.
             <br />
@@ -185,8 +202,8 @@ export default function Home() {
       </section>
 
       <section className="section alt" id="skills">
-        <div className="tag">02 / UJUZI WANGU</div>
-        <div className="heading">
+        <div className="tag reveal">02 / UJUZI WANGU</div>
+        <div className="heading reveal">
           <h2>
             Vitu ninavyofanya
             <br />
@@ -194,7 +211,7 @@ export default function Home() {
           </h2>
           <p>Ubunifu, teknolojia na uelewa wa mahitaji ya biashara vikifanya kazi pamoja.</p>
         </div>
-        <div className="skills">
+        <div className="skills reveal">
           {skills.map((skill, index) => (
             <div key={skill}>
               <small>{String(index + 1).padStart(2, "0")}</small>
@@ -206,7 +223,7 @@ export default function Home() {
       </section>
 
       <section className="section" id="projects">
-        <div className="tag">03 / MIRADI TEULE</div>
+        <div className="tag reveal">03 / MIRADI TEULE</div>
         <div className="heading">
           <h2>
             Kazi zinazozungumza
@@ -215,7 +232,7 @@ export default function Home() {
           </h2>
           <p>Baadhi ya bidhaa na mifumo ya kidijitali niliyoshiriki kuijenga.</p>
         </div>
-        <div className="projects">
+        <div className="projects reveal">
           {projects.map((project, index) => (
             <article key={project.name}>
               <small>
@@ -233,7 +250,7 @@ export default function Home() {
       </section>
 
       <section className="section alt" id="services">
-        <div className="tag">04 / HUDUMA</div>
+        <div className="tag reveal">04 / HUDUMA</div>
         <div className="heading">
           <h2>
             Naweza kukusaidia
@@ -242,7 +259,7 @@ export default function Home() {
           </h2>
           <p>Suluhisho za vitendo kwa watu, biashara na mawazo yanayotaka kukua.</p>
         </div>
-        <div className="services">
+        <div className="services reveal">
           {services.map(({ icon: Icon, title, description }, index) => (
             <article key={title}>
               <small>{String(index + 1).padStart(2, "0")}</small>
@@ -255,8 +272,8 @@ export default function Home() {
       </section>
 
       <section className="contact" id="contact">
-        <div className="tag">05 / MAWASILIANO</div>
-        <small>UNA WAZO AU MRADI?</small>
+        <div className="tag reveal">05 / MAWASILIANO</div>
+        <small className="reveal">UNA WAZO AU MRADI?</small>
         <h2>
           TUUNDE KITU
           <br />
