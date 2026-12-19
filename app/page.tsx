@@ -113,7 +113,12 @@ export default function Home() {
       </header>
 
       <section className="hero" id="home">
-        <div className="glow" />
+        <img
+          className="heroPortrait"
+          src="/jumaa-said-portrait.svg"
+          alt="Jumaa Said"
+        />
+        <div className="heroOverlay" />
         <div className="herotxt">
           <div className="eyebrow">
             <i /> KARIBU KWENYE PORTFOLIO YANGU
@@ -123,44 +128,29 @@ export default function Home() {
             Jumaa Said<span>.</span>
           </h1>
           <h2>
-            Najenga <em>uzoefu wa kidijitali</em>
-            <br />
-            unaobadilisha mawazo kuwa uhalisia.
+            Digital Creator &amp; <em>Web Developer</em>
           </h2>
           <p>
-            Digital Creator, Web Developer na Entrepreneur. Ninaunganisha ubunifu na
-            teknolojia kutengeneza suluhisho zenye manufaa.
+            Ninaunganisha ubunifu na teknolojia kutengeneza suluhisho za kidijitali
+            zinazosaidia watu na biashara kukua.
           </p>
-          <div className="actions">
-            <a className="btn" href="#projects">
-              Tazama kazi zangu <ArrowUpRight size={17} />
+          <div className="heroBook">
+            <h3>Book a call</h3>
+            <p>Tuongee kuhusu wazo lako, biashara au mradi wa kidijitali.</p>
+            <a
+              className="btn"
+              href="https://wa.me/255717001506?text=Habari%20Jumaa%2C%20ningependa%20kupanga%20mazungumzo%20kuhusu%20mradi"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Book a call <ArrowUpRight size={18} />
             </a>
-            <a href="#about">Nifahamu zaidi ↓</a>
           </div>
           <div className="meta">
             <span>01 · Tanzania</span>
             <span>02 · Founder, Lumbwa Digital</span>
           </div>
         </div>
-
-        <div className="portrait">
-          <img
-            className="portraitImage"
-            src="/jumaa-said-portrait.svg"
-            alt="Jumaa Said"
-          />
-          <div className="portraitShade" />
-          <div className="rings" />
-          <div className="portraitnote">
-            CREATIVE MIND
-            <br />
-            DIGITAL BUILDER
-          </div>
-          <div className="float">
-            <Sparkles size={17} /> Ideas into <b>Digital reality.</b>
-          </div>
-        </div>
-
         <div className="scroll">
           SCROLL TO EXPLORE <ChevronDown size={14} />
         </div>
