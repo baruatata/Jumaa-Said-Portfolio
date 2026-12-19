@@ -1,1 +1,297 @@
-"use client";import{useEffect,useState}from"react";import{Menu,X,Sun,Moon,ArrowUpRight,Code2,Workflow,Smartphone,Palette,Mail,CalendarDays}from"lucide-react";const S=[["Web Development","Tovuti na mifumo ya biashara.",Code2],["AI Automation","Workflows janja.",Workflow],["Digital Products","Bidhaa za kidijitali.",Smartphone],["Graphic Design","Utambulisho wa chapa.",Palette]],P=[["MakaziFlow","Mfumo wa nyumba na wapangaji.","https://makaziflow.vercel.app"],["Youflix Tanzania","Jukwaa la video.","https://youflixtz.vercel.app"],["Maarifabooks","Vitabu vya kidijitali.","https://maarifabooks.vercel.app"]];export default function Home(){const[m,M]=useState(false),[d,D]=useState(true),[heroImage,H]=useState("");useEffect(()=>{fetch("/jumaa-said-hero.b64").then(r=>r.ok?r.text():"").then(x=>{if(x.trim())H(x.trim())}).catch(()=>{});let a=[...document.querySelectorAll('.r')],o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');o.unobserve(e.target)}}));a.forEach(x=>o.observe(x));return()=>o.disconnect()},[]);return <main className={d?'site':'site light'}><header><b>LD　JUMAA<span>SAID</span></b><nav className={m?'open':''}>{['Home','About','Services','Projects','Contact'].map(x=><a href={'#'+x.toLowerCase()} onClick={()=>M(false)} key={x}>{x}</a>)}</nav><button onClick={()=>D(!d)}>{d?<Sun/>:<Moon/>}</button><button className='mob' onClick={()=>M(!m)}>{m?<X/>:<Menu/>}</button></header><section id='home' className='hero'><div className="photo" style={heroImage?{backgroundImage:`url("data:image/jpeg;base64,${heroImage}")`}:undefined}/><div className='shade'/><article><small>CEO & MANAGER · LUMBWA DIGITAL</small><p>Habari, mimi ni Jumaa Said</p><h1>Building Digital<br/><i>Experiences</i> That Matter.</h1><p className='lead'>Ninabuni mifumo ya kidijitali, tovuti na suluhisho janja zinazosaidia biashara kukua.</p><a className='cta' href='#contact'><CalendarDays/> Book a Call <ArrowUpRight/></a><p className='scroll'>SCROLL TO EXPLORE ↓</p></article><label className='avail'>● Available for projects</label></section><section id='about' className='sec'><small className='r'>01 — ABOUT ME</small><div className='grid'><h2 className='r'>Technology meets<br/><i>creative thinking.</i></h2><div className='r'><p>Mimi ni Jumaa Said, CEO & Manager wa Lumbwa Digital. Natumia teknolojia kutatua changamoto za watu na biashara.</p><p>Ninaunganisha ubunifu na teknolojia kujenga bidhaa za kidijitali zenye matumizi halisi.</p><a href='#contact'>Tuzungumze ↗</a></div></div></section><section id='services' className='sec alt'><small className='r'>02 — WHAT I DO</small><h2 className='r'>Services built for<br/><i>what’s next.</i></h2><div className='cards'>{S.map(([t,q,I])=><div className='card r' key={t as string}><I/><h3>{t as string}</h3><p>{q as string}</p></div>)}</div></section><section id='projects' className='sec'><small className='r'>03 — SELECTED WORK</small><h2 className='r'>Projects I’m<br/><i>proud of.</i></h2>{P.map((x,i)=><a className='work r' href={x[2]} target='_blank' key={x[0]}><small>0{i+1}</small><div><h3>{x[0]}</h3><p>{x[1]}</p></div><ArrowUpRight/></a>)}</section><section className='banner r'><small>HAVE A PROJECT IN MIND?</small><h2>Let’s make something<br/><i>meaningful.</i></h2><a className='cta' href='#contact'>Book a Call <ArrowUpRight/></a></section><section id='contact' className='sec'><small className='r'>04 — GET IN TOUCH</small><div className='grid'><h2 className='r'>Let’s start a<br/><i>conversation.</i></h2><div className='card r'><Mail/><p>EMAIL ME</p><a href='mailto:baruatata@proton.me'>baruatata@proton.me ↗</a><hr/>Dar es Salaam, Tanzania</div></div></section><footer>JUMAA SAID <span>© {new Date().getFullYear()} · Lumbwa Digital</span><a href='#home'>Back to top ↑</a></footer></main>}
+"use client";
+
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  Menu,
+  X,
+  ChevronDown,
+  Sparkles,
+  CodeXml,
+  Smartphone,
+  Palette,
+  Layers,
+} from "lucide-react";
+
+const skills = [
+  "Web Design & Development",
+  "Next.js & React",
+  "UI / UX Design",
+  "Supabase & Databases",
+  "Digital Branding",
+  "AI & Automation",
+  "Product Thinking",
+  "Business Solutions",
+];
+
+const projects = [
+  {
+    name: "MakaziFlow",
+    type: "Rental Management System",
+    description: "Mfumo wa kusimamia nyumba, wapangaji, mikataba na malipo ya kodi.",
+    stack: "Next.js · Supabase",
+    url: "https://makaziflow.vercel.app",
+  },
+  {
+    name: "Youflix Tanzania",
+    type: "Digital Streaming Platform",
+    description: "Jukwaa la maudhui ya video lililolengwa kwa watazamaji wa Tanzania.",
+    stack: "Web App · Streaming",
+    url: "https://youflixtz.vercel.app",
+  },
+  {
+    name: "Maarifabooks",
+    type: "Digital Book Platform",
+    description: "Mfumo wa vitabu vya kidijitali kwa wasomaji na wapenzi wa maarifa.",
+    stack: "Digital Publishing · Books",
+    url: "#",
+  },
+];
+
+const services = [
+  {
+    icon: CodeXml,
+    title: "Web Development",
+    description: "Tovuti na mifumo ya biashara inayofanya kazi kwenye simu na kompyuta.",
+  },
+  {
+    icon: Smartphone,
+    title: "Digital Products",
+    description: "Bidhaa za kidijitali zinazorahisisha huduma na shughuli za kila siku.",
+  },
+  {
+    icon: Palette,
+    title: "Graphic Design",
+    description: "Utambulisho wa chapa, matangazo na miundo ya biashara.",
+  },
+  {
+    icon: Layers,
+    title: "Business Systems",
+    description: "Mifumo ya kusimamia wateja, mauzo na shughuli za biashara.",
+  },
+];
+
+const navigation = [
+  ["Kuhusu", "about"],
+  ["Ujuzi", "skills"],
+  ["Miradi", "projects"],
+  ["Huduma", "services"],
+  ["Mawasiliano", "contact"],
+];
+
+export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <main>
+      <header className="nav">
+        <a className="brand" href="#home">
+          JUMAA<span>SAID.</span>
+        </a>
+
+        <nav className={menuOpen ? "mobile" : ""}>
+          {navigation.map(([label, id]) => (
+            <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <a className="navcta" href="#contact">
+          Tuongee ↗
+        </a>
+
+        <button
+          className="menubtn"
+          type="button"
+          aria-label={menuOpen ? "Funga menyu" : "Fungua menyu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </header>
+
+      <section className="hero" id="home">
+        <div className="glow" />
+        <div className="herotxt">
+          <div className="eyebrow">
+            <i /> KARIBU KWENYE PORTFOLIO YANGU
+          </div>
+          <small>HABARI, MIMI NI</small>
+          <h1>
+            Jumaa Said<span>.</span>
+          </h1>
+          <h2>
+            Najenga <em>uzoefu wa kidijitali</em>
+            <br />
+            unaobadilisha mawazo kuwa uhalisia.
+          </h2>
+          <p>
+            Digital Creator, Web Developer na Entrepreneur. Ninaunganisha ubunifu na
+            teknolojia kutengeneza suluhisho zenye manufaa.
+          </p>
+          <div className="actions">
+            <a className="btn" href="#projects">
+              Tazama kazi zangu <ArrowUpRight size={17} />
+            </a>
+            <a href="#about">Nifahamu zaidi ↓</a>
+          </div>
+          <div className="meta">
+            <span>01 · Tanzania</span>
+            <span>02 · Founder, Lumbwa Digital</span>
+          </div>
+        </div>
+
+        <div className="portrait">
+          <div className="rings" />
+          <div className="initials">JS</div>
+          <div className="portraitnote">
+            CREATIVE MIND
+            <br />
+            DIGITAL BUILDER
+          </div>
+          <div className="float">
+            <Sparkles size={17} /> Ideas into <b>Digital reality.</b>
+          </div>
+        </div>
+
+        <div className="scroll">
+          SCROLL TO EXPLORE <ChevronDown size={14} />
+        </div>
+      </section>
+
+      <div className="ticker">
+        CREATIVITY　✳　TECHNOLOGY　✳　INNOVATION　✳　DIGITAL SOLUTIONS　✳　CREATIVITY
+      </div>
+
+      <section className="section" id="about">
+        <div className="tag">01 / KUHUSU MIMI</div>
+        <div className="twocol">
+          <h2>
+            Mawazo makubwa.
+            <br />
+            <em>Teknolojia yenye maana.</em>
+          </h2>
+          <div>
+            <h3>
+              Mimi ni Jumaa Said, mbunifu na mjenzi wa suluhisho za kidijitali ninayeamini
+              kuwa teknolojia inapaswa kutatua changamoto halisi.
+            </h3>
+            <p>
+              Nina shauku ya kuunda mifumo, bidhaa na uzoefu wa kidijitali unaowasaidia
+              watu na biashara kufanya zaidi. Pia ni mwanzilishi wa <b>Lumbwa Digital</b>.
+            </p>
+            <a className="link" href="#contact">
+              Fanya kazi nami ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section alt" id="skills">
+        <div className="tag">02 / UJUZI WANGU</div>
+        <div className="heading">
+          <h2>
+            Vitu ninavyofanya
+            <br />
+            <em>vizuri.</em>
+          </h2>
+          <p>Ubunifu, teknolojia na uelewa wa mahitaji ya biashara vikifanya kazi pamoja.</p>
+        </div>
+        <div className="skills">
+          {skills.map((skill, index) => (
+            <div key={skill}>
+              <small>{String(index + 1).padStart(2, "0")}</small>
+              {skill}
+              <span>↗</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" id="projects">
+        <div className="tag">03 / MIRADI TEULE</div>
+        <div className="heading">
+          <h2>
+            Kazi zinazozungumza
+            <br />
+            <em>zenyewe.</em>
+          </h2>
+          <p>Baadhi ya bidhaa na mifumo ya kidijitali niliyoshiriki kuijenga.</p>
+        </div>
+        <div className="projects">
+          {projects.map((project, index) => (
+            <article key={project.name}>
+              <small>
+                {String(index + 1).padStart(2, "0")} / {project.type}
+              </small>
+              <h3>{project.name}</h3>
+              <p>{project.description}</p>
+              <label>{project.stack}</label>
+              <a href={project.url} target="_blank" rel="noreferrer">
+                Fungua mradi <ArrowUpRight size={17} />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section alt" id="services">
+        <div className="tag">04 / HUDUMA</div>
+        <div className="heading">
+          <h2>
+            Naweza kukusaidia
+            <br />
+            <em>kujenga nini?</em>
+          </h2>
+          <p>Suluhisho za vitendo kwa watu, biashara na mawazo yanayotaka kukua.</p>
+        </div>
+        <div className="services">
+          {services.map(({ icon: Icon, title, description }, index) => (
+            <article key={title}>
+              <small>{String(index + 1).padStart(2, "0")}</small>
+              <Icon size={24} />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="contact" id="contact">
+        <div className="tag">05 / MAWASILIANO</div>
+        <small>UNA WAZO AU MRADI?</small>
+        <h2>
+          TUUNDE KITU
+          <br />
+          <em>KIKUBWA PAMOJA.</em>
+        </h2>
+        <p>
+          Ningependa kusikia kuhusu wazo lako na kuona namna tunavyoweza kulifanya liwe
+          halisi.
+        </p>
+        <a
+          className="btn"
+          href="https://wa.me/255717001506?text=Habari%20Jumaa%2C%20ningependa%20kujadili%20mradi"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Wasiliana nami WhatsApp ↗
+        </a>
+        <div className="contactfoot">
+          JUMAA SAID · TANZANIA
+          <span>FOUNDER — LUMBWA DIGITAL</span>
+        </div>
+      </section>
+
+      <footer>
+        <a className="brand" href="#home">
+          JUMAA<span>SAID.</span>
+        </a>
+        <span>© {new Date().getFullYear()} Jumaa Said. Haki zote zimehifadhiwa.</span>
+        <a href="#home">Rudi juu ↑</a>
+      </footer>
+    </main>
+  );
+}
