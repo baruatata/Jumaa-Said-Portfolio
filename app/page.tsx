@@ -81,6 +81,36 @@ const navigation = [
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingStep, setBookingStep] = useState(1);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [booking, setBooking] = useState({ name: "", business: "", email: "", phone: "", details: "", timeline: "" });
+
+  const toggleInterest = (value: string) => {
+    setInterests((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
+  };
+
+  const submitBooking = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const message = [
+      "PROFESSIONAL CONSULTATION REQUEST",
+      `Jina: ${booking.name}`,
+      `Biashara: ${booking.business}`,
+      `Email: ${booking.email}`,
+      `Simu: ${booking.phone}`,
+      `Mahitaji: ${interests.join(", ")}`,
+      `Maelezo: ${booking.details}`,
+      `Muda: ${booking.timeline}`,
+    ].join("\\n");
+    window.open(`https://wa.me/255717001506?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    setBookingOpen(false);
+    setBookingStep(1);
+  };
+
+  useEffect(() => {
+    document.body.style.overflow = bookingOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [bookingOpen]);
 
   useEffect(() => {
     const items = document.querySelectorAll(".reveal");
@@ -153,15 +183,10 @@ export default function Home() {
           </p>
           <div className="heroBook">
             <h3>Book a call</h3>
-            <p>Tuongee kuhusu wazo lako, biashara au mradi wa kidijitali.</p>
-            <a
-              className="btn"
-              href="https://wa.me/255717001506?text=Habari%20Jumaa%2C%20ningependa%20kupanga%20mazungumzo%20kuhusu%20mradi"
-              target="_blank"
-              rel="noreferrer"
-            >
+            <p>Schedule a consultation to discuss your business needs.</p>
+            <button className="btn" type="button" onClick={() => setBookingOpen(true)}>
               Book a call <ArrowUpRight size={18} />
-            </a>
+            </button>
           </div>
           <div className="meta">
             <span>01 · Tanzania</span>
@@ -297,6 +322,68 @@ export default function Home() {
         </div>
       </section>
 
+      {bookingOpen && (
+        <div className="bookingBackdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setBookingOpen(false); }}>
+          <section className="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+            <button className="bookingClose" type="button" aria-label="Close form" onClick={() => setBookingOpen(false)}><X size={25} /></button>
+            <h2 id="bookingTitle">Professional Automation Consultation</h2>
+            <p className="bookingIntro">Please provide details about your business needs to facilitate a productive consultation.</p>
+            <div className="bookingProgress">
+              <div><span>Progress</span><b>{Math.round((bookingStep / 4) * 100)}%</b></div>
+              <div className="progressTrack"><span style={{ width: `${(bookingStep / 4) * 100}%` }} /></div>
+            </div>
+            <form onSubmit={submitBooking}>
+              {bookingStep === 1 && (
+                <fieldset className="bookingFields">
+                  <legend>Select your primary areas of interest: <span>(Required - multi-select allowed)</span></legend>
+                  {["Lead generation & sales automation", "Customer support (AI chatbots, auto-replies)", "Internal operations (CRM, tasks, reports)", "Marketing automation (email, social, ads)", "Data integration (APIs, dashboards, sync systems)"].map((item) => (
+                    <label className={interests.includes(item) ? "interestOption selected" : "interestOption"} key={item}>
+                      <input type="checkbox" checked={interests.includes(item)} onChange={() => toggleInterest(item)} />
+                      <span>{item}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              {bookingStep === 2 && (
+                <fieldset className="bookingFields">
+                  <legend>Tell us about your business</legend>
+                  <label className="bookingLabel">Business / organisation name
+                    <input required value={booking.business} onChange={(e) => setBooking({ ...booking, business: e.target.value })} placeholder="Your business name" />
+                  </label>
+                  <label className="bookingLabel">What would you like to improve?
+                    <textarea required rows={4} value={booking.details} onChange={(e) => setBooking({ ...booking, details: e.target.value })} placeholder="Describe the task, challenge or process you want to automate..." />
+                  </label>
+                  <label className="bookingLabel">When would you like to start?
+                    <select required value={booking.timeline} onChange={(e) => setBooking({ ...booking, timeline: e.target.value })}>
+                      <option value="">Select a timeline</option><option>Immediately</option><option>Within 1 month</option><option>Within 3 months</option><option>Just exploring</option>
+                    </select>
+                  </label>
+                </fieldset>
+              )}
+              {bookingStep === 3 && (
+                <fieldset className="bookingFields">
+                  <legend>Your contact details</legend>
+                  <label className="bookingLabel">Full name<input required value={booking.name} onChange={(e) => setBooking({ ...booking, name: e.target.value })} placeholder="Your full name" /></label>
+                  <label className="bookingLabel">Email address<input type="email" required value={booking.email} onChange={(e) => setBooking({ ...booking, email: e.target.value })} placeholder="name@example.com" /></label>
+                  <label className="bookingLabel">Phone / WhatsApp number<input type="tel" required value={booking.phone} onChange={(e) => setBooking({ ...booking, phone: e.target.value })} placeholder="+255..." /></label>
+                </fieldset>
+              )}
+              {bookingStep === 4 && (
+                <div className="bookingReview">
+                  <h3>Review your request</h3>
+                  <p><b>Name:</b> {booking.name}</p><p><b>Business:</b> {booking.business}</p><p><b>Contact:</b> {booking.email} · {booking.phone}</p>
+                  <p><b>Interests:</b> {interests.join(", ")}</p><p><b>Needs:</b> {booking.details}</p><p><b>Timeline:</b> {booking.timeline}</p>
+                  <small>When you select Send request, WhatsApp will open with these details ready to send.</small>
+                </div>
+              )}
+              <div className="bookingActions">
+                {bookingStep > 1 && <button type="button" className="bookingBack" onClick={() => setBookingStep((step) => step - 1)}>Back</button>}
+                {bookingStep < 4 ? <button type="button" className="bookingNext" disabled={bookingStep === 1 && interests.length === 0} onClick={() => setBookingStep((step) => step + 1)}>Next</button> : <button type="submit" className="bookingNext">Send request <ArrowUpRight size={18} /></button>}
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
       <footer>
         <a className="brand" href="#home">
           JUMAA<span>SAID.</span>
