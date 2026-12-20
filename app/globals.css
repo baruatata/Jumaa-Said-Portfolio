@@ -144,3 +144,91 @@ footer>a:last-child{color:var(--orange)}
 @media(prefers-reduced-motion:reduce){
  .reveal,.reveal.visible{opacity:1;transform:none;transition:none;will-change:auto}
 }
+
+/* Light aqua and deep-green visual language from the supplied reference */
+:root{--bg:#e0f0f2;--panel:#f7f9fa;--text:#101a2b;--muted:#435064;--orange:#193f39;--line:#c5d4d7}
+body{background:#e0f0f2;color:#101a2b}
+.nav{background:#e0f0f2ed;border-bottom:1px solid #cbdde0;color:#101a2b}
+.brand{color:#101a2b}
+.brand span{color:#193f39}
+nav a,.navcta{color:#273849}
+.navcta{border:1px solid #193f39;border-radius:7px}
+.menubtn{color:#101a2b}
+.mobile{background:#e0f0f2}
+.hero{margin:0 20px 20px;border-radius:18px;overflow:hidden;background:#101619;min-height:min(900px,calc(100svh - 88px))}
+.heroPortrait{object-position:center 30%}
+.heroOverlay{background:linear-gradient(90deg,#05090be8 0%,#05090bb5 46%,#05090b1a 100%),linear-gradient(0deg,#05090bdc 0%,transparent 65%)}
+.hero h1 span,.hero em,.section em,.contact em{color:#f4f6f7}
+.hero .eyebrow,.tag,.hero small,.contact small{color:#e5edef}
+.eyebrow i{background:#e5edef}
+.hero .herotxt>p{color:#edf1f2}
+.heroBook{background:#171b1cdd;border:1px solid #ffffff35}
+.heroBook p{color:#e1e8e8}
+.btn{background:#f7f8f8;color:#101a2b;border-radius:9px}
+.heroBook .btn{background:#f7f8f8;color:#101a2b}
+.meta{color:#e0e8e9}
+.scroll{color:#e1e8e8}
+.ticker{background:#e0f0f2;color:#193f39;border-color:#bdcfd2}
+.section{background:#e0f0f2;color:#101a2b}
+.alt{background:#d5e8ea}
+.section p,.herotxt>p,.contact>p{color:#435064}
+.tag{color:#193f39;border-color:#bdcfd2}
+.section em{color:#193f39}
+.skills div,.projects,.projects article{border-color:#bdcfd2}
+.skills small,.projects small,.services small{color:#193f39}
+.skills span{color:#4b5b63}
+.projects article>a,.link{color:#193f39}
+.services article{background:#f6f8f9;border:1px solid #cadadd;border-radius:12px}
+.services article>svg{color:#193f39}
+.contact{background:#193f39;color:#f6f8f8}
+.contact em{color:#cde3e3}
+.contact>p,.contact small{color:#e0eeee}
+.contactfoot{border-color:#ffffff35;color:#d0e1e1}
+.contact .btn{background:#f6f8f8;color:#193f39}
+footer{background:#e0f0f2;color:#435064}
+footer .brand{color:#101a2b}
+footer>a:last-child{color:#193f39}
+.bookingBackdrop{position:fixed;inset:0;z-index:100;background:#0b1719a8;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.bookingModal{position:relative;background:#fff;color:#101a2b;width:min(760px,100%);max-height:min(94svh,1000px);overflow-y:auto;border-radius:30px;padding:68px 52px 38px;box-shadow:0 24px 90px #0004}
+.bookingClose{position:absolute;right:24px;top:24px;width:52px;height:52px;border:0;border-radius:50%;background:#f0f2f5;color:#263244;display:grid;place-items:center;cursor:pointer}
+.bookingModal h2{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-1.8px;font-weight:500;margin:0 0 20px;max-width:620px}
+.bookingIntro{font-size:17px;line-height:1.55;color:#435064;margin:0}
+.bookingProgress{margin:52px 0 56px}
+.bookingProgress>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:28px}
+.bookingProgress b{font-weight:700}
+.progressTrack{height:12px;border-radius:20px;background:#e4e7eb;overflow:hidden}
+.progressTrack span{height:100%;display:block;border-radius:20px;background:#193f39;transition:width .25s ease}
+.bookingFields{border:0;padding:0;margin:0;min-width:0}
+.bookingFields legend{font-size:18px;line-height:1.45;font-weight:700;margin-bottom:24px}
+.bookingFields legend span{display:block;color:#4c5868}
+.interestOption{display:flex;align-items:center;gap:20px;background:#f6f8f9;border-radius:17px;padding:22px 24px;margin:0 0 16px;font-size:17px;line-height:1.5;cursor:pointer;border:1px solid transparent}
+.interestOption.selected{background:#edf5f3;border-color:#193f39}
+.interestOption input{width:21px;height:21px;accent-color:#193f39;flex:0 0 auto}
+.bookingLabel{display:block;font-size:15px;font-weight:700;margin:0 0 20px}
+.bookingLabel input,.bookingLabel textarea,.bookingLabel select{display:block;width:100%;margin-top:9px;border:1px solid #d5dbe1;border-radius:12px;padding:15px 16px;font:inherit;font-weight:400;color:#101a2b;background:#fbfcfd;outline-color:#193f39}
+.bookingLabel textarea{resize:vertical}
+.bookingActions{display:flex;gap:12px;margin-top:32px;padding-top:26px;border-top:1px solid #dce1e5}
+.bookingNext,.bookingBack{border:0;border-radius:40px;padding:16px 30px;font:inherit;font-weight:600;cursor:pointer}
+.bookingNext{background:#193f39;color:#fff;flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
+.bookingNext:disabled{background:#94a7a4;cursor:not-allowed}
+.bookingBack{background:#edf0f2;color:#263244}
+.bookingReview{background:#f6f8f9;border-radius:16px;padding:22px;line-height:1.55;overflow-wrap:anywhere}
+.bookingReview h3{margin:0 0 16px}
+.bookingReview p{margin:8px 0}
+.bookingReview small{display:block;color:#435064;margin-top:18px}
+@media(max-width:800px){
+ .hero{margin:0 20px 20px;min-height:calc(100svh - 210px);padding:65px 6vw 58px;border-radius:17px}
+ .heroPortrait{object-position:62% center}
+ .heroOverlay{background:linear-gradient(90deg,#05090bdc 0%,#05090b9c 58%,#05090b20 100%),linear-gradient(0deg,#05090bf2 0%,#05090b70 50%,transparent 100%)}
+ .heroBook{border-radius:16px;padding:22px 20px}
+ .heroBook .btn{padding:17px 20px}
+ .bookingBackdrop{padding:0;align-items:flex-end}
+ .bookingModal{width:100%;max-height:calc(100svh - 28px);border-radius:28px 28px 0 0;padding:118px 7vw 34px}
+ .bookingClose{right:7vw;top:30px}
+ .bookingModal h2{font-size:clamp(32px,8vw,43px);letter-spacing:-1.5px}
+ .bookingIntro{font-size:16px}
+ .bookingProgress{margin:48px 0 58px}
+ .bookingFields legend{font-size:17px}
+ .interestOption{font-size:16px;padding:19px 18px;gap:17px}
+}
+@media(prefers-reduced-motion:reduce){.progressTrack span{transition:none}}
