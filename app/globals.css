@@ -46,3 +46,39 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
  .booking-button{font-size:17px;padding:14px}
  .availability{left:23px;bottom:5px;font-size:9px}
 }
+
+
+/* Fix CTA button sizing and centered Book a call label */
+.primary-button{
+  width:auto!important;
+  height:auto!important;
+  min-width:190px;
+  min-height:58px;
+  padding:17px 28px!important;
+  display:inline-flex!important;
+  flex-direction:row;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  line-height:1.2;
+  flex-wrap:nowrap;
+}
+.booking-card .booking-button{
+  width:100%!important;
+  height:auto!important;
+  min-height:58px;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  line-height:1.2;
+  padding:17px 22px!important;
+}
+.hero-copy>.primary-button{margin-top:8px}
+.contact-banner>.primary-button{width:auto!important}
+@media(max-width:620px){
+  .booking-card .booking-button{min-height:56px;padding:15px 18px!important;font-size:17px}
+  .primary-button{min-width:180px;min-height:54px;padding:15px 22px!important}
+}
