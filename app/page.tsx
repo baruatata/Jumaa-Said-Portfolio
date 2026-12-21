@@ -27,7 +27,7 @@ export default function Home() {
     <header className="header">
       <a className="brand" href="#home">JUMAA<span>SAID.</span></a>
       <nav className={menuOpen ? "nav open" : "nav"}>{[["Home","home"],["About","about"],["Services","services"],["Projects","projects"],["Contact","contact"]].map(([label,id]) => <a href={"#"+id} onClick={() => setMenuOpen(false)} key={id}>{label}</a>)}</nav>
-      <div className="header-actions"><button className="theme-toggle" aria-label="Badili mwonekano" onClick={() => setDark(!dark)}>{dark ? <Moon/> : <Sun/>}</button><button className="menu-toggle" aria-label="Fungua menyu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button></div>
+      <button className="header-talk" onClick={() => setBookingOpen(true)}>Let’s talk <ArrowUpRight/></button><div className="header-actions"><button className="theme-toggle" aria-label="Badili mwonekano" onClick={() => setDark(!dark)}>{dark ? <Moon/> : <Sun/>}</button><button className="menu-toggle" aria-label="Fungua menyu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button></div>
     </header>
 
     <section id="home" className="hero">
