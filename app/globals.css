@@ -144,3 +144,20 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
 .faq-item p{margin:13px 0 0;color:#666;line-height:1.7}
 .tech-chip img{width:32px;height:32px;object-fit:contain;flex:0 0 32px}
 @media(max-width:620px){.faq-item{padding:17px}.faq-item summary{font-size:14px}.booking-modal form select{min-height:58px;font-size:16px}}
+
+
+/* Final fit refinement: keep every hero heading fully visible */
+.hero-copy{width:min(68%,820px);max-width:820px;padding-right:24px}
+.hero h1{max-width:100%;font-size:clamp(50px,6vw,82px);overflow-wrap:normal}
+.hero-overlay{background:linear-gradient(90deg,rgba(0,0,0,.91) 0%,rgba(0,0,0,.72) 34%,rgba(0,0,0,.22) 58%,rgba(0,0,0,.04) 78%),linear-gradient(0deg,rgba(0,0,0,.38),transparent 45%)}
+.nav a[href="/customer"]{color:#d71920;font-weight:800}
+@media(max-width:850px){
+ .hero-copy{width:68%;padding-right:18px}
+ .hero h1{font-size:clamp(46px,6.2vw,72px)}
+}
+@media(max-width:620px){
+ .hero-copy{width:100%;max-width:100%;padding-right:23px}
+ .hero h1{font-size:clamp(39px,10.5vw,52px);letter-spacing:-1.3px;overflow-wrap:normal}
+ .hero-overlay{background:linear-gradient(0deg,#050505 0%,rgba(0,0,0,.94) 31%,rgba(0,0,0,.28) 73%,rgba(0,0,0,.08) 100%)}
+ .nav a[href="/customer"]{padding:12px 14px;border-radius:8px;background:#fff4f4}
+}
