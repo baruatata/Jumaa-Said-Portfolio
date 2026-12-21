@@ -81,7 +81,7 @@ export default function LoginPage() {
   }
 
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24,background:"#f6f6f6",color:"#101010",fontFamily:"Ubuntu,Arial,sans-serif"}}>
-    <section style={{width:"100%",maxWidth:440,padding:32,border:"1px solid #e7e7e7",borderRadius:18,background:"#101010fff",boxShadow:"0 18px 60px #00000012"}}>
+    <section style={{width:"100%",maxWidth:440,padding:32,border:"1px solid #e7e7e7",borderRadius:18,background:"#fff",boxShadow:"0 18px 60px #00000012"}}>
       <p style={{color:"#d71920",letterSpacing:2,fontSize:12,fontWeight:700}}>JUMAA SAID · MASTER WEBSITE</p>
       <h1 style={{fontSize:30,margin:"14px 0"}}>{step === "phone" ? (mode === "login" ? "Ingia kwenye akaunti" : "Fungua akaunti") : "Thibitisha namba yako"}</h1>
       <p style={{color:"#686868",lineHeight:1.7}}>{step === "phone" ? "Weka namba yako ya simu. OTP itatumwa na kuthibitishwa hapa hapa ndani ya Master Website." : "Ingiza OTP ya tarakimu 6 tuliyotuma kwa " + phone + "."}</p>
@@ -104,6 +104,6 @@ export default function LoginPage() {
   </main>;
 }
 
-const fieldStyle: React.CSSProperties = {width:"100%",boxSizing:"border-box",padding:14,marginTop:8,border:"1px solid #d5d5d5",borderRadius:8,background:"#101010fff",color:"#101010",fontSize:16};
+const fieldStyle: React.CSSProperties = {width:"100%",boxSizing:"border-box",padding:14,marginTop:8,border:"1px solid #d5d5d5",borderRadius:8,background:"#fff",color:"#101010",fontSize:16};
 const buttonStyle: React.CSSProperties = {width:"100%",padding:15,border:0,borderRadius:8,background:"#d71920",color:"#101827",fontWeight:700,fontSize:16,marginTop:18};
-const secondaryStyle: React.CSSProperties = {width:"100%",padding:13,border:"1px solid #d5d5d5",borderRadius:8,background:"transparent",color:"#f5f7fb",fontWeight:600,fontSize:14,marginTop:10};
+const secondaryStyle: React.CSSProperties = {width:"100%",padding:13,border:"1px solid #d5d5d5",borderRadius:8,background:"#fff",color:"#101010",fontWeight:600,fontSize:14,marginTop:10};
