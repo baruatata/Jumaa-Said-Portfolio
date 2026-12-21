@@ -117,3 +117,40 @@
  .panel{padding:17px}
  .login{padding:27px 21px}
 }
+
+
+/* Final responsive correction: unified Ubuntu typography and prevent horizontal overflow */
+.shell,.loginWrap,.shell *,.loginWrap *{font-family:Ubuntu,Arial,sans-serif}
+.shell,.loginWrap{width:100%;max-width:100%;overflow-x:clip}
+.layout{width:100%;max-width:100%;grid-template-columns:248px minmax(0,1fr)}
+.main,.side,.panel,.dashboardIntro,.dashboardLower,.columns,.stats{min-width:0;max-width:100%}
+.main{overflow-x:clip}
+.dashboardIntro{align-items:flex-start;flex-wrap:wrap}
+.dashboardIntro>div{min-width:0;flex:1 1 360px}
+.dashboardIntro p,.panel p,.dashboardSteps{overflow-wrap:anywhere}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.stats button b{white-space:normal;flex-wrap:wrap}
+.side button,.side a{min-width:0;overflow-wrap:anywhere}
+.item,.itemText{min-width:0}
+.editor input,.editor textarea,.editor select,.login input{max-width:100%;min-width:0}
+@media(max-width:850px){
+ .layout{display:flex;flex-direction:column}
+ .side{width:100%;max-width:100%;height:auto;position:sticky;top:76px;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+ .main{width:100%;max-width:100%;padding:24px 16px}
+}
+@media(max-width:700px){
+ .stats{grid-template-columns:minmax(0,1fr)}
+ .stats button{width:100%;min-height:70px}
+ .dashboardIntro{width:100%;padding:20px}
+ .dashboardIntro>a{width:100%;white-space:normal}
+ .dashboardLower,.columns{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px){
+ .side{top:68px;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+ .side button,.side a{min-height:46px;padding:9px;font-size:12px}
+ .main{padding:18px 12px}
+ .heading h1{font-size:25px;overflow-wrap:anywhere}
+ .dashboardIntro h2{font-size:22px;line-height:1.2}
+ .stats button{padding:15px}
+}
