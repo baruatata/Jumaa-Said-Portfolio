@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Menu, X, Sun, Moon, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, CalendarDays } from "lucide-react";
+import { Menu, X, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, CalendarDays, ArrowDown } from "lucide-react";
 
 const S = [["Web Development","Tovuti na mifumo ya biashara.",Code2],["AI Automation","Workflows janja.",Workflow],["Digital Products","Bidhaa za kidijitali.",Smartphone],["Graphic Design","Utambulisho wa chapa.",Palette]] as const;
 const P = [["MakaziFlow","Mfumo wa nyumba na wapangaji.","https://makaziflow.vercel.app"],["Youflix Tanzania","Jukwaa la video.","https://youflixtz.vercel.app"],["Maarifabooks","Vitabu vya kidijitali.","https://maarifabooks.vercel.app"]] as const;
@@ -8,7 +8,7 @@ const P = [["MakaziFlow","Mfumo wa nyumba na wapangaji.","https://makaziflow.ver
 export default function Home() {
   const [menuOpen,setMenuOpen] = useState(false);
   const [bookingOpen,setBookingOpen] = useState(false);
-  const [dark,setDark] = useState(false);
+  const [language,setLanguage] = useState("EN");
   useEffect(() => {
     const items = [...document.querySelectorAll(".reveal")];
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -23,30 +23,21 @@ export default function Home() {
     const body = ["Booking request — Jumaa Said Portfolio","",`Name: ${values.get("name")}`,`Email: ${values.get("email")}`,`Phone: ${values.get("phone")}`,`Service: ${values.get("service")}`,"",`Message: ${values.get("message")}`].join("\n");
     window.location.href = "mailto:baruatata@proton.me?subject=" + encodeURIComponent("Book a call — Jumaa Said") + "&body=" + encodeURIComponent(body);
   }
-  return <main className={dark ? "site dark" : "site"}>
-    <header className="header">
-      <a className="brand" href="#home">JUMAA<span>SAID.</span></a>
+  return <main className="site reference-site">
+    <header className="header ref-header">
+      <a className="brand ref-brand" href="#home" aria-label="Jumaa Said home"><span className="brand-mark"><i/><i/><i/><i/></span><strong>JUMAA<span>SAID</span></strong></a>
       <nav className={menuOpen ? "nav open" : "nav"}>{[["Home","home"],["About","about"],["Services","services"],["Projects","projects"],["Contact","contact"]].map(([label,id]) => <a href={"#"+id} onClick={() => setMenuOpen(false)} key={id}>{label}</a>)}</nav>
-      <div className="header-actions"><button className="theme-toggle" aria-label="Badili mwonekano" onClick={() => setDark(!dark)}>{dark ? <Moon/> : <Sun/>}</button><button className="menu-toggle" aria-label="Fungua menyu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button></div>
+      <div className="ref-header-actions"><button className="ref-talk" onClick={() => setBookingOpen(true)}>Let’s talk <ArrowUpRight/></button><button className="menu-toggle ref-menu" aria-label="Fungua menyu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button></div>
     </header>
 
-    <section id="home" className="hero">
-      <div className="hero-photo" aria-hidden="true"/>
-      <div className="hero-overlay" aria-hidden="true"/>
-      <div className="hero-copy">
-        <small className="eyebrow">CEO &amp; MANAGER · LUMBWA DIGITAL</small>
-        <p className="intro">Habari, mimi ni Jumaa Said</p>
-        <h1>Building Digital<br/><em>Experiences</em><br/>That Matter.</h1>
-        <p className="hero-lead">Ninabuni mifumo ya kidijitali, tovuti na suluhisho janja zinazosaidia biashara kukua.</p>
-        <button className="primary-button" onClick={() => setBookingOpen(true)}><CalendarDays/> Book a call <ArrowUpRight/></button>
+    <section id="home" className="hero ref-hero">
+      <div className="ref-hero-heading">
+        <h1>Jumaa Said<span>.</span></h1>
+        <div className="ref-role"><Workflow/><p>AI Automation Engineer<br/>&amp; Software Developer</p></div>
       </div>
-      <div className="booking-card">
-        <span className="booking-kicker">LET’S WORK TOGETHER</span>
-        <h2>Book a call</h2>
-        <p>Schedule a consultation to discuss your project and automation needs.</p>
-        <button className="booking-button" onClick={() => setBookingOpen(true)}>Book a call <ArrowUpRight/></button>
-      </div>
-      <span className="availability"><i/> Available for projects</span>
+      <div className="ref-portrait" role="img" aria-label="Picha ya Jumaa Said"/>
+      <a className="ref-scroll" href="#about" aria-label="Scroll to explore"><span>SCROLL TO EXPLORE · SCROLL TO EXPLORE ·</span><ArrowDown/></a>
+      <div className="ref-language"><select aria-label="Chagua lugha" value={language} onChange={e=>setLanguage(e.target.value)}><option value="EN">🇬🇧 EN</option><option value="SW">🇹🇿 SW</option><option value="ZH">🇨🇳 中文</option><option value="PT">🇵🇹 PT</option></select></div>
     </section>
 
     <section id="about" className="section">
