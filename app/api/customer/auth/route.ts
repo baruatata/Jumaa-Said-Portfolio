@@ -19,7 +19,7 @@ export async function POST(req:Request){
    await createCustomerSession(rows[0].id,rows[0].email);return NextResponse.json({customer:rows[0]},{status:201});
   }
   const {rows}=await db.query("SELECT id,name,email,phone,password_hash FROM customers WHERE email=$1",[email]);
-  if(!rows[0]||!(await verify(password,rows[0].password_hash)))return NextResponse.json({error:"Barua pepe au nenosiri si sahihi."},{status:401});
+  if(!rows[0]||typeof rows[0].password_hash!=="string"||!(await verify(password,rows[0].password_hash)))return NextResponse.json({error:"Barua pepe au nenosiri si sahihi."},{status:401});
   await createCustomerSession(rows[0].id,rows[0].email);const {password_hash,...customer}=rows[0];return NextResponse.json({customer});
  }catch(e:any){if(e?.code==="23505")return NextResponse.json({error:"Barua pepe hii tayari imesajiliwa. Ingia badala yake."},{status:409});return NextResponse.json({error:"Imeshindikana kuhifadhi taarifa. Jaribu tena."},{status:500})}
 }
