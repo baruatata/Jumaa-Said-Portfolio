@@ -154,3 +154,7 @@
  .dashboardIntro h2{font-size:22px;line-height:1.2}
  .stats button{padding:15px}
 }
+
+
+/* Match the live Master Website typography exactly (Poppins loaded globally) */
+.shell,.loginWrap,.shell *,.loginWrap *{font-family:'Poppins',Arial,sans-serif!important}
