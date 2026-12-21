@@ -1,9 +1,13 @@
-import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { readMasterSessionToken } from "@/lib/master-session";
+import LumbwaChat from "./lumbwa-chat";
 
-export default async function LumbwaAiEntry() {
+export const dynamic = "force-dynamic";
+
+export default async function LumbwaAiPage() {
   const jar = await cookies();
-  const session = jar.get("master_sso_customer_session")?.value;
-  if (!session) redirect("/login?next=%2Fai");
-  redirect("/api/sso/launch");
+  const customer = readMasterSessionToken(jar.get("master_sso_customer_session")?.value);
+  if (!customer) redirect("/login?next=%2Fai");
+  return <LumbwaChat customerName={customer.name} />;
 }
