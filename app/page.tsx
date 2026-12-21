@@ -1,77 +1,33 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Menu, X, Sun, Moon, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, CalendarDays } from "lucide-react";
+import { Menu, X, Sun, Moon, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, CalendarDays, Languages, Layers3 } from "lucide-react";
 
-const S = [["Web Development","Tovuti na mifumo ya biashara.",Code2],["AI Automation","Workflows janja.",Workflow],["Digital Products","Bidhaa za kidijitali.",Smartphone],["Graphic Design","Utambulisho wa chapa.",Palette]] as const;
-const P = [["MakaziFlow","Mfumo wa nyumba na wapangaji.","https://makaziflow.vercel.app"],["Youflix Tanzania","Jukwaa la video.","https://youflixtz.vercel.app"],["Maarifabooks","Vitabu vya kidijitali.","https://maarifabooks.vercel.app"]] as const;
-
-export default function Home() {
-  const [menuOpen,setMenuOpen] = useState(false);
-  const [bookingOpen,setBookingOpen] = useState(false);
-  const [dark,setDark] = useState(false);
-  useEffect(() => {
-    const items = [...document.querySelectorAll(".reveal")];
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
-    }), { threshold: 0.12 });
-    items.forEach(item => observer.observe(item));
-    return () => observer.disconnect();
-  }, []);
-  function submitBooking(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const body = ["Booking request — Jumaa Said Portfolio","",`Name: ${values.get("name")}`,`Email: ${values.get("email")}`,`Phone: ${values.get("phone")}`,`Service: ${values.get("service")}`,"",`Message: ${values.get("message")}`].join("\n");
-    window.location.href = "mailto:baruatata@proton.me?subject=" + encodeURIComponent("Book a call — Jumaa Said") + "&body=" + encodeURIComponent(body);
-  }
-  return <main className={dark ? "site dark" : "site"}>
-    <header className="header">
-      <a className="brand" href="#home">JUMAA<span>SAID.</span></a>
-      <nav className={menuOpen ? "nav open" : "nav"}>{[["Home","home"],["About","about"],["Services","services"],["Projects","projects"],["Contact","contact"]].map(([label,id]) => <a href={"#"+id} onClick={() => setMenuOpen(false)} key={id}>{label}</a>)}</nav>
-      <div className="header-actions"><button className="theme-toggle" aria-label="Badili mwonekano" onClick={() => setDark(!dark)}>{dark ? <Moon/> : <Sun/>}</button><button className="menu-toggle" aria-label="Fungua menyu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button></div>
-    </header>
-
-    <section id="home" className="hero">
-      <div className="hero-photo" aria-hidden="true"/>
-      <div className="hero-overlay" aria-hidden="true"/>
-      <div className="hero-copy">
-        <small className="eyebrow">CEO &amp; MANAGER · LUMBWA DIGITAL</small>
-        <p className="intro">Habari, mimi ni Jumaa Said</p>
-        <h1>Building Digital<br/><em>Experiences</em><br/>That Matter.</h1>
-        <p className="hero-lead">Ninabuni mifumo ya kidijitali, tovuti na suluhisho janja zinazosaidia biashara kukua.</p>
-        <button className="primary-button" onClick={() => setBookingOpen(true)}><CalendarDays/> Book a call <ArrowUpRight/></button>
-      </div>
-      <div className="booking-card">
-        <span className="booking-kicker">LET’S WORK TOGETHER</span>
-        <h2>Book a call</h2>
-        <p>Schedule a consultation to discuss your project and automation needs.</p>
-        <button className="booking-button" onClick={() => setBookingOpen(true)}>Book a call <ArrowUpRight/></button>
-      </div>
-      <span className="availability"><i/> Available for projects</span>
-    </section>
-
-    <section id="about" className="section">
-      <small className="section-label reveal">01 — ABOUT ME</small>
-      <div className="two-column"><h2 className="reveal">Technology meets<br/><em>creative thinking.</em></h2><div className="reveal"><p>Mimi ni Jumaa Said, CEO &amp; Manager wa Lumbwa Digital. Natumia teknolojia kutatua changamoto za watu na biashara.</p><p>Ninaunganisha ubunifu na teknolojia kujenga bidhaa za kidijitali zenye matumizi halisi.</p><a className="text-link" href="#contact">Tuzungumze <ArrowUpRight/></a></div></div>
-    </section>
-
-    <section id="services" className="section section-soft">
-      <small className="section-label reveal">02 — WHAT I DO</small><h2 className="reveal">Services built for<br/><em>what’s next.</em></h2>
-      <div className="service-grid">{S.map(([title,desc,Icon]) => <div className="service-card reveal" key={title}><Icon/><h3>{title}</h3><p>{desc}</p></div>)}</div>
-    </section>
-
-    <section id="projects" className="section">
-      <small className="section-label reveal">03 — SELECTED WORK</small><h2 className="reveal">Projects I’m<br/><em>proud of.</em></h2>
-      {P.map(([name,desc,url],i) => <a className="project-row reveal" href={url} target="_blank" rel="noreferrer" key={name}><small>0{i+1}</small><div><h3>{name}</h3><p>{desc}</p></div><ArrowUpRight/></a>)}
-    </section>
-
-    <section className="contact-banner reveal"><small>HAVE A PROJECT IN MIND?</small><h2>Let’s make something<br/><em>meaningful.</em></h2><button className="primary-button" onClick={() => setBookingOpen(true)}>Book a call <ArrowUpRight/></button></section>
-
-    <section id="contact" className="section">
-      <small className="section-label reveal">04 — GET IN TOUCH</small><div className="two-column"><h2 className="reveal">Let’s start a<br/><em>conversation.</em></h2><div className="contact-card reveal"><Mail/><p>EMAIL ME</p><a href="mailto:baruatata@proton.me">baruatata@proton.me <ArrowUpRight/></a><hr/><span>Dar es Salaam, Tanzania</span></div></div>
-    </section>
-
-    <footer><a className="footer-brand" href="#home">JUMAA SAID.</a><span>© {new Date().getFullYear()} · Lumbwa Digital</span><a href="#home">Back to top ↑</a></footer>
-
-    {bookingOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setBookingOpen(false); }}><section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title"><button className="modal-close" aria-label="Funga" onClick={() => setBookingOpen(false)}><X/></button><small className="section-label">BOOK A CONSULTATION</small><h2 id="booking-title">Let’s talk about<br/><em>your project.</em></h2><p>Jaza taarifa hizi, kisha tutaandaa ujumbe wa kutuma kwa barua pepe.</p><form onSubmit={submitBooking}><label>Jina lako<input name="name" required placeholder="Jina kamili"/></label><label>Email<input name="email" type="email" required placeholder="you@example.com"/></label><label>Namba ya simu<input name="phone" type="tel" required placeholder="+255..."/></label><label>Huduma unayohitaji<select name="service" defaultValue="Web Development"><option>Web Development</option><option>AI Automation</option><option>Digital Products</option><option>Graphic Design</option><option>Other</option></select></label><label>Ujumbe<textarea name="message" rows={3} required placeholder="Tuambie kuhusu mradi wako..."/></label><button className="primary-button submit-button" type="submit">Endelea kutuma <ArrowUpRight/></button></form></section></div>}
-  </main>;
+type Lang = "sw"|"en"|"zh"|"pt";
+const copy = {
+ sw:{home:"Nyumbani",about:"Kuhusu",services:"Huduma",tech:"Teknolojia",projects:"Miradi",contact:"Mawasiliano",eyebrow:"CEO & MENEJA · LUMBWA DIGITAL",intro:"Habari, mimi ni Jumaa Said",lead:"Ninabuni mifumo ya kidijitali, tovuti na suluhisho janja zinazosaidia biashara kukua.",book:"Panga mazungumzo",avail:"Napatikana kwa miradi",aboutLabel:"01 — KUHUSU MIMI",aboutTitle:"Teknolojia inakutana na fikra bunifu.",aboutText:"Mimi ni Jumaa Said, CEO & Manager wa Lumbwa Digital. Natumia teknolojia kutatua changamoto za watu na biashara.",aboutText2:"Ninaunganisha ubunifu na teknolojia kujenga bidhaa za kidijitali zenye matumizi halisi.",servicesLabel:"02 — HUDUMA ZANGU",servicesTitle:"Huduma kwa mahitaji ya sasa na yajayo.",techLabel:"03 — TEKNOLOJIA NINAZOTUMIA",techTitle:"Zana ninazotumia kujenga suluhisho.",projectsLabel:"04 — KAZI NILIZOFANYA",projectsTitle:"Miradi ninayojivunia.",contactLabel:"05 — WASILIANA NAMI",contactTitle:"Tuanze mazungumzo.",contactLead:"Una mradi au wazo? Ningependa kusikia kutoka kwako.",email:"NITUMIE BARUA PEPE",banner:"UNA MRADI AKILINI?",bannerTitle:"Tujenge kitu chenye maana.",schedule:"Panga mazungumzo",modalTitle:"Tuongee kuhusu mradi wako.",modalLead:"Jaza taarifa hizi, kisha tutaandaa ujumbe wa kutuma kwa barua pepe.",name:"Jina lako",mail:"Barua pepe",phone:"Namba ya simu",service:"Huduma unayohitaji",message:"Ujumbe",send:"Endelea kutuma",together:"TUSHIRIKIANE",back:"Rudi juu",all:"Miradi iliyochapishwa itaonekana hapa."},
+ en:{home:"Home",about:"About",services:"Services",tech:"Technologies",projects:"Projects",contact:"Contact",eyebrow:"CEO & MANAGER · LUMBWA DIGITAL",intro:"Hello, I’m Jumaa Said",lead:"I build digital systems, websites and intelligent solutions that help businesses grow.",book:"Book a call",avail:"Available for projects",aboutLabel:"01 — ABOUT ME",aboutTitle:"Where technology meets creative thinking.",aboutText:"I’m Jumaa Said, CEO & Manager at Lumbwa Digital. I use technology to solve real challenges for people and businesses.",aboutText2:"I combine creativity and technology to build useful digital products.",servicesLabel:"02 — WHAT I DO",servicesTitle:"Services built for today and tomorrow.",techLabel:"03 — TECHNOLOGIES I USE",techTitle:"The tools I use to build solutions.",projectsLabel:"04 — SELECTED WORK",projectsTitle:"Projects I’m proud of.",contactLabel:"05 — GET IN TOUCH",contactTitle:"Let’s start a conversation.",contactLead:"Have a project or an idea? I’d love to hear from you.",email:"EMAIL ME",banner:"HAVE A PROJECT IN MIND?",bannerTitle:"Let’s make something meaningful.",schedule:"Book a call",modalTitle:"Let’s talk about your project.",modalLead:"Fill in these details and prepare an email message.",name:"Your name",mail:"Email address",phone:"Phone number",service:"Service you need",message:"Message",send:"Continue to email",together:"LET’S WORK TOGETHER",back:"Back to top",all:"Published projects will appear here."},
+ zh:{home:"首页",about:"关于",services:"服务",tech:"使用的技术",projects:"项目",contact:"联系",eyebrow:"首席执行官兼经理 · LUMBWA DIGITAL",intro:"你好，我是 Jumaa Said",lead:"我打造数字系统、网站和智能解决方案，帮助企业成长。",book:"预约通话",avail:"接受项目合作",aboutLabel:"01 — 关于我",aboutTitle:"科技与创意思维相结合。",aboutText:"我是 Lumbwa Digital 的首席执行官兼经理 Jumaa Said。我运用技术解决个人和企业的实际问题。",aboutText2:"我结合创意与技术，打造实用的数字产品。",servicesLabel:"02 — 我的服务",servicesTitle:"面向现在与未来的服务。",techLabel:"03 — 我使用的技术",techTitle:"构建解决方案所使用的工具。",projectsLabel:"04 — 精选项目",projectsTitle:"值得自豪的项目。",contactLabel:"05 — 联系我",contactTitle:"让我们开始交流。",contactLead:"有项目或想法？欢迎联系我。",email:"发送邮件",banner:"有项目想法吗？",bannerTitle:"让我们创造有意义的成果。",schedule:"预约通话",modalTitle:"聊聊你的项目。",modalLead:"填写以下信息，我们将准备一封电子邮件。",name:"姓名",mail:"电子邮件",phone:"电话号码",service:"所需服务",message:"留言",send:"继续发送邮件",together:"期待合作",back:"返回顶部",all:"已发布的项目将显示在这里。"},
+ pt:{home:"Início",about:"Sobre",services:"Serviços",tech:"Tecnologias",projects:"Projetos",contact:"Contato",eyebrow:"CEO E GERENTE · LUMBWA DIGITAL",intro:"Olá, sou Jumaa Said",lead:"Crio sistemas digitais, websites e soluções inteligentes que ajudam empresas a crescer.",book:"Agendar conversa",avail:"Disponível para projetos",aboutLabel:"01 — SOBRE MIM",aboutTitle:"Tecnologia encontra pensamento criativo.",aboutText:"Sou Jumaa Said, CEO e gerente da Lumbwa Digital. Uso tecnologia para resolver desafios reais de pessoas e empresas.",aboutText2:"Uno criatividade e tecnologia para criar produtos digitais úteis.",servicesLabel:"02 — O QUE FAÇO",servicesTitle:"Serviços para hoje e para o futuro.",techLabel:"03 — TECNOLOGIAS QUE USO",techTitle:"Ferramentas que utilizo para criar soluções.",projectsLabel:"04 — PROJETOS EM DESTAQUE",projectsTitle:"Projetos dos quais me orgulho.",contactLabel:"05 — FALE COMIGO",contactTitle:"Vamos iniciar uma conversa.",contactLead:"Tem um projeto ou uma ideia? Gostaria de ouvir você.",email:"ENVIE UM EMAIL",banner:"TEM UM PROJETO EM MENTE?",bannerTitle:"Vamos criar algo significativo.",schedule:"Agendar conversa",modalTitle:"Vamos falar sobre seu projeto.",modalLead:"Preencha os dados para preparar um email.",name:"Seu nome",mail:"Email",phone:"Telefone",service:"Serviço desejado",message:"Mensagem",send:"Continuar para email",together:"VAMOS TRABALHAR JUNTOS",back:"Voltar ao topo",all:"Os projetos publicados aparecerão aqui."}
+} as const;
+const services = [["Web Development","Tovuti na mifumo ya biashara.",Code2],["AI Automation","Workflows janja.",Workflow],["Digital Products","Bidhaa za kidijitali.",Smartphone],["Graphic Design","Utambulisho wa chapa.",Palette]] as const;
+const techs = ["Next.js","React","TypeScript","JavaScript","Node.js","Python","PostgreSQL","Neon","Supabase","Vercel","GitHub","Figma","Canva","REST APIs","AI Automation"];
+const defaults = [{title:"MakaziFlow",description:"Mfumo wa nyumba na wapangaji.",project_url:"https://makaziflow.vercel.app",image_url:"https://www.google.com/s2/favicons?domain=makaziflow.vercel.app&sz=256"},{title:"Youflix Tanzania",description:"Jukwaa la video.",project_url:"https://youflixtz.vercel.app",image_url:"https://www.google.com/s2/favicons?domain=youflixtz.vercel.app&sz=256"},{title:"Maarifabooks",description:"Vitabu vya kidijitali.",project_url:"https://maarifabooks.vercel.app",image_url:"https://www.google.com/s2/favicons?domain=maarifabooks.vercel.app&sz=256"}];
+export default function Home(){
+ const [menuOpen,setMenuOpen]=useState(false),[bookingOpen,setBookingOpen]=useState(false),[dark,setDark]=useState(false),[lang,setLang]=useState<Lang>("sw"),[projects,setProjects]=useState<any[]>(defaults);
+ const t=copy[lang];
+ useEffect(()=>{const items=[...document.querySelectorAll(".reveal")];const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.12});items.forEach(item=>observer.observe(item));return()=>observer.disconnect()},[]);
+ useEffect(()=>{fetch("/api/public/projects").then(r=>r.ok?r.json():null).then(d=>{if(d?.items?.length)setProjects(d.items)}).catch(()=>{});},[]);
+ function submitBooking(event:FormEvent<HTMLFormElement>){event.preventDefault();const values=new FormData(event.currentTarget);const body=["Booking request — Jumaa Said Portfolio","",`Name: ${values.get("name")}`,`Email: ${values.get("email")}`,`Phone: ${values.get("phone")}`,`Service: ${values.get("service")}`,"",`Message: ${values.get("message")}`].join("\n");window.location.href="mailto:baruatata@proton.me?subject="+encodeURIComponent("Book a call — Jumaa Said")+"&body="+encodeURIComponent(body)}
+ return <main className={dark?"site dark":"site"}>
+ <header className="header"><a className="brand" href="#home">JUMAA<span>SAID.</span></a><nav className={menuOpen?"nav open":"nav"}>{[[t.home,"home"],[t.about,"about"],[t.services,"services"],[t.tech,"technologies"],[t.projects,"projects"],[t.contact,"contact"]].map(([label,id])=><a href={"#"+id} onClick={()=>setMenuOpen(false)} key={id}>{label}</a>)}</nav><div className="header-actions"><select className="language-select" aria-label="Language" value={lang} onChange={e=>setLang(e.target.value as Lang)}><option value="sw">Kiswahili</option><option value="en">English</option><option value="zh">中文</option><option value="pt">Português</option></select><button className="theme-toggle" aria-label="Toggle theme" onClick={()=>setDark(!dark)}>{dark?<Moon/>:<Sun/>}</button><button className="menu-toggle" aria-label="Open menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button></div></header>
+ <section id="home" className="hero"><div className="hero-photo" aria-hidden="true"/><div className="hero-overlay" aria-hidden="true"/><div className="hero-copy"><small className="eyebrow">{t.eyebrow}</small><p className="intro">{t.intro}</p><h1>Building Digital<br/><em>Experiences</em><br/>That Matter.</h1><p className="hero-lead">{t.lead}</p><button className="primary-button" onClick={()=>setBookingOpen(true)}><CalendarDays/>{t.book}<ArrowUpRight/></button></div><div className="booking-card"><span className="booking-kicker">{t.together}</span><h2>{t.book}</h2><p>{t.contactLead}</p><button className="booking-button" onClick={()=>setBookingOpen(true)}>{t.schedule}<ArrowUpRight/></button></div><span className="availability"><i/>{t.avail}</span></section>
+ <section id="about" className="section"><small className="section-label reveal">{t.aboutLabel}</small><div className="two-column"><h2 className="reveal">{t.aboutTitle}</h2><div className="reveal"><p>{t.aboutText}</p><p>{t.aboutText2}</p><a className="text-link" href="#contact">{t.contact} <ArrowUpRight/></a></div></div></section>
+ <section id="services" className="section section-soft"><small className="section-label reveal">{t.servicesLabel}</small><h2 className="reveal">{t.servicesTitle}</h2><div className="service-grid">{services.map(([title,desc,Icon])=><div className="service-card reveal" key={title}><Icon/><h3>{title}</h3><p>{desc}</p></div>)}</div></section>
+ <section id="technologies" className="section tech-section"><small className="section-label reveal">{t.techLabel}</small><h2 className="reveal">{t.techTitle}</h2><div className="tech-grid">{techs.map((name,i)=><div className="tech-chip reveal" key={name}><span>{String(i+1).padStart(2,"0")}</span><b>{name}</b></div>)}</div></section>
+ <section id="projects" className="section"><small className="section-label reveal">{t.projectsLabel}</small><h2 className="reveal">{t.projectsTitle}</h2><div className="project-grid">{projects.map((p,i)=><a className="project-card reveal" href={p.project_url||"#"} target="_blank" rel="noreferrer" key={p.id||p.title}><div className="project-image">{p.image_url?<img src={p.image_url} alt={p.title}/>:<Layers3/>}</div><div className="project-info"><small>0{i+1} · {p.category||"Digital project"}</small><h3>{p.title}</h3><p>{p.description||p.body||""}</p><span>{lang==="sw"?"Tazama mradi":lang==="zh"?"查看项目":lang==="pt"?"Ver projeto":"View project"} <ArrowUpRight/></span></div></a>)}</div></section>
+ <section className="contact-banner reveal"><small>{t.banner}</small><h2>{t.bannerTitle}</h2><button className="primary-button" onClick={()=>setBookingOpen(true)}>{t.schedule}<ArrowUpRight/></button></section>
+ <section id="contact" className="section"><small className="section-label reveal">{t.contactLabel}</small><div className="two-column"><div><h2 className="reveal">{t.contactTitle}</h2><p className="reveal">{t.contactLead}</p></div><div className="contact-card reveal"><Mail/><p>{t.email}</p><a href="mailto:baruatata@proton.me">baruatata@proton.me <ArrowUpRight/></a><hr/><span>Dar es Salaam, Tanzania</span></div></div></section>
+ <footer><a className="footer-brand" href="#home">JUMAA SAID.</a><span>© {new Date().getFullYear()} · Lumbwa Digital</span><a href="#home">{t.back} ↑</a></footer>
+ {bookingOpen&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setBookingOpen(false)}}><section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title"><button className="modal-close" aria-label="Close" onClick={()=>setBookingOpen(false)}><X/></button><small className="section-label">{t.together}</small><h2 id="booking-title">{t.modalTitle}</h2><p>{t.modalLead}</p><form onSubmit={submitBooking}><label>{t.name}<input name="name" required placeholder={t.name}/></label><label>{t.mail}<input name="email" type="email" required placeholder="you@example.com"/></label><label>{t.phone}<input name="phone" type="tel" required placeholder="+255..."/></label><label>{t.service}<select name="service" defaultValue="Web Development"><option>Web Development</option><option>AI Automation</option><option>Digital Products</option><option>Graphic Design</option><option>Other</option></select></label><label>{t.message}<textarea name="message" rows={3} required placeholder={t.message}/></label><button className="primary-button submit-button" type="submit">{t.send}<ArrowUpRight/></button></form></section></div>}
+ </main>
 }
