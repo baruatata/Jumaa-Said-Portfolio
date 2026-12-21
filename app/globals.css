@@ -127,3 +127,20 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
 .customer-entry{width:42px;height:42px;padding:0;flex:0 0 42px}
 .customer-entry svg{width:19px;height:19px}
 @media(max-width:620px){.customer-entry{width:38px;height:38px;flex-basis:38px}.tech-chip img{width:26px;height:26px;flex-basis:26px}}
+
+/* Latest requested refinements */
+.hero{height:700px;min-height:620px;max-height:700px}
+@media(max-width:620px){.hero{height:760px;min-height:760px;max-height:760px}.hero-copy{bottom:300px}}
+.booking-modal form label{min-width:0}
+.booking-modal form select{display:block;width:100%;min-width:0;min-height:56px;padding:14px 42px 14px 15px;border:1px solid #d5d5d5;border-radius:9px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:1.4;appearance:auto}
+.booking-modal form input,.booking-modal form textarea{width:100%;min-width:0}
+.faq-section{background:#f7f7f7}
+.faq-list{max-width:900px;margin:35px auto 0;display:grid;gap:12px}
+.faq-item{padding:20px 22px;background:#fff;border:1px solid #e5e5e5;border-radius:12px}
+.faq-item summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:'+';color:#d71920;font-size:24px;line-height:1}
+.faq-item[open] summary:after{content:'−'}
+.faq-item p{margin:13px 0 0;color:#666;line-height:1.7}
+.tech-chip img{width:32px;height:32px;object-fit:contain;flex:0 0 32px}
+@media(max-width:620px){.faq-item{padding:17px}.faq-item summary{font-size:14px}.booking-modal form select{min-height:58px;font-size:16px}}
