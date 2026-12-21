@@ -17,3 +17,39 @@
  .side{grid-template-columns:repeat(4,minmax(0,1fr))}
  .side button{min-height:60px}
 }
+
+/* Full dashboard polish: readable cards, visible actions and responsive workspace */
+.dashboardIntro{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;padding:26px 28px;border:1px solid #eee;border-radius:16px;background:linear-gradient(120deg,#fff,#fff5f5);margin-bottom:18px}
+.dashboardIntro small{color:#d71920;font-size:10px;letter-spacing:1.8px;font-weight:800}
+.dashboardIntro h2{font-size:26px;margin:9px 0}
+.dashboardIntro p{color:#666;margin:0;line-height:1.6}
+.dashboardIntro>a,.dashboardAction{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 15px;background:#d71920;color:#fff;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}
+.stats button{min-height:128px;justify-content:center;align-items:flex-start;gap:12px;text-align:left}
+.stats button b{display:flex;align-items:center;gap:6px}
+.dashboardLower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.dashboardLower .panel{margin:0}
+.dashboardLower .dashboardAction{margin-top:8px}
+.dashboardSteps{padding-left:20px;color:#555;line-height:2}
+.panelHead button{width:auto;min-width:40px;min-height:40px;justify-content:center}
+.editor input,.editor select,.editor textarea{min-height:46px;font-size:14px}
+.editor textarea{resize:vertical;line-height:1.6}
+.editor button{width:100%;min-height:48px;cursor:pointer}
+.login button{width:100%;min-height:48px;cursor:pointer}
+.item button{display:grid;place-items:center;flex:0 0 36px}
+.refresh{min-width:42px;min-height:42px;justify-content:center}
+.logout{min-width:86px;justify-content:center}
+@media(max-width:700px){
+ .dashboardIntro{align-items:stretch;flex-direction:column;padding:20px}
+ .dashboardIntro>a{width:100%}
+ .dashboardLower{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr}
+ .stats button{min-height:82px;flex-direction:row;align-items:center;justify-content:flex-start}
+ .stats button b{margin-left:auto}
+ .columns{grid-template-columns:minmax(0,1fr)}
+ .main{padding:22px 13px}
+ .side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .side button{min-height:54px;flex-direction:row;font-size:12px}
+ .side a{grid-column:span 1;min-height:44px;font-size:11px}
+ .item{flex-wrap:wrap}
+ .itemText{flex-basis:calc(100% - 70px)}
+}
