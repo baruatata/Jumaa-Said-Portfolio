@@ -16,3 +16,13 @@
  .customer-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
  .customer-primary.compact{min-width:0}
 }
+
+
+/* Service selector: comfortable touch target on mobile */
+.customer-request select,.customer-shell select{width:100%;min-width:0;min-height:58px;padding:15px 44px 15px 15px;font-size:16px;line-height:1.4;border-radius:10px;background-color:#fff;appearance:auto}
+.customer-request label{min-width:0}
+.customer-request{min-width:0}
+@media(max-width:620px){
+ .customer-request{padding:17px 14px}
+ .customer-request select,.customer-shell select{min-height:60px;font-size:16px}
+}
