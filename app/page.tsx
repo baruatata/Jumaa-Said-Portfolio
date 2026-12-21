@@ -34,11 +34,13 @@ export default function Home() {
       <div className="hero-photo" aria-hidden="true"/>
       <div className="hero-overlay" aria-hidden="true"/>
       <div className="hero-copy">
-        <small className="eyebrow">CEO &amp; MANAGER · LUMBWA DIGITAL</small>
-        <p className="intro">Habari, mimi ni Jumaa Said</p>
-        <h1>Building Digital<br/><em>Experiences</em><br/>That Matter.</h1>
+        <h1>Jumaa Said<span className="hero-period">.</span></h1>
+        <div className="hero-role">
+          <span className="hero-starburst" aria-hidden="true">✳</span>
+          <p>AI Automation Engineer<br/>&amp; Software Developer</p>
+        </div>
         <p className="hero-lead">Ninabuni mifumo ya kidijitali, tovuti na suluhisho janja zinazosaidia biashara kukua.</p>
-        <button className="primary-button" onClick={() => setBookingOpen(true)}><CalendarDays/> Book a call <ArrowUpRight/></button>
+        <button className="primary-button" onClick={() => setBookingOpen(true)}>Let’s talk <ArrowUpRight/></button>
       </div>
       <div className="booking-card">
         <span className="booking-kicker">LET’S WORK TOGETHER</span>
