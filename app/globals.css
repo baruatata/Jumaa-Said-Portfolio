@@ -161,3 +161,24 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
  .hero-overlay{background:linear-gradient(0deg,#050505 0%,rgba(0,0,0,.94) 31%,rgba(0,0,0,.28) 73%,rgba(0,0,0,.08) 100%)}
  .nav a[href="/customer"]{padding:12px 14px;border-radius:8px;background:#fff4f4}
 }
+
+
+/* Requested home hero refinement: lighter dark overlay and more room for text */
+.hero-copy{width:min(72%,900px);max-width:900px;padding-right:clamp(20px,4vw,64px)}
+.hero h1{max-width:100%;overflow-wrap:normal}
+.hero-overlay{background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.57) 36%,rgba(0,0,0,.13) 66%,rgba(0,0,0,.025) 100%),linear-gradient(0deg,rgba(0,0,0,.24),transparent 48%)}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.account-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #e7e7e7;border-radius:50%;background:#fff;color:#101010;flex:0 0 42px;transition:background .2s,border-color .2s,color .2s}
+.account-icon svg{width:19px;height:19px}
+.account-icon:hover{background:#fff2f2;border-color:#d71920;color:#d71920}
+.dark .account-icon{background:#181818;color:#fff;border-color:#333}
+@media(max-width:850px){
+ .hero-copy{width:min(76%,820px)}
+ .hero-overlay{background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.58) 42%,rgba(0,0,0,.16) 74%,rgba(0,0,0,.04) 100%),linear-gradient(0deg,rgba(0,0,0,.28),transparent 48%)}
+}
+@media(max-width:620px){
+ .header-actions{gap:8px}
+ .account-icon,.theme-toggle{width:38px;height:38px;flex-basis:38px}
+ .hero-copy{width:100%;max-width:100%;padding-right:22px}
+ .hero-overlay{background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.65) 35%,rgba(0,0,0,.18) 76%,rgba(0,0,0,.04) 100%)}
+}
