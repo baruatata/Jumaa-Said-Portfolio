@@ -118,3 +118,12 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
 .site.dark .language-float{background:#181818;border-color:#444;color:#fff}.site.dark .language-float select{color:#fff}.site.dark .customer-entry{color:#fff;background:#181818;border-color:#444}
 @media(max-width:620px){.header-actions{gap:7px}.customer-entry{height:38px;padding:0 9px;font-size:11px}.language-float{left:12px;bottom:18px;height:54px;min-width:104px;padding:0 10px}.language-float>span{font-size:25px}.language-float select{font-size:21px}}
 @media(max-width:620px){.hero-copy>.primary-button{display:inline-flex!important;margin-top:5px}.hero-copy{bottom:340px;padding-bottom:0}.hero{height:930px;min-height:930px;max-height:930px}.booking-card{bottom:22px}.availability{bottom:5px}}
+
+/* Keep the booking modal close control visible above its content */
+.modal-close{z-index:3;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;color:#111;background:#fff;display:grid;place-items:center;cursor:pointer}
+.modal-close svg{width:20px;height:20px;stroke:#111;stroke-width:2.4}
+.tech-chip img{width:30px;height:30px;object-fit:contain;flex:0 0 30px}
+.tech-chip b{min-width:0;overflow-wrap:anywhere}
+.customer-entry{width:42px;height:42px;padding:0;flex:0 0 42px}
+.customer-entry svg{width:19px;height:19px}
+@media(max-width:620px){.customer-entry{width:38px;height:38px;flex-basis:38px}.tech-chip img{width:26px;height:26px;flex-basis:26px}}
