@@ -1,0 +1,6 @@
+import {NextResponse} from "next/server";
+import {db} from "@/lib/master-db";
+import {getCustomer} from "@/lib/customer-auth";
+export const runtime="nodejs";
+export async function GET(){const customer=await getCustomer();if(!customer)return NextResponse.json({error:"Ingia kwanza."},{status:401});const {rows}=await db.query("SELECT id,service,details,budget,status,admin_note,created_at FROM customer_service_requests WHERE customer_id=$1 ORDER BY created_at DESC",[customer.id]);return NextResponse.json({items:rows})}
+export async function POST(req:Request){const customer=await getCustomer();if(!customer)return NextResponse.json({error:"Ingia kwanza."},{status:401});const body=await req.json(),service=String(body.service||"").trim(),details=String(body.details||"").trim(),budget=String(body.budget||"").trim();if(!service||details.length<8)return NextResponse.json({error:"Chagua huduma na eleza hitaji lako kwa ufupi."},{status:400});const {rows}=await db.query("INSERT INTO customer_service_requests(customer_id,service,details,budget) VALUES($1,$2,$3,$4) RETURNING id,service,details,budget,status,created_at",[customer.id,service,details,budget||null]);return NextResponse.json({item:rows[0]},{status:201})}
