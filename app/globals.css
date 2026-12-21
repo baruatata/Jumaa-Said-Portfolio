@@ -82,3 +82,44 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
   .booking-card .booking-button{min-height:56px;padding:15px 18px!important;font-size:17px}
   .primary-button{min-width:180px;min-height:54px;padding:15px 22px!important}
 }
+
+/* Kepha14-inspired mobile composition — keeps Master red/black/white brand */
+@media(max-width:650px){
+  .header{
+    height:72px;margin:18px 14px 0;padding:0 14px;border:1px solid #e7e7e7;
+    border-radius:999px;background:#fff;box-shadow:0 8px 28px #00000008;
+  }
+  .brand{font-size:22px;letter-spacing:-1px}
+  .header-actions{gap:8px}
+  .theme-toggle{display:none}
+  .menu-toggle{display:grid;width:44px;height:44px;background:#f0f0f0;border:0}
+  .nav{top:78px;left:0;right:0;margin:0 10px;border:1px solid #e7e7e7;border-radius:18px;background:#fff;box-shadow:0 12px 28px #0002}
+  .hero{
+    height:auto;min-height:0;margin:0;border-radius:0;background:#fff;color:#101010;
+    display:flex;flex-direction:column;align-items:stretch;overflow:hidden;padding-top:76px;
+  }
+  .hero-photo{
+    position:relative;inset:auto;order:2;display:block;width:100%;height:clamp(470px,125vw,650px);
+    background-size:cover;background-position:center 28%;margin-top:30px;
+  }
+  .hero-overlay{display:none}
+  .hero-copy{
+    order:1;position:relative;width:100%;max-width:none;padding:0 20px;text-align:left;
+  }
+  .hero-copy h1{
+    color:#101010;font-size:clamp(48px,13vw,76px);line-height:.98;letter-spacing:-3px;
+    margin:0;white-space:nowrap;
+  }
+  .hero-period{color:#d71920}
+  .hero-role{display:flex;align-items:center;gap:14px;margin:24px 0 0 8px}
+  .hero-starburst{font-size:56px;line-height:1;color:#d71920}
+  .hero-role p{font-size:clamp(18px,5vw,24px);line-height:1.16;font-weight:700;margin:0;color:#101010}
+  .hero-lead{display:none}
+  .hero-copy .primary-button{display:none}
+  .booking-card{display:none}
+  .availability{display:none}
+  .section{padding:72px 22px}
+}
+@media(min-width:651px){
+  .hero-role,.hero-period,.hero-starburst{display:none}
+}
