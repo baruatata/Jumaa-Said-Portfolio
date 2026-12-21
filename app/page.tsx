@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Menu, X, Sun, Moon, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, Layers3, UserRound } from "lucide-react";
+import { Menu, X, Sun, Moon, ArrowUpRight, Code2, Workflow, Smartphone, Palette, Mail, Layers3 } from "lucide-react";
 
 type Lang = "sw"|"en"|"zh"|"pt";
 const copy = {
