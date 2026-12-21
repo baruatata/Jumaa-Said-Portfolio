@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server";
+import { createHmac } from "node:crypto";
+import { db } from "@/lib/master-db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function normalizePhone(value: unknown) {
+  const digits = String(value ?? "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("0") && digits.length === 10) return "255" + digits.slice(1);
+  if (digits.startsWith("255") && digits.length === 12) return digits;
+  if (digits.length === 9) return "255" + digits;
+  return "";
+}
+
+async function sendEhubSms(message: string) {
+  const apiKey = process.env.EHUB_SMS_API_KEY;
+  const secret = process.env.EHUB_SMS_API_SECRET;
+  const senderId = process.env.EHUB_SMS_SENDER_ID;
+  const to = normalizePhone(process.env.BOOKING_NOTIFICATION_PHONE);
+  if (!apiKey || !secret || !senderId || !to) return { status: "not_configured", response: null };
+
+  const path = "/api/v1/sms/send";
+  const body = JSON.stringify({ to, message, sender_id: senderId });
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const payload = [timestamp, "POST", path, body].join("\n");
+  const signature = createHmac("sha256", secret).update(payload).digest("hex");
+  const response = await fetch("https://sms.ehub.co.tz" + path, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + apiKey,
+      "X-Timestamp": timestamp,
+      "X-Signature": signature,
+      "Content-Type": "application/json",
+    },
+    body,
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { status: response.ok && data?.success ? "sent" : "failed", response: data };
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const name = String(body?.name ?? "").trim().slice(0, 120);
+    const email = String(body?.email ?? "").trim().slice(0, 254);
+    const phone = String(body?.phone ?? "").trim().slice(0, 40);
+    const service = String(body?.service ?? "").trim().slice(0, 120);
+    const message = String(body?.message ?? "").trim().slice(0, 3000);
+    if (!name || !email || !phone || !service || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Jaza taarifa zote kwa usahihi." }, { status: 400 });
+    }
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS book_call_requests (
+        id BIGSERIAL PRIMARY KEY,
+        name VARCHAR(120) NOT NULL,
+        email VARCHAR(254) NOT NULL,
+        phone VARCHAR(40) NOT NULL,
+        service VARCHAR(120) NOT NULL,
+        message TEXT NOT NULL,
+        status VARCHAR(24) NOT NULL DEFAULT 'pending',
+        sms_status VARCHAR(24) NOT NULL DEFAULT 'pending',
+        sms_response JSONB,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    const saved = await db.query(
+      `INSERT INTO book_call_requests (name,email,phone,service,message)
+       VALUES ($1,$2,$3,$4,$5) RETURNING id,created_at`,
+      [name, email, phone, service, message]
+    );
+    const id = saved.rows[0].id;
+    let smsStatus = "not_configured";
+    let smsResponse: unknown = null;
+    try {
+      const sms = await sendEhubSms(
+        "BOOK A CALL: " + name + " | " + phone + " | " + service + ". Email: " + email + ". Ujumbe: " + message.slice(0, 250)
+      );
+      smsStatus = sms.status;
+      smsResponse = sms.response;
+    } catch (error) {
+      console.error("[book-call] eHub SMS error:", error);
+      smsStatus = "failed";
+      smsResponse = { error: error instanceof Error ? error.message : "SMS request failed" };
+    }
+    await db.query(
+      "UPDATE book_call_requests SET sms_status=$1,sms_response=$2,updated_at=NOW() WHERE id=$3",
+      [smsStatus, JSON.stringify(smsResponse), id]
+    );
+    return NextResponse.json({ ok: true, id, smsStatus }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("[book-call] Failed to save request:", error);
+    return NextResponse.json({ error: "Imeshindikana kuhifadhi ombi. Tafadhali jaribu tena." }, { status: 500 });
+  }
+}
