@@ -272,3 +272,10 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
 #services .service-card p{color:#626262}
 @media(max-width:900px){#services .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#services .service-grid{grid-template-columns:1fr;gap:13px}#services .service-card{min-height:150px;padding:22px}}
+
+
+/* Compact responsive hero and prevent iOS Safari automatic input zoom */
+.ref-hero{height:clamp(560px,calc(100svh - 82px),720px);min-height:560px;max-height:720px}
+.ref-hero .hero-photo{background-size:auto 76%;background-position:center bottom}
+@media(max-width:620px){.ref-hero{height:min(690px,calc(100svh - 82px));min-height:550px;max-height:690px;margin:5px 8px}.ref-hero .hero-photo{background-size:auto 72%;background-position:center bottom}.ref-hero-heading{top:6%;left:5%;right:3%}.ref-hero-heading h1{font-size:clamp(43px,11vw,68px);letter-spacing:-2.8px}.ref-role{margin:18px 0 0 12%;gap:10px;max-width:86%}.ref-role>svg{width:40px;height:40px}.ref-role p{font-size:clamp(15px,4vw,19px);line-height:1.2}.ref-scroll{width:88px;height:88px;right:4%;bottom:4%}}
+input,textarea,select{font-size:16px}
