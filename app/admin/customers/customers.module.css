@@ -1,4 +1,4 @@
-.shell{min-height:100vh;background:#f5f6f8;color:#171717;font-family:Arial,sans-serif}
+.shell{min-height:100vh;background:#f5f6f8;color:#171717;font-family:Poppins,Arial,sans-serif}
 .topbar{height:72px;padding:0 clamp(16px,5vw,72px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e8e8e8;position:sticky;top:0;z-index:20}
 .brand{font-size:23px;font-weight:800;letter-spacing:-1px;color:#111}.brand span{color:#d71920}
 .topActions{display:flex;align-items:center;gap:16px}.topActions>span{font-size:10px;letter-spacing:1.6px;color:#999;font-weight:700}.topActions a,.topActions button{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#333;background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 13px;text-decoration:none}.topActions button{cursor:pointer}
@@ -23,12 +23,12 @@
 @media(max-width:620px){.topbar{height:64px;padding:0 14px}.brand{font-size:20px}.topActions{gap:7px}.topActions>span{display:none}.topActions a,.topActions button{padding:9px 10px;font-size:11px}.wrap{padding:26px 12px 18px}.heading{align-items:flex-start;flex-direction:column;margin-bottom:18px}.heading h1{font-size:30px}.live{align-self:flex-start}.stats{gap:9px}.stats article{padding:13px;gap:10px}.statIcon{width:36px;height:36px;flex-basis:36px}.stats b{font-size:22px}.stats small{font-size:8px}.stats article>div>span{font-size:9px}.toolbar{padding:12px;align-items:stretch}.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{text-align:left;padding:10px 8px;font-size:11px}.tabs button:last-child{grid-column:span 2}.search{width:100%;min-width:0}.sectionHead{padding:18px 14px 14px}.sectionHead h2{font-size:17px}.cards{padding:0 11px 14px;gap:10px}.booking{padding:15px}.bookingTop{flex-direction:column;gap:5px}.date{text-align:left}.contact{gap:9px;flex-direction:column}.bookingBottom{align-items:flex-start;flex-direction:column}.empty{margin:0 11px 14px;padding:38px 15px}.list{padding:0 13px 15px}.list>article{align-items:flex-start;flex-wrap:wrap}.statusSelect{width:100%;padding-left:57px}.customerStatus{margin-left:auto}.footer{padding:18px 3px;font-size:9px}}
 
 /* Customer management: match the Master Website admin workspace */
-.shell{font-family:Ubuntu,Arial,sans-serif;background:#f5f6f8;color:#171717}
-.shell *{font-family:Ubuntu,Arial,sans-serif}
+.shell{font-family:Ubuntu,Poppins,Arial,sans-serif;background:#f5f6f8;color:#171717}
+.shell *{font-family:Ubuntu,Poppins,Arial,sans-serif}
 .topbar{height:76px;padding:0 clamp(16px,4vw,56px);background:#fff;border-bottom:1px solid #e8e8e8;box-shadow:0 3px 14px #11100008}
-.brand{font-family:Ubuntu,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.8px}
+.brand{font-family:Ubuntu,Poppins,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.8px}
 .topActions>span{color:#d71920;letter-spacing:1.8px}
-.topActions a,.topActions button{border-radius:8px;min-height:42px;padding:10px 14px;font-family:Ubuntu,Arial,sans-serif}
+.topActions a,.topActions button{border-radius:8px;min-height:42px;padding:10px 14px;font-family:Ubuntu,Poppins,Arial,sans-serif}
 .topActions a:hover,.topActions button:hover{border-color:#d71920;color:#d71920}
 .wrap{max-width:1720px;padding:clamp(24px,3.5vw,54px)}
 .heading{align-items:flex-start;margin-bottom:25px}
@@ -40,17 +40,17 @@
 .statIcon{background:#fff0f0;color:#d71920}
 .workspace{border-radius:15px}
 .toolbar{padding:18px 22px}
-.tabs button{font-family:Ubuntu,Arial,sans-serif}
+.tabs button{font-family:Ubuntu,Poppins,Arial,sans-serif}
 .tabs button.selected{background:#fff0f0;color:#c9151c}
 .sectionHead h2{font-size:20px;letter-spacing:-.3px}
 .booking,.list>article{border-color:#e9e9e9}
-.statusSelect select,.search input,.list button,.list textarea{font-family:Ubuntu,Arial,sans-serif}
+.statusSelect select,.search input,.list button,.list textarea{font-family:Ubuntu,Poppins,Arial,sans-serif}
 .list>article{align-items:flex-start}
 .listMain h3{font-size:16px}
 .listMain p{line-height:1.65}
 .list form{background:#fffafa}
 .list form b{font-size:14px}
-.list form input,.list form textarea,.list form button{font-family:Ubuntu,Arial,sans-serif;font-size:14px}
+.list form input,.list form textarea,.list form button{font-family:Ubuntu,Poppins,Arial,sans-serif;font-size:14px}
 .list form input{min-height:44px}
 .list form button{min-height:44px;border:0;border-radius:8px;background:#d71920;color:#fff;font-weight:700;cursor:pointer}
 .list form button:disabled{opacity:.6}
