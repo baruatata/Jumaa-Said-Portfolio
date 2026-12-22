@@ -214,7 +214,7 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
 .ref-role>svg{width:58px;height:58px;color:#d71920;stroke-width:3;flex:0 0 auto}
 .ref-role p{font-size:clamp(19px,2.8vw,28px);font-weight:700;line-height:1.22;letter-spacing:-.7px;color:#111;margin:0}
 .ref-scroll{position:absolute;z-index:4;right:5%;bottom:5%;width:126px;height:126px;border-radius:50%;background:#fff;border:1px solid #e5e5e5;display:flex;align-items:center;justify-content:center;color:#d71920;box-shadow:0 8px 25px #0002}
-.ref-scroll span{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);display:flex;align-items:flex-start;justify-content:center;text-align:center;padding-top:2px;border-radius:50%;font-size:8px;font-weight:800;letter-spacing:1.35px;line-height:1.3;color:#111;animation:master-ref-orbit 13s linear infinite}
+.ref-scroll-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:master-ref-orbit 18s linear infinite}.ref-scroll-ring text{fill:#111;font-size:8px;font-weight:800;letter-spacing:1.45px}.ref-scroll-ring textPath{dominant-baseline:middle}
 .ref-scroll svg{width:44px;height:44px;stroke-width:2.2}
 @keyframes master-ref-orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .ref-hero-book{position:absolute;z-index:3;left:7%;bottom:6%;max-width:340px}
@@ -248,7 +248,7 @@ body,.site,button,input,textarea,select{font-family:'Poppins',Arial,sans-serif}
  .ref-role>svg{width:45px;height:45px}
  .ref-role p{font-size:clamp(16px,4.3vw,21px);letter-spacing:-.4px}
  .ref-scroll{width:100px;height:100px;right:4%;bottom:5%}
- .ref-scroll span{font-size:7px;letter-spacing:1px}
+ .ref-scroll-ring text{font-size:7px;letter-spacing:1.15px}
  .ref-scroll svg{width:36px;height:36px}
  .ref-hero-book{left:5%;bottom:5%;max-width:57%}
  .ref-hero-book p{font-size:13px;line-height:1.4}
