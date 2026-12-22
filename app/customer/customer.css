@@ -26,3 +26,7 @@
  .customer-request{padding:17px 14px}
  .customer-request select,.customer-shell select{min-height:60px;font-size:16px}
 }
+
+
+/* iOS Safari: keep customer portal fields at 16px to avoid focus auto-zoom */
+.customer-shell input,.customer-shell textarea,.customer-shell select{font-size:16px;line-height:1.4}
