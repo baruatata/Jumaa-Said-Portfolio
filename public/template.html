@@ -300,9 +300,9 @@
         <div class="w-full max-w-[340px] sm:max-w-[390px] mx-auto surface border rounded-[2rem] p-2.5 shadow-xl">
           <div class="aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-[#0A0A0A]">
             <img
-              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=700&q=80"
+              id="jumaaPortrait"
+              src=""
               alt="Jumaa Said — CEO & Manager wa Lumbwa Digital"
-              onerror="this.src='https://placehold.co/600x750/0A0A0A/DC2626?text=Jumaa+Said'"
               class="w-full h-full object-cover object-top"
             />
           </div>
@@ -1084,6 +1084,25 @@
         }).join('');
       })
       .catch(function (error) { console.error('Imeshindikana kupakia miradi iliyochapishwa:', error); });
+    // Load the original Jumaa Said portrait, then allow the Admin Dashboard's published hero image to override it.
+    var portrait = document.getElementById('jumaaPortrait');
+    function loadOriginalPortrait() {
+      fetch('/jumaa-said-hero.b64', { cache: 'force-cache' })
+        .then(function (response) { if (!response.ok) throw new Error('Portrait asset unavailable'); return response.text(); })
+        .then(function (base64) {
+          if (portrait && !portrait.getAttribute('src')) portrait.src = 'data:image/jpeg;base64,' + base64.trim();
+        })
+        .catch(function (error) { console.error('Imeshindikana kupakia picha ya awali:', error); });
+    }
+    fetch('/api/public/content', { cache: 'no-store' })
+      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
+      .then(function (data) {
+        var homeContent = (Array.isArray(data.items) ? data.items : []).find(function (item) { return item.section === 'home' && item.image_url; });
+        if (portrait && homeContent && homeContent.image_url) portrait.src = homeContent.image_url;
+        else loadOriginalPortrait();
+      })
+      .catch(function () { loadOriginalPortrait(); });
+
   </script>
 </body>
 </html>
