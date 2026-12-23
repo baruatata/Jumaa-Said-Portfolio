@@ -68,3 +68,6 @@
  .list form{width:100%}
  .list form input,.list form textarea{font-size:16px}
 }
+
+/* Match the public Preview typography in customer management. */
+.shell,.shell *{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif!important}
