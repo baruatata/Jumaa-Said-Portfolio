@@ -13,11 +13,11 @@ function normalizePhone(value: unknown) {
   return "";
 }
 
-async function sendEhubSms(message: string) {
+async function sendEhubSms(toValue: unknown, message: string) {
   const apiKey = process.env.EHUB_SMS_API_KEY;
   const secret = process.env.EHUB_SMS_API_SECRET;
   const senderId = process.env.EHUB_SMS_SENDER_ID;
-  const to = normalizePhone(process.env.BOOKING_NOTIFICATION_PHONE);
+  const to = normalizePhone(toValue);
   if (!apiKey || !secret || !senderId || !to) return { status: "not_configured", response: null };
 
   const path = "/api/v1/sms/send";
@@ -64,10 +64,13 @@ export async function POST(req: Request) {
         status VARCHAR(24) NOT NULL DEFAULT 'pending',
         sms_status VARCHAR(24) NOT NULL DEFAULT 'pending',
         sms_response JSONB,
+        customer_sms_status VARCHAR(24) NOT NULL DEFAULT 'pending',
+        customer_sms_response JSONB,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await db.query("ALTER TABLE book_call_requests ADD COLUMN IF NOT EXISTS customer_sms_status VARCHAR(24) NOT NULL DEFAULT 'pending', ADD COLUMN IF NOT EXISTS customer_sms_response JSONB");
     const saved = await db.query(
       `INSERT INTO book_call_requests (name,email,phone,service,message)
        VALUES ($1,$2,$3,$4,$5) RETURNING id,created_at`,
@@ -75,23 +78,38 @@ export async function POST(req: Request) {
     );
     const id = saved.rows[0].id;
     let smsStatus = "not_configured";
+    let customerSmsStatus = "not_configured";
     let smsResponse: unknown = null;
+    let customerSmsResponse: unknown = null;
     try {
       const sms = await sendEhubSms(
+        process.env.BOOKING_NOTIFICATION_PHONE,
         "BOOK A CALL: " + name + " | " + phone + " | " + service + ". Email: " + email + ". Ujumbe: " + message.slice(0, 250)
       );
       smsStatus = sms.status;
       smsResponse = sms.response;
     } catch (error) {
-      console.error("[book-call] eHub SMS error:", error);
+      console.error("[book-call] Admin eHub SMS error:", error);
       smsStatus = "failed";
       smsResponse = { error: error instanceof Error ? error.message : "SMS request failed" };
     }
+    try {
+      const sms = await sendEhubSms(
+        phone,
+        "JUMAA SAID - LUMBWA DIGITAL: Habari " + name + ", tumepokea ombi lako la mazungumzo kuhusu " + service + ". Tutawasiliana nawe hivi karibuni. Asante."
+      );
+      customerSmsStatus = sms.status;
+      customerSmsResponse = sms.response;
+    } catch (error) {
+      console.error("[book-call] Customer eHub SMS error:", error);
+      customerSmsStatus = "failed";
+      customerSmsResponse = { error: error instanceof Error ? error.message : "SMS request failed" };
+    }
     await db.query(
-      "UPDATE book_call_requests SET sms_status=$1,sms_response=$2,updated_at=NOW() WHERE id=$3",
-      [smsStatus, JSON.stringify(smsResponse), id]
+      "UPDATE book_call_requests SET sms_status=$1,sms_response=$2,customer_sms_status=$3,customer_sms_response=$4,updated_at=NOW() WHERE id=$5",
+      [smsStatus, JSON.stringify(smsResponse), customerSmsStatus, JSON.stringify(customerSmsResponse), id]
     );
-    return NextResponse.json({ ok: true, id, smsStatus }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, id, smsStatus, customerSmsStatus }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[book-call] Failed to save request:", error);
     return NextResponse.json({ error: "Imeshindikana kuhifadhi ombi. Tafadhali jaribu tena." }, { status: 500 });
