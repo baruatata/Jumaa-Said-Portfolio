@@ -71,3 +71,6 @@
 
 /* Match the public Preview typography in customer management. */
 .shell,.shell *{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+
+.bookingBottom{flex-wrap:wrap;justify-content:flex-start;gap:12px}
+.bookingBottom .received{margin-left:auto}
