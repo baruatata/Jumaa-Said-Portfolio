@@ -30,3 +30,6 @@
 
 /* iOS Safari: keep customer portal fields at 16px to avoid focus auto-zoom */
 .customer-shell input,.customer-shell textarea,.customer-shell select{font-size:16px;line-height:1.4}
+
+/* Match the public Preview typography in the customer dashboard. */
+.customer-shell,.customer-shell *{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif!important}
