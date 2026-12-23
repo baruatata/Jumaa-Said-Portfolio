@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jumaa Said. — Mhandisi wa AI Automation &amp; Msanidi wa Programu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Strict White, Red & Black Color System */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8F8F8;
+      --surface-alt: #F3F3F3;
+      --text: #0A0A0A;
+      --muted: #525252;
+      --border: #E5E5E5;
+      --accent: #DC2626;
+      --accent-dark: #B91C1C;
+      --pill: #0A0A0A;
+    }
+
+    body.dark {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --surface-alt: #1A1A1A;
+      --text: #FFFFFF;
+      --muted: #A3A3A3;
+      --border: #262626;
+      --accent: #DC2626;
+      --accent-dark: #B91C1C;
+      --pill: #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface {
+      background-color: var(--surface);
+      border-color: var(--border);
+    }
+
+    .surface-alt {
+      background-color: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .themed-border {
+      border-color: var(--border);
+    }
+
+    /* Prevent SVG icons from intercepting button clicks */
+    button svg {
+      pointer-events: none;
+    }
+
+    /* Floating Pill Header */
+    #siteHeader {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    #siteHeader > div {
+      pointer-events: auto;
+    }
+
+    #navDrawer {
+      z-index: 999;
+    }
+
+    #accountModal,
+    #projectModal {
+      z-index: 2000;
+    }
+
+    /* Rotating Starburst Badge */
+    .spin-slow {
+      animation: spinSlow 16s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Infinite Marquee Ticker */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeMove 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* FAQ Accordion */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+    .faq-plus {
+      transition: transform 0.28s ease;
+    }
+    .faq-item[data-open="true"] .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    /* Invert dark monochrome logos in Dark Mode */
+    body.dark .logo-invert-dark {
+      filter: invert(1) brightness(1.1);
+    }
+  </style>
+</head>
+<body id="top" class="min-h-screen flex flex-col">
+
+  <!-- FLOATING PILL HEADER -->
+  <header id="siteHeader">
+    <div class="max-w-[920px] mx-auto relative">
+      <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-full bg-[#0A0A0A] border border-[#262626] shadow-2xl">
+        <!-- Brand Logo -->
+        <a href="#top" onclick="window.closeMenu()" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#DC2626] border-2 border-white flex items-center justify-center text-white font-extrabold text-sm sm:text-base tracking-tighter">
+            JS
+          </span>
+          <span class="text-white font-extrabold text-lg sm:text-xl tracking-tight leading-none">
+            Jumaa<span class="text-[#DC2626]">.</span>
+          </span>
+        </a>
+
+        <!-- Header Action Buttons -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 1. Light / Dark Mode Toggle -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            onclick="window.toggleTheme()"
+            aria-label="Badili mwanga au giza"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 text-white flex items-center justify-center hover:border-[#DC2626] hover:bg-[#DC2626]/20 transition-colors cursor-pointer"
+          >
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+          </button>
+
+          <!-- 2. Account Icon Button -->
+          <button
+            id="headerAccountBtn"
+            type="button"
+            onclick="window.openAccountModal('login')"
+            aria-label="Fungua Akaunti"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 text-white flex items-center justify-center hover:border-[#DC2626] hover:bg-[#DC2626]/20 transition-colors cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </button>
+
+          <!-- 3. Red Hamburger Menu Button -->
+          <button
+            id="menuToggleBtn"
+            type="button"
+            onclick="window.toggleMenu()"
+            aria-label="Fungua menyu"
+            aria-expanded="false"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#DC2626] text-white flex items-center justify-center hover:bg-[#B91C1C] active:scale-95 transition-all cursor-pointer"
+          >
+            <svg id="menuOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            <svg id="menuCloseIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION DRAWER -->
+      <div id="navDrawer" class="hidden absolute left-0 right-0 mt-2.5 rounded-3xl bg-[#0A0A0A] border border-[#262626] p-4 shadow-2xl text-white">
+        <nav class="flex flex-col gap-1 text-base font-semibold">
+          <a href="#top" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Nyumbani</a>
+          <a href="#about" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">01 Kuhusu Mimi</a>
+          <a href="#services" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">02 Huduma</a>
+          <a href="#stack" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">03 Teknolojia</a>
+          <a href="#work" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">04 Miradi</a>
+          <a href="#contact" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">05 Wasiliana</a>
+          <a href="#faq" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">06 Maswali (FAQ)</a>
+          <button
+            type="button"
+            onclick="window.closeMenu(); window.openAccountModal('login');"
+            class="w-full mt-2 px-4 py-3 rounded-2xl bg-[#DC2626] text-white font-extrabold hover:bg-[#B91C1C] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            Akaunti
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-24 sm:pt-28">
+    <!-- HERO SECTION -->
+    <section class="pt-6 sm:pt-10 pb-14 text-center">
+      <div class="max-w-[820px] mx-auto px-5 flex flex-col items-center">
+        <!-- Badge Pill -->
+        <div class="inline-flex items-center gap-3 pl-1.5 pr-5 py-1.5 rounded-full bg-white border border-[#E5E5E5] shadow-sm mb-6">
+          <span class="w-9 h-9 rounded-full bg-[#0A0A0A] flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#DC2626]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </span>
+          <span class="text-xs sm:text-sm font-semibold text-[#0A0A0A]">
+            Mhandisi wa AI Automation &amp; Msanidi wa Programu
+          </span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] leading-[1.08]">
+          I'm <span class="text-[#DC2626]">Jumaa Said</span>
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg muted max-w-[48ch] font-medium">
+          Mhandisi wa AI Automation &amp; Msanidi wa Programu — Dar es Salaam, Tanzania
+        </p>
+
+        <!-- Rotating Black & Red Starburst Badge -->
+        <a href="#contact" aria-label="Wasiliana nami" class="relative mt-7 mb-8 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center group hover:scale-105 transition-transform">
+          <svg viewBox="0 0 100 100" class="w-full h-full spin-slow drop-shadow-md">
+            <path id="starburstPath" fill="#0A0A0A" />
+            <defs>
+              <path id="starCircle" d="M 50, 50 m -31, 0 a 31,31 0 1,1 62,0 a 31,31 0 1,1 -62,0" />
+            </defs>
+            <text fill="#FFFFFF" font-size="7.3" font-weight="700" letter-spacing="1.6" font-family="Plus Jakarta Sans, sans-serif">
+              <textPath href="#starCircle" startOffset="0%">
+                WASILIANA • HIRE ME •
+              </textPath>
+            </text>
+          </svg>
+          <span class="absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#DC2626] text-white flex items-center justify-center shadow-lg group-hover:rotate-45 transition-transform duration-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+
+        <!-- Portrait Card -->
+        <div class="w-full max-w-[340px] sm:max-w-[390px] mx-auto surface border rounded-[2rem] p-2.5 shadow-xl">
+          <div class="aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-[#0A0A0A]">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=700&q=80"
+              alt="Jumaa Said — CEO & Manager wa Lumbwa Digital"
+              onerror="this.src='https://placehold.co/600x750/0A0A0A/DC2626?text=Jumaa+Said'"
+              class="w-full h-full object-cover object-top"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFINITE MARQUEE TICKER -->
+    <div class="bg-[#0A0A0A] py-4 overflow-hidden border-y border-[#262626]">
+      <div id="marqueeTrack" class="marquee-track items-center"></div>
+    </div>
+
+    <!-- 01 — KUHUSU MIMI -->
+    <section id="about" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-7">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-3">01 — KUHUSU MIMI</p>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+              Teknolojia inakutana na fikra bunifu.
+            </h2>
+            <p class="mt-6 text-base sm:text-lg muted leading-relaxed">
+              Mimi ni Jumaa Said, CEO &amp; Manager wa Lumbwa Digital. Natumia teknolojia kutatua changamoto za watu na biashara. Ninaunganisha ubunifu na teknolojia kujenga bidhaa za kidijitali zenye matumizi halisi.
+            </p>
+            <div class="mt-8">
+              <a href="#contact" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#DC2626] text-white text-sm font-bold hover:bg-[#B91C1C] transition-all shadow-md">
+                Mawasiliano →
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div class="surface border rounded-2xl p-6">
+              <strong class="block text-3xl sm:text-4xl font-extrabold text-[#DC2626] count-up" data-target="15" data-suffix="+">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Teknolojia</span>
+            </div>
+            <div class="surface border rounded-2xl p-6">
+              <strong class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="2" data-suffix="+">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Miradi Live</span>
+            </div>
+            <div class="surface border rounded-2xl p-6">
+              <strong class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="4" data-suffix="">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Huduma Kuu</span>
+            </div>
+            <div class="surface border rounded-2xl p-6">
+              <strong class="block text-3xl sm:text-4xl font-extrabold text-[#DC2626] count-up" data-target="100" data-suffix="%">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Ubunifu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 — HUDUMA ZANGU -->
+    <section id="services" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="mb-10">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">02 — HUDUMA ZANGU</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Huduma kwa mahitaji ya sasa na yajayo.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">01</span>
+            <h3 class="text-xl font-bold tracking-tight">Utengenezaji wa Tovuti</h3>
+            <p class="text-sm muted leading-relaxed">
+              Ninatengeneza tovuti za kisasa, zinazojibu vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya kazi yako.
+            </p>
+          </article>
+
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">02</span>
+            <h3 class="text-xl font-bold tracking-tight">Uendeshaji wa AI</h3>
+            <p class="text-sm muted leading-relaxed">
+              Ninaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.
+            </p>
+          </article>
+
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">03</span>
+            <h3 class="text-xl font-bold tracking-tight">Bidhaa za Kidijitali</h3>
+            <p class="text-sm muted leading-relaxed">
+              Ninabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa hujengwa kwa kuzingatia matumizi rahisi na ukuaji wa biashara.
+            </p>
+          </article>
+
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">04</span>
+            <h3 class="text-xl font-bold tracking-tight">Ubunifu wa Picha</h3>
+            <p class="text-sm muted leading-relaxed">
+              Ninatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 — TEKNOLOJIA NINAZOTUMIA -->
+    <section id="stack" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="mb-8">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">03 — TEKNOLOJIA NINAZOTUMIA</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Zana ninazotumia kujenga suluhisho.</h2>
+        </div>
+
+        <div id="techGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 04 — KAZI NILIZOFANYA -->
+    <section id="work" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="mb-10">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">04 — KAZI NILIZOFANYA</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Miradi ninayojivunia.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Project 01 -->
+          <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
+            <img
+              src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80"
+              alt="Maarifabooks"
+              onerror="this.src='https://placehold.co/800x480/0A0A0A/DC2626?text=Maarifabooks'"
+              class="w-full h-56 object-cover"
+            />
+            <div class="p-6 flex flex-col flex-1 gap-3">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">01 · Project</span>
+              <h3 class="text-2xl font-bold tracking-tight">Maarifabooks</h3>
+              <p class="text-sm muted leading-relaxed">
+                Jukwaa la kidijitali la vitabu linalorahisisha upatikanaji na usomaji wa maarifa mtandaoni.
+              </p>
+              <button
+                type="button"
+                onclick="window.openProjectModal(0)"
+                class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer"
+              >
+                Tazama mradi →
+              </button>
+            </div>
+          </article>
+
+          <!-- Project 02 -->
+          <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
+            <img
+              src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80"
+              alt="Lumbwadigital ai"
+              onerror="this.src='https://placehold.co/800x480/0A0A0A/DC2626?text=Lumbwadigital+ai'"
+              class="w-full h-56 object-cover"
+            />
+            <div class="p-6 flex flex-col flex-1 gap-3">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">02 · Project</span>
+              <h3 class="text-2xl font-bold tracking-tight">Lumbwadigital ai</h3>
+              <p class="text-sm muted leading-relaxed">
+                Ni mradi kutengeneza picha online.
+              </p>
+              <button
+                type="button"
+                onclick="window.openProjectModal(1)"
+                class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer"
+              >
+                Tazama mradi →
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 — WASILIANA NAMI -->
+    <section id="contact" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">05 — WASILIANA NAMI</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Tuanze mazungumzo.</h2>
+            <p class="mt-4 text-base muted leading-relaxed">
+              Una mradi au wazo? Ningependa kusikia kutoka kwako.
+            </p>
+
+            <div class="mt-6 surface border rounded-2xl p-5 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-widest muted">Nitumie barua pepe</p>
+                <p class="font-bold text-base mt-0.5 break-all">baruatata@proton.me</p>
+              </div>
+              <button
+                type="button"
+                onclick="window.copyEmail()"
+                class="px-4 py-2 rounded-full bg-[#DC2626] text-white text-xs font-extrabold hover:bg-[#B91C1C] transition-all shrink-0 cursor-pointer"
+              >
+                Nakili
+              </button>
+            </div>
+            <p id="copyFeedback" class="hidden mt-2 text-xs font-bold text-[#DC2626]">Barua pepe imenakiliwa!</p>
+            <p class="mt-5 text-sm font-semibold muted">📍 Dar es Salaam, Tanzania</p>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form id="contactForm" class="surface border rounded-3xl p-6 sm:p-8 space-y-4">
+              <div>
+                <label for="cName" class="block text-xs font-bold mb-1.5">Jina lako</label>
+                <input id="cName" name="name" type="text" required placeholder="Jina lako kamili" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="cEmail" class="block text-xs font-bold mb-1.5">Barua pepe</label>
+                <input id="cEmail" name="email" type="email" required placeholder="mfano@email.com" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="cMsg" class="block text-xs font-bold mb-1.5">Ujumbe wako</label>
+                <textarea id="cMsg" name="message" rows="4" required placeholder="Eleza kuhusu mradi au wazo lako..." class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white font-extrabold text-sm hover:bg-[#B91C1C] transition-all cursor-pointer">
+                Panga mazungumzo →
+              </button>
+              <p id="contactStatus" class="hidden text-sm font-semibold text-center text-[#DC2626] pt-1"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 — MASWALI YA MARA KWA MARA -->
+    <section id="faq" class="py-16 sm:py-20 reveal">
+      <div class="max-w-[820px] mx-auto px-5">
+        <div class="mb-10 text-center">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">06 — MASWALI YA MARA KWA MARA</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Maswali yanayoulizwa mara kwa mara.</h2>
+        </div>
+
+        <div id="faqList" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#0A0A0A] text-white border-t border-[#262626] py-10 text-sm">
+    <div class="max-w-[1080px] mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="font-extrabold text-lg tracking-tight uppercase">
+          JUMAA SAID<span class="text-[#DC2626]">.</span>
+        </p>
+        <p class="mt-0.5 text-neutral-400">© 2026 · Lumbwa Digital</p>
+      </div>
+      <a href="#top" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#141414] border border-white/15 font-bold hover:border-[#DC2626] hover:text-[#DC2626] transition-all">
+        Rudi juu ↑
+      </a>
+    </div>
+  </footer>
+
+  <!-- ACCOUNT MODAL -->
+  <div id="accountModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="surface border rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b themed-border">
+        <span class="font-extrabold text-base tracking-tight uppercase">
+          JUMAA<span class="text-[#DC2626]">SAID.</span>
+        </span>
+        <button
+          type="button"
+          onclick="window.closeAccountModal()"
+          class="text-sm font-bold muted hover:text-[#DC2626] transition-colors cursor-pointer"
+        >
+          ← Website
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <!-- Login View -->
+        <div id="loginView">
+          <div class="w-11 h-11 rounded-2xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </div>
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#DC2626]">JUMAA SAID · LUMBWA DIGITAL</p>
+          <h3 class="text-3xl font-extrabold tracking-tight mt-1.5">Karibu tena</h3>
+          <p class="text-sm muted mt-1.5 mb-6">Ingia kuona huduma na maombi yako.</p>
+
+          <form id="loginForm" class="space-y-4">
+            <div>
+              <label for="loginEmail" class="block text-xs font-bold mb-1.5">Barua pepe</label>
+              <input id="loginEmail" type="email" required placeholder="mfano@email.com" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="loginPass" class="block text-xs font-bold mb-1.5">Nenosiri</label>
+              <input id="loginPass" type="password" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white text-sm font-extrabold hover:bg-[#B91C1C] transition-all cursor-pointer">
+              Ingia
+            </button>
+          </form>
+
+          <p class="text-center text-sm muted mt-6">
+            Huna akaunti?
+            <button type="button" onclick="window.switchAuthTab('register')" class="font-bold text-[#DC2626] hover:underline ml-1 cursor-pointer">Jisajili</button>
+          </p>
+        </div>
+
+        <!-- Register View -->
+        <div id="registerView" class="hidden">
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#DC2626]">JUMAA SAID · LUMBWA DIGITAL</p>
+          <h3 class="text-3xl font-extrabold tracking-tight mt-1.5">Fungua akaunti</h3>
+          <p class="text-sm muted mt-1.5 mb-6">Jisajili ili uweze kuomba huduma na kufuatilia maendeleo.</p>
+
+          <form id="registerForm" class="space-y-4">
+            <div>
+              <label for="regName" class="block text-xs font-bold mb-1.5">Jina kamili</label>
+              <input id="regName" type="text" required placeholder="Jina lako kamili" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="regPhone" class="block text-xs font-bold mb-1.5">Namba ya simu</label>
+              <input id="regPhone" type="tel" required placeholder="+255..." class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="regEmail" class="block text-xs font-bold mb-1.5">Barua pepe</label>
+              <input id="regEmail" type="email" required placeholder="mfano@email.com" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="regPass" class="block text-xs font-bold mb-1.5">Nenosiri</label>
+              <input id="regPass" type="password" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white text-sm font-extrabold hover:bg-[#B91C1C] transition-all cursor-pointer">
+              Jisajili
+            </button>
+          </form>
+
+          <p class="text-center text-sm muted mt-6">
+            Una akaunti?
+            <button type="button" onclick="window.switchAuthTab('login')" class="font-bold text-[#DC2626] hover:underline ml-1 cursor-pointer">Ingia</button>
+          </p>
+        </div>
+
+        <div id="accountStatus" class="hidden mt-5 p-3.5 rounded-2xl bg-[#DC2626]/10 border border-[#DC2626]/30 text-sm font-semibold text-center text-[#DC2626]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div id="projectModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="surface border rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl my-auto" onclick="event.stopPropagation()">
+      <img id="modalProjImg" src="" alt="" class="w-full h-52 object-cover" />
+      <div class="p-6 sm:p-7">
+        <p id="modalProjCode" class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]"></p>
+        <h3 id="modalProjTitle" class="text-2xl font-extrabold mt-1"></h3>
+        <p id="modalProjDesc" class="text-sm muted leading-relaxed mt-3"></p>
+        <div id="modalProjTags" class="flex flex-wrap gap-2 mt-4"></div>
+        <button
+          type="button"
+          onclick="window.closeProjectModal()"
+          class="mt-6 w-full py-3 rounded-2xl bg-[#0A0A0A] text-white text-sm font-bold hover:bg-[#DC2626] transition-all cursor-pointer"
+        >
+          Funga
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme Toggle
+    window.toggleTheme = function () {
+      var isDark = document.body.classList.toggle('dark');
+      document.getElementById('sunIcon').classList.toggle('hidden', isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', !isDark);
+    };
+
+    // Navigation Drawer
+    window.toggleMenu = function () {
+      var drawer = document.getElementById('navDrawer');
+      var isOpening = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isOpening);
+      document.getElementById('menuToggleBtn').setAttribute('aria-expanded', String(isOpening));
+      document.getElementById('menuOpenIcon').classList.toggle('hidden', isOpening);
+      document.getElementById('menuCloseIcon').classList.toggle('hidden', !isOpening);
+    };
+
+    window.closeMenu = function () {
+      document.getElementById('navDrawer').classList.add('hidden');
+      document.getElementById('menuToggleBtn').setAttribute('aria-expanded', 'false');
+      document.getElementById('menuOpenIcon').classList.remove('hidden');
+      document.getElementById('menuCloseIcon').classList.add('hidden');
+    };
+
+    // Account Modal
+    window.switchAuthTab = function (tab) {
+      var isLogin = tab === 'login';
+      document.getElementById('loginView').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerView').classList.toggle('hidden', isLogin);
+      document.getElementById('accountStatus').classList.add('hidden');
+    };
+
+    window.openAccountModal = function (tab) {
+      window.closeMenu();
+      window.switchAuthTab(tab || 'login');
+      document.getElementById('accountModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeAccountModal = function () {
+      document.getElementById('accountModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    // Project Detail Modal
+    var projects = [
+      {
+        code: '01 · Project',
+        title: 'Maarifabooks',
+        desc: 'Maarifabooks ni jukwaa la kidijitali la vitabu linalorahisisha upatikanaji na usomaji wa maarifa mtandaoni kwa kasi na urahisi kwenye simu na kompyuta.',
+        img: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+        tags: ['Web Platform', 'Next.js', 'Digital Product']
+      },
+      {
+        code: '02 · Project',
+        title: 'Lumbwadigital ai',
+        desc: 'Ni mradi kutengeneza picha online. Zana ya kisasa ya AI inayowawezesha watumiaji na biashara kuunda picha za ubora wa juu moja kwa moja mtandaoni.',
+        img: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80',
+        tags: ['AI Automation', 'Image Generation', 'Web App']
+      }
+    ];
+
+    window.openProjectModal = function (idx) {
+      var p = projects[idx];
+      if (!p) return;
+      document.getElementById('modalProjImg').src = p.img;
+      document.getElementById('modalProjImg').alt = p.title;
+      document.getElementById('modalProjCode').textContent = p.code;
+      document.getElementById('modalProjTitle').textContent = p.title;
+      document.getElementById('modalProjDesc').textContent = p.desc;
+      document.getElementById('modalProjTags').innerHTML = p.tags.map(function (t) {
+        return '<span class="px-3 py-1 rounded-full text-xs font-bold border themed-border">' + t + '</span>';
+      }).join('');
+      document.getElementById('projectModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeProjectModal = function () {
+      document.getElementById('projectModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    // Copy Email
+    window.copyEmail = function () {
+      var el = document.createElement('textarea');
+      el.value = 'baruatata@proton.me';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      var fb = document.getElementById('copyFeedback');
+      fb.classList.remove('hidden');
+      setTimeout(function () { fb.classList.add('hidden'); }, 2200);
+    };
+
+    // Build Starburst Path
+    (function () {
+      var pathEl = document.getElementById('starburstPath');
+      var cx = 50, cy = 50, outerR = 49, innerR = 42, points = 32, d = '';
+      for (var i = 0; i < points * 2; i++) {
+        var r = i % 2 === 0 ? outerR : innerR;
+        var a = (Math.PI * i) / points - Math.PI / 2;
+        d += (i === 0 ? 'M ' : ' L ') + (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+      }
+      pathEl.setAttribute('d', d + ' Z');
+    })();
+
+    // Render Infinite Marquee
+    (function () {
+      var skills = ['AI Automation', 'Next.js', 'React', 'TypeScript', 'Node.js', 'Python', 'PostgreSQL', 'Supabase', 'Lumbwa Digital'];
+      document.getElementById('marqueeTrack').innerHTML = skills.concat(skills).map(function (s) {
+        return '<span class="mx-5 text-sm sm:text-base font-bold text-white flex items-center gap-5">' + s + '<span class="text-[#DC2626]">•</span></span>';
+      }).join('');
+    })();
+
+    // Render 15 Technologies with Real Official Logos
+    (function () {
+      var neonSvg =
+        '<svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="3" y="3" width="30" height="30" rx="8" fill="#0E2A22"/>' +
+          '<path d="M10.5 25.5V10.5H15.2L21.5 19.6V10.5H25.5V25.5H20.8L14.5 16.4V25.5H10.5Z" fill="#00E599"/>' +
+        '</svg>';
+      var restSvg =
+        '<svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(220,38,38,0.12)"/>' +
+          '<path d="M14 11C12.2 11 11.5 12 11.5 13.8V15.7C11.5 16.9 10.6 17.7 9.5 18C10.6 18.3 11.5 19.1 11.5 20.3V22.2C11.5 24 12.2 25 14 25" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M22 11C23.8 11 24.5 12 24.5 13.8V15.7C24.5 16.9 25.4 17.7 26.5 18C25.4 18.3 24.5 19.1 24.5 20.3V22.2C24.5 24 23.8 25 22 25" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>';
+      var aiSvg =
+        '<svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(220,38,38,0.12)"/>' +
+          '<path d="M18 7.5L20.3 14.2L27 16.5L20.3 18.8L18 25.5L15.7 18.8L9 16.5L15.7 14.2L18 7.5Z" fill="#DC2626"/>' +
+          '<circle cx="26" cy="10" r="2" fill="#DC2626"/>' +
+        '</svg>';
+
+      var items = [
+        { name: 'Next.js', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg', invert: true },
+        { name: 'React', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+        { name: 'TypeScript', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+        { name: 'JavaScript', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
+        { name: 'Node.js', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+        { name: 'Python', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg' },
+        { name: 'PostgreSQL', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+        { name: 'Neon', svg: neonSvg },
+        { name: 'Supabase', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg' },
+        { name: 'Vercel', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg', invert: true },
+        { name: 'GitHub', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg', invert: true },
+        { name: 'Figma', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg' },
+        { name: 'Canva', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg' },
+        { name: 'REST APIs', svg: restSvg },
+        { name: 'AI Automation', svg: aiSvg }
+      ];
+
+      document.getElementById('techGrid').innerHTML = items.map(function (t) {
+        var logo = t.svg
+          ? t.svg
+          : '<img src="' + t.img + '" alt="' + t.name + ' logo" loading="lazy" class="w-9 h-9 object-contain' + (t.invert ? ' logo-invert-dark' : '') + '" />';
+        return (
+          '<div class="surface border rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-3 text-center hover:border-[#DC2626] hover:-translate-y-1 transition-all">' +
+            '<div class="w-10 h-10 flex items-center justify-center">' + logo + '</div>' +
+            '<span class="text-xs sm:text-sm font-bold leading-tight">' + t.name + '</span>' +
+          '</div>'
+        );
+      }).join('');
+    })();
+
+    // Render FAQ Accordion
+    (function () {
+      var faqs = [
+        { q: 'Ninaanzaje kufanya mradi?', a: 'Tuma ujumbe kupitia fomu ya mawasiliano au barua pepe baruatata@proton.me ukieleza wazo lako, kisha tutapanga mazungumzo mafupi.' },
+        { q: 'Unatoa huduma zipi?', a: 'Ninatoa Utengenezaji wa Tovuti, Uendeshaji wa AI (AI Automation), Bidhaa za Kidijitali, na Ubunifu wa Picha.' },
+        { q: 'Mradi huchukua muda gani?', a: 'Muda hutegemea ukubwa wa mradi. Tovuti ya kawaida huchukua wiki 1–3, na mifumo mikubwa au AI automation huchukua wiki 3–6.' },
+        { q: 'Nawezaje kuwasiliana nawe?', a: 'Unaweza kuniandikia kupitia baruatata@proton.me au kutumia fomu iliyoko kwenye sehemu ya Wasiliana Nami.' }
+      ];
+
+      document.getElementById('faqList').innerHTML = faqs.map(function (f) {
+        return (
+          '<div class="faq-item surface border rounded-2xl overflow-hidden" data-open="false">' +
+            '<button type="button" onclick="window.toggleFaq(this)" class="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-bold text-base cursor-pointer">' +
+              '<span>' + f.q + '</span>' +
+              '<span class="faq-plus text-2xl font-light text-[#DC2626] leading-none shrink-0">+</span>' +
+            '</button>' +
+            '<div class="faq-content">' +
+              '<div class="faq-inner px-6 pb-5 text-sm muted leading-relaxed">' + f.a + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    })();
+
+    window.toggleFaq = function (btn) {
+      var item = btn.closest('.faq-item');
+      var open = item.getAttribute('data-open') === 'true';
+      item.setAttribute('data-open', String(!open));
+    };
+
+    // Scroll Reveal & Count-up Stats
+    (function () {
+      var reveals = document.querySelectorAll('.reveal');
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            var counters = entry.target.querySelectorAll('.count-up');
+            counters.forEach(function (el) {
+              if (el.dataset.done) return;
+              el.dataset.done = '1';
+              var target = parseInt(el.dataset.target, 10);
+              var suffix = el.dataset.suffix || '';
+              var current = 0;
+              var step = Math.max(1, Math.ceil(target / 30));
+              var timer = setInterval(function () {
+                current += step;
+                if (current >= target) {
+                  el.textContent = target + suffix;
+                  clearInterval(timer);
+                } else {
+                  el.textContent = current + suffix;
+                }
+              }, 30);
+            });
+          }
+        });
+      }, { threshold: 0.12 });
+
+      reveals.forEach(function (el) { observer.observe(el); });
+    })();
+
+    // Backdrop & Escape Handlers
+    document.getElementById('accountModal').addEventListener('click', function (e) {
+      if (e.target === this) window.closeAccountModal();
+    });
+    document.getElementById('projectModal').addEventListener('click', function (e) {
+      if (e.target === this) window.closeProjectModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        window.closeAccountModal();
+        window.closeProjectModal();
+        window.closeMenu();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!document.getElementById('siteHeader').contains(e.target)) {
+        window.closeMenu();
+      }
+    });
+
+    // Form Submit Confirmations
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var s = document.getElementById('accountStatus');
+      s.textContent = 'Umeingia kikamilifu! Karibu tena.';
+      s.classList.remove('hidden');
+      this.reset();
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var s = document.getElementById('accountStatus');
+      s.textContent = 'Hongera! Akaunti yako imeundwa kikamilifu.';
+      s.classList.remove('hidden');
+      this.reset();
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var s = document.getElementById('contactStatus');
+      s.textContent = 'Asante! Ujumbe wako umepokelewa, tutawasiliana nawe hivi karibuni.';
+      s.classList.remove('hidden');
+      this.reset();
+    });
+  </script>
+</body>
+</html>
