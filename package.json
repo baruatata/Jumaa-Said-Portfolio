@@ -5,11 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "prebuild": "node -e \"const {execSync}=require('child_process');try{const a=JSON.parse(execSync('npm audit --json',{encoding:'utf8'}));for(const [n,v] of Object.entries(a.vulnerabilities||{}))console.log('AUDIT_ITEM',n,JSON.stringify({severity:v.severity,range:v.range,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range}),fixAvailable:v.fixAvailable}))}catch(e){console.log(e.stdout||e.message)}\""
+    "start": "next start"
   },
   "dependencies": {
-    "@vercel/blob": "^2.0.0",
+    "@vercel/blob": "3.0.1",
     "lucide-react": "^0.468.0",
     "next": "16.5.3",
     "pg": "^8.16.3",
@@ -21,5 +20,9 @@
     "@types/pg": "^8.15.5",
     "@types/react": "^19.0.0",
     "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "zod": "^4.6.6",
+    "@vercel/cli-config": "^0.6.1"
   }
 }
