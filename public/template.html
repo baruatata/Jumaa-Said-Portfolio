@@ -307,13 +307,10 @@
           <div id="portraitFrame" class="aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-[#F1F1F1] relative">
             <img
               id="jumaaPortrait"
-              src=""
               alt="Jumaa Said — CEO & Manager wa Lumbwa Digital"
               class="w-full h-full object-cover object-top opacity-0 transition-opacity duration-500"
               decoding="async"
               fetchpriority="high"
-              onload="this.classList.remove('opacity-0')"
-              onerror="this.classList.add('hidden')"
             />
           </div>
         </div>
@@ -1078,65 +1075,125 @@
       }
     });
 
-    // Pull projects published from the existing Admin Dashboard.
+    // Published Admin Dashboard updates: refresh projects and home imagery on load,
+    // when the visitor returns to the tab, and periodically while the page stays open.
     function escapeHtml(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
       });
     }
-    fetch('/api/public/projects', { cache: 'no-store' })
-      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
-      .then(function (data) {
-        var items = Array.isArray(data.items) ? data.items : [];
-        if (!items.length) return;
-        projects = items.map(function (item, index) {
-          return {
-            code: String(index + 1).padStart(2, '0') + ' · ' + (item.category || 'Project'),
-            title: item.title || 'Mradi',
-            desc: item.description || '',
-            img: item.image_url || '',
-            tags: item.category ? [item.category] : [],
-            url: item.project_url || ''
-          };
-        });
-        var grid = document.getElementById('projectsGrid');
-        if (!grid) return;
-        grid.innerHTML = projects.map(function (project, index) {
-          var image = project.img ? '<img src="' + escapeHtml(project.img) + '" alt="' + escapeHtml(project.title) + '" loading="lazy" class="w-full h-56 object-cover" />' : '<div class="w-full h-56 bg-[#0A0A0A] text-white flex items-center justify-center font-extrabold">JUMAA SAID.</div>';
-          return '<article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">' +
-            image + '<div class="p-6 flex flex-col flex-1 gap-3"><span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">' + escapeHtml(project.code) + '</span>' +
-            '<h3 class="text-2xl font-bold tracking-tight">' + escapeHtml(project.title) + '</h3><p class="text-sm muted leading-relaxed">' + escapeHtml(project.desc) + '</p>' +
-            '<button type="button" onclick="window.openProjectModal(' + index + ')" class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer">Tazama mradi →</button></div></article>';
-        }).join('');
-      })
-      .catch(function (error) { console.error('Imeshindikana kupakia miradi iliyochapishwa:', error); });
-    // Start loading the original portrait immediately; published admin imagery may replace it when available.
+
+    var projectsGrid = document.getElementById('projectsGrid');
     var portrait = document.getElementById('jumaaPortrait');
+    var originalPortraitUrl = '';
+    var activePortraitUrl = '';
+
+    function revealPortraitWhenLoaded(url) {
+      return new Promise(function (resolve, reject) {
+        if (!portrait || !url) return reject(new Error('Picha haipo.'));
+        if (url === activePortraitUrl && !portrait.classList.contains('opacity-0')) return resolve();
+        var probe = new Image();
+        probe.decoding = 'async';
+        probe.onload = function () {
+          portrait.src = url;
+          portrait.classList.remove('opacity-0');
+          activePortraitUrl = url;
+          resolve();
+        };
+        probe.onerror = function () { reject(new Error('Picha haijapakia: ' + url)); };
+        probe.src = url;
+      });
+    }
+
     var originalPortraitPromise = fetch('/jumaa-said-hero.b64', { cache: 'force-cache' })
       .then(function (response) {
-        if (!response.ok) throw new Error('Portrait asset unavailable');
+        if (!response.ok) throw new Error('Portrait asset unavailable: HTTP ' + response.status);
         return response.text();
       })
       .then(function (base64) {
-        if (portrait && !portrait.getAttribute('src')) {
-          portrait.src = 'data:image/jpeg;base64,' + base64.trim();
-        }
+        originalPortraitUrl = 'data:image/jpeg;base64,' + base64.trim();
+        return revealPortraitWhenLoaded(originalPortraitUrl);
       })
       .catch(function (error) {
         console.error('Imeshindikana kupakia picha ya awali:', error);
       });
 
-    fetch('/api/public/content', { cache: 'no-store' })
-      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
-      .then(function (data) {
-        var homeContent = (Array.isArray(data.items) ? data.items : []).find(function (item) { return item.section === 'home' && item.image_url; });
-        if (portrait && homeContent && homeContent.image_url) {
-          portrait.src = homeContent.image_url;
-        } else {
+    function loadPublishedHomeImage() {
+      return fetch('/api/public/content', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var homeContent = (Array.isArray(data.items) ? data.items : []).find(function (item) {
+            return item.section === 'home' && item.image_url;
+          });
+          if (!homeContent || !homeContent.image_url) return;
+          return revealPortraitWhenLoaded(homeContent.image_url).catch(function (error) {
+            console.error('Picha iliyochapishwa na admin haikupakia; natumia picha ya awali.', error);
+            return originalPortraitPromise;
+          });
+        })
+        .catch(function (error) {
+          console.error('Imeshindikana kupokea picha ya Hero kutoka Admin:', error);
           return originalPortraitPromise;
-        }
-      })
-      .catch(function () { return originalPortraitPromise; });
+        });
+    }
+
+    function loadPublishedProjects() {
+      return fetch('/api/public/projects', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var items = Array.isArray(data.items) ? data.items : [];
+          if (!projectsGrid) return;
+          if (!items.length) {
+            projectsGrid.innerHTML = '<p class="muted text-sm">Miradi mipya itaonekana hapa itakapochapishwa na admin.</p>';
+            return;
+          }
+
+          var nextProjects = items.map(function (item, index) {
+            return {
+              code: String(index + 1).padStart(2, '0') + ' · ' + (item.category || 'Project'),
+              title: item.title || 'Mradi',
+              desc: item.description || '',
+              img: item.image_url || '',
+              tags: item.category ? [item.category] : [],
+              url: item.project_url || ''
+            };
+          });
+
+          projects = nextProjects;
+          projectsGrid.innerHTML = nextProjects.map(function (project, index) {
+            var priority = index < 2 ? 'eager' : 'lazy';
+            var image = project.img
+              ? '<img src="' + escapeHtml(project.img) + '" alt="' + escapeHtml(project.title) + '" loading="' + priority + '" decoding="async" ' + (index < 2 ? 'fetchpriority="high" ' : '') + 'class="w-full h-56 object-cover bg-[#F1F1F1]" onerror="this.style.display=\'none\'" />'
+              : '<div class="w-full h-56 bg-[#0A0A0A] text-white flex items-center justify-center font-extrabold">JUMAA SAID.</div>';
+            return '<article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">' +
+              image + '<div class="p-6 flex flex-col flex-1 gap-3"><span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">' + escapeHtml(project.code) + '</span>' +
+              '<h3 class="text-2xl font-bold tracking-tight">' + escapeHtml(project.title) + '</h3><p class="text-sm muted leading-relaxed">' + escapeHtml(project.desc) + '</p>' +
+              '<button type="button" onclick="window.openProjectModal(' + index + ')" class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer">Tazama mradi →</button></div></article>';
+          }).join('');
+        })
+        .catch(function (error) {
+          console.error('Imeshindikana kupakia miradi iliyochapishwa:', error);
+        });
+    }
+
+    function refreshAdminPublishedUpdates() {
+      if (document.visibilityState === 'hidden') return;
+      loadPublishedProjects();
+      loadPublishedHomeImage();
+    }
+
+    // Start the original photo immediately so the Hero never gets stuck on an empty src.
+    // Then replace it only after an admin-published photo has successfully loaded.
+    refreshAdminPublishedUpdates();
+    document.addEventListener('visibilitychange', refreshAdminPublishedUpdates);
+    window.addEventListener('focus', refreshAdminPublishedUpdates);
+    window.setInterval(refreshAdminPublishedUpdates, 60000);
 
   </script>
 </body>
