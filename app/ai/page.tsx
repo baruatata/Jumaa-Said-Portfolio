@@ -128,7 +128,7 @@ export default function LumbwaAIPage() {
       const data = await responseData(response);
       if (!response.ok || !data.ok) throw new Error(readableError(data.error, "OTP haikutumwa."));
       setStep("otp");
-      setNotice(data.message || "OTP imetumwa kwa SMS.");
+      setNotice(typeof data.message === "string" ? data.message : "OTP imetumwa kwa SMS.");
     } catch (e) {
       setError(e instanceof Error ? e.message : readableError(e, "Imeshindikana kutuma OTP."));
     } finally {
