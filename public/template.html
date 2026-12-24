@@ -1100,6 +1100,7 @@
     var portrait = document.getElementById('jumaaPortrait');
     var originalPortraitUrl = '';
     var activePortraitUrl = '';
+    var adminHeroLoaded = false;
 
     function revealPortraitWhenLoaded(url) {
       return new Promise(function (resolve, reject) {
@@ -1125,6 +1126,7 @@
       })
       .then(function (base64) {
         originalPortraitUrl = 'data:image/jpeg;base64,' + base64.trim();
+        if (adminHeroLoaded) return;
         return revealPortraitWhenLoaded(originalPortraitUrl);
       })
       .catch(function (error) {
@@ -1142,7 +1144,9 @@
             return item.section === 'home' && item.image_url;
           });
           if (!homeContent || !homeContent.image_url) return;
-          return revealPortraitWhenLoaded(homeContent.image_url).catch(function (error) {
+          return revealPortraitWhenLoaded(homeContent.image_url).then(function () {
+            adminHeroLoaded = true;
+          }).catch(function (error) {
             console.error('Picha iliyochapishwa na admin haikupakia; natumia picha ya awali.', error);
             return originalPortraitPromise;
           });
@@ -1230,6 +1234,7 @@
       if (document.visibilityState === 'hidden') return;
       loadPublishedProjects();
       loadPublishedHomeImage();
+      loadPublishedAnnouncements();
     }
 
     // Start the original photo immediately so the Hero never gets stuck on an empty src.
