@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + sharedSecret,
+        ...(process.env.LUMBWA_AI_PREVIEW_BYPASS ? { "x-vercel-protection-bypass": process.env.LUMBWA_AI_PREVIEW_BYPASS } : {}),
       },
       body: JSON.stringify({ code }),
       cache: "no-store",
