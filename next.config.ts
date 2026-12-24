@@ -11,6 +11,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/template.html" }
+      ]
+    };
+  },
   async headers() {
     return [
       {
