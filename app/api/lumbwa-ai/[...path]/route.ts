@@ -28,6 +28,8 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     if (cookie) headers.set("cookie", cookie);
     if (contentType) headers.set("content-type", contentType);
     headers.set("accept", "application/json");
+    const bypass = process.env.LUMBWA_AI_PREVIEW_BYPASS;
+    if (bypass) headers.set("x-vercel-protection-bypass", bypass);
 
     const body = request.method === "GET" || request.method === "HEAD"
       ? undefined
