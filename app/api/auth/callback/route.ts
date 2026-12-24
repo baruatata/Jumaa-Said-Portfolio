@@ -55,10 +55,12 @@ export async function GET(request: NextRequest) {
     const localDigits = digits.startsWith("255") ? "0" + digits.slice(3) : digits;
 
     const found = await db.query(
-      "SELECT id, email FROM customers WHERE lumbwa_customer_id = $1 OR phone_e164 = $2 OR regexp_replace(COALESCE(phone, ''), '\\D', '', 'g') IN ($3, $4) LIMIT 3",
+      "SELECT id, email, lumbwa_customer_id FROM customers WHERE lumbwa_customer_id = $1 OR phone_e164 = $2 OR regexp_replace(COALESCE(phone, ''), '\\D', '', 'g') IN ($3, $4) LIMIT 3",
       [aiId, phone, digits, localDigits],
     );
-    if (found.rows.length > 1) return fail(request, "account_link_conflict");
+    if (found.rows.length > 1 || (found.rows[0]?.lumbwa_customer_id && found.rows[0].lumbwa_customer_id !== aiId)) {
+      return fail(request, "account_link_conflict");
+    }
     let masterCustomer: { id: string; email: string | null };
     if (found.rows[0]) {
       const updated = await db.query(
