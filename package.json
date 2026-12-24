@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "npm audit --json || true"
   },
   "dependencies": {
     "@vercel/blob": "^2.0.0",
