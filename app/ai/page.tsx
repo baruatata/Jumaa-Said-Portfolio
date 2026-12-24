@@ -6,6 +6,30 @@ import styles from "./ai.module.css";
 type Message = { role: "user" | "assistant"; content: string };
 type Conversation = { id: string; title: string; updatedAt: number; messages: Message[] };
 
+function readableError(value: unknown, fallback: string): string {
+  if (typeof value === "string" && value.trim()) return value;
+  if (value && typeof value === "object") {
+    const item = value as Record<string, unknown>;
+    for (const key of ["message", "error_description", "detail", "error"]) {
+      const candidate = item[key];
+      if (typeof candidate === "string" && candidate.trim()) return candidate;
+    }
+    try { return JSON.stringify(value); } catch { return fallback; }
+  }
+  return fallback;
+}
+
+async function responseData(response: Response): Promise<Record<string, unknown>> {
+  const raw = await response.text();
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") return parsed as Record<string, unknown>;
+    return { message: String(parsed) };
+  } catch {
+    return { error: raw.slice(0, 500) || response.statusText || "Jibu lisilotarajiwa kutoka server." };
+  }
+}
+
 export default function LumbwaAIPage() {
   const [ready, setReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -29,8 +53,8 @@ export default function LumbwaAIPage() {
       setAuthenticated(false);
       return;
     }
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Mazungumzo hayakuweza kupakiwa.");
+    const data = await responseData(response);
+    if (!response.ok) throw new Error(readableError(data.error, "Mazungumzo hayakuweza kupakiwa."));
     const list = Array.isArray(data.conversations) ? data.conversations as Conversation[] : [];
     setConversations(list);
     if (list.length) setActiveId(list[0].id);
@@ -39,16 +63,16 @@ export default function LumbwaAIPage() {
 
   async function startSso() {
     const start = await fetch("/api/lumbwa-ai/start", { cache: "no-store" });
-    const startData = await start.json();
-    if (!start.ok || !startData.returnTo) throw new Error(startData.error || "Imeshindikana kuandaa kuingia.");
+    const startData = await responseData(start);
+    if (!start.ok || !startData.returnTo) throw new Error(readableError(startData.error, "Imeshindikana kuandaa kuingia."));
     const issue = await fetch("/api/lumbwa-ai/sso/issue", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ returnTo: startData.returnTo }),
     });
-    const issueData = await issue.json();
+    const issueData = await responseData(issue);
     if (!issue.ok || !issueData.ok || !issueData.redirectUrl) {
-      throw new Error(issueData.error || "Imeshindikana kuunganisha akaunti.");
+      throw new Error(readableError(issueData.error, "Imeshindikana kuunganisha akaunti."));
     }
     window.location.assign(issueData.redirectUrl);
   }
@@ -58,7 +82,7 @@ export default function LumbwaAIPage() {
     async function initialise() {
       try {
         const status = await fetch("/api/lumbwa-ai/status", { cache: "no-store" });
-        const statusData = await status.json();
+        const statusData = await responseData(status);
         if (cancelled) return;
         if (status.ok && statusData.linked) {
           await loadConversations();
@@ -66,7 +90,7 @@ export default function LumbwaAIPage() {
           return;
         }
         const session = await fetch("/api/lumbwa-ai/session", { cache: "no-store" });
-        const sessionData = await session.json();
+        const sessionData = await responseData(session);
         if (cancelled) return;
         if (session.ok && sessionData.authenticated) {
           await startSso();
@@ -75,7 +99,7 @@ export default function LumbwaAIPage() {
         setReady(true);
       } catch (e) {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : "Imeshindikana kuanzisha Lumbwa AI.");
+          setError(e instanceof Error ? e.message : readableError(e, "Imeshindikana kuanzisha Lumbwa AI."));
           setReady(true);
         }
       }
@@ -102,11 +126,11 @@ export default function LumbwaAIPage() {
         body: JSON.stringify(mode === "register" ? { phone, fullName } : { phone }),
       });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || "OTP haikutumwa.");
+      if (!response.ok || !data.ok) throw new Error(readableError(data.error, "OTP haikutumwa."));
       setStep("otp");
       setNotice(data.message || "OTP imetumwa kwa SMS.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Imeshindikana kutuma OTP.");
+      setError(e instanceof Error ? e.message : readableError(e, "Imeshindikana kutuma OTP."));
     } finally {
       setBusy(false);
     }
@@ -124,11 +148,11 @@ export default function LumbwaAIPage() {
         body: JSON.stringify({ phone, code: otp }),
       });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || "OTP haikuthibitishwa.");
+      if (!response.ok || !data.ok) throw new Error(readableError(data.error, "OTP haikuthibitishwa."));
       setNotice("Akaunti imethibitishwa. Tunaunganisha na website...");
       await startSso();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Imeshindikana kuthibitisha OTP.");
+      setError(e instanceof Error ? e.message : readableError(e, "Imeshindikana kuthibitisha OTP."));
       setBusy(false);
     }
   }
@@ -168,12 +192,12 @@ export default function LumbwaAIPage() {
         await startSso();
         return;
       }
-      if (!response.ok || !data.ok) throw new Error(data.error || "Ujumbe haukutumwa.");
+      if (!response.ok || !data.ok) throw new Error(readableError(data.error, "Ujumbe haukutumwa."));
       setConversations(items => items.map(item => item.id === current.id
         ? { ...item, messages: [...item.messages, { role: "assistant", content: data.message }], updatedAt: Date.now() }
         : item));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Mazungumzo yameshindwa.");
+      setError(e instanceof Error ? e.message : readableError(e, "Mazungumzo yameshindwa."));
       setConversations(items => items.map(item => item.id === current.id
         ? { ...item, messages: item.messages.filter((entry, index) => !(entry.role === "user" && index === item.messages.length - 1 && entry.content === message)) }
         : item));
