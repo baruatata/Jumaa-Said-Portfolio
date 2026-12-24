@@ -1306,7 +1306,7 @@
               ? '<button type="button" class="announcement-image-trigger" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo: ' + escapeHtml(item.title || 'Tangazo') + '"><img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.title || 'Tangazo') + '" width="600" height="300" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" /></button>'
               : '<button type="button" class="announcement-image-trigger announcement-image flex items-center justify-center text-[#DC2626] font-extrabold text-sm" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo">JUMAA SAID.</button>';
             return '<article class="announcement-slide"><div class="announcement-card surface border rounded-2xl">' +
-              image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">'
+              image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">' +
               escapeHtml(item.title || 'Tangazo') + '</h3><p class="muted text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">' +
               escapeHtml(item.body || '') + '</p></div></div></article>';
           }).join('');
