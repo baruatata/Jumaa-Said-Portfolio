@@ -48,7 +48,7 @@ export default function LumbwaAIPage() {
   const endRef = useRef<HTMLDivElement>(null);
 
   async function loadConversations() {
-    const response = await fetch("/api/lumbwa-ai/conversations", { cache: "no-store" });
+    const response = await fetch("/api/lumbwa-ai/conversations", { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (response.status === 401) {
       setAuthenticated(false);
       return;
@@ -62,13 +62,14 @@ export default function LumbwaAIPage() {
   }
 
   async function startSso() {
-    const start = await fetch("/api/lumbwa-ai/start", { cache: "no-store" });
+    const start = await fetch("/api/lumbwa-ai/start", { cache: "no-store", signal: AbortSignal.timeout(15000) });
     const startData = await responseData(start);
     if (!start.ok || !startData.returnTo) throw new Error(readableError(startData.error, "Imeshindikana kuandaa kuingia."));
     const issue = await fetch("/api/lumbwa-ai/sso/issue", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ returnTo: startData.returnTo }),
+      signal: AbortSignal.timeout(15000),
     });
     const issueData = await responseData(issue);
     if (!issue.ok || !issueData.ok || typeof issueData.redirectUrl !== "string" || !issueData.redirectUrl) {
@@ -81,7 +82,7 @@ export default function LumbwaAIPage() {
     let cancelled = false;
     async function initialise() {
       try {
-        const status = await fetch("/api/lumbwa-ai/status", { cache: "no-store" });
+        const status = await fetch("/api/lumbwa-ai/status", { cache: "no-store", signal: AbortSignal.timeout(15000) });
         const statusData = await responseData(status);
         if (cancelled) return;
         if (status.ok && statusData.linked) {
@@ -89,7 +90,7 @@ export default function LumbwaAIPage() {
           if (!cancelled) setReady(true);
           return;
         }
-        const session = await fetch("/api/lumbwa-ai/session", { cache: "no-store" });
+        const session = await fetch("/api/lumbwa-ai/session", { cache: "no-store", signal: AbortSignal.timeout(15000) });
         const sessionData = await responseData(session);
         if (cancelled) return;
         if (session.ok && sessionData.authenticated) {
