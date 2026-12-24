@@ -1258,7 +1258,7 @@
 
           track.innerHTML = items.map(function (item, index) {
             var image = item.image_url
-              ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" decoding="async" class="announcement-image" />'
+              ? '<img src="' + escapeHtml(item.image_url) + '" alt="" width="600" height="300" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" />'
               : '<div class="announcement-image flex items-center justify-center text-[#DC2626] font-extrabold text-sm">JUMAA SAID.</div>';
             return '<article class="announcement-slide"><div class="announcement-card surface border rounded-2xl">' +
               image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">' +
