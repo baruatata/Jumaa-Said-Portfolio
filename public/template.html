@@ -322,6 +322,17 @@
       <div id="marqueeTrack" class="marquee-track items-center"></div>
     </div>
 
+    <!-- MATANGAZO YALIYOCHAPISHWA NA ADMIN -->
+    <section id="publicAnnouncements" class="hidden border-b themed-border py-8 sm:py-10 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">MATANGAZO &amp; TAARIFA</p>
+        </div>
+        <div id="announcementsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
     <!-- 01 — KUHUSU MIMI -->
     <section id="about" class="border-b themed-border py-16 sm:py-20 reveal">
       <div class="max-w-[1080px] mx-auto px-5">
@@ -1181,6 +1192,37 @@
         })
         .catch(function (error) {
           console.error('Imeshindikana kupakia miradi iliyochapishwa:', error);
+        });
+    }
+
+    function loadPublishedAnnouncements() {
+      return fetch('/api/public/announcements', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var items = Array.isArray(data.items) ? data.items : [];
+          var section = document.getElementById('publicAnnouncements');
+          var grid = document.getElementById('announcementsGrid');
+          if (!section || !grid) return;
+          if (!items.length) {
+            section.classList.add('hidden');
+            grid.innerHTML = '';
+            return;
+          }
+          grid.innerHTML = items.map(function (item) {
+            var image = item.image_url
+              ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" decoding="async" class="w-full h-44 object-cover rounded-xl mb-4" />'
+              : '';
+            return '<article class="surface border rounded-2xl p-4 sm:p-5 min-w-0">' +
+              image + '<h3 class="text-lg sm:text-xl font-extrabold mb-2">' + escapeHtml(item.title || 'Tangazo') + '</h3>' +
+              '<p class="muted text-sm sm:text-base leading-relaxed whitespace-pre-wrap">' + escapeHtml(item.body || '') + '</p></article>';
+          }).join('');
+          section.classList.remove('hidden');
+        })
+        .catch(function (error) {
+          console.error('Imeshindikana kupakia matangazo:', error);
         });
     }
 
