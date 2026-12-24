@@ -146,6 +146,29 @@
       html { scroll-behavior: auto; }
     }
 
+    /* Compact announcements slider */
+    #publicAnnouncements { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    #announcementsSlider { max-width: 820px; margin: 0 auto; }
+    #announcementsViewport { overflow: hidden; border-radius: 1rem; }
+    #announcementsTrack { display: flex; transition: transform .55s cubic-bezier(.22,.7,.2,1); will-change: transform; }
+    .announcement-slide { flex: 0 0 100%; min-width: 0; }
+    .announcement-card { min-height: 148px; display: grid; grid-template-columns: minmax(110px, 28%) minmax(0, 1fr); align-items: stretch; overflow: hidden; }
+    .announcement-image { width: 100%; height: 148px; object-fit: cover; background: var(--surface-alt); }
+    .announcement-copy { min-width: 0; padding: 1rem 1.1rem; display: flex; flex-direction: column; justify-content: center; }
+    .announcement-copy h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .announcement-copy p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .announcement-controls button { min-width: 34px; min-height: 34px; }
+    @media (max-width: 520px) {
+      .announcement-card { min-height: 126px; grid-template-columns: 104px minmax(0, 1fr); }
+      .announcement-image { height: 126px; }
+      .announcement-copy { padding: .7rem .8rem; }
+      .announcement-copy h3 { font-size: .95rem; margin-bottom: .25rem; }
+      .announcement-copy p { font-size: .75rem; line-height: 1.35; -webkit-line-clamp: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #announcementsTrack { transition: none; }
+    }
+
     /* FAQ Accordion */
     .faq-content {
       display: grid;
@@ -323,13 +346,27 @@
     </div>
 
     <!-- MATANGAZO YALIYOCHAPISHWA NA ADMIN -->
-    <section id="publicAnnouncements" class="hidden border-b themed-border py-8 sm:py-10 reveal">
+    <section id="publicAnnouncements" class="hidden border-b themed-border py-5 reveal">
       <div class="max-w-[1080px] mx-auto px-5">
-        <div class="flex items-center gap-2 mb-4">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
-          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">MATANGAZO &amp; TAARIFA</p>
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#DC2626]">MATANGAZO &amp; TAARIFA</p>
+          </div>
+          <span id="announcementCounter" class="text-[10px] font-bold muted"></span>
         </div>
-        <div id="announcementsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div id="announcementsSlider">
+          <div id="announcementsViewport">
+            <div id="announcementsTrack"></div>
+          </div>
+          <div class="announcement-controls flex items-center justify-between mt-2">
+            <div id="announcementDots" class="flex items-center gap-1.5" aria-label="Chagua tangazo"></div>
+            <div class="flex items-center gap-2">
+              <button id="announcementPrev" type="button" aria-label="Tangazo lililopita" class="w-9 h-9 rounded-full border themed-border flex items-center justify-center hover:border-[#DC2626] transition-colors">‹</button>
+              <button id="announcementNext" type="button" aria-label="Tangazo linalofuata" class="w-9 h-9 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center hover:bg-[#DC2626] transition-colors">›</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1208,28 +1245,81 @@
         .then(function (data) {
           var items = Array.isArray(data.items) ? data.items : [];
           var section = document.getElementById('publicAnnouncements');
-          var grid = document.getElementById('announcementsGrid');
-          if (!section || !grid) return;
+          var track = document.getElementById('announcementsTrack');
+          var dots = document.getElementById('announcementDots');
+          var counter = document.getElementById('announcementCounter');
+          if (!section || !track || !dots) return;
           if (!items.length) {
             section.classList.add('hidden');
-            grid.innerHTML = '';
+            track.innerHTML = '';
+            dots.innerHTML = '';
             return;
           }
-          grid.innerHTML = items.map(function (item) {
+
+          track.innerHTML = items.map(function (item, index) {
             var image = item.image_url
-              ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" decoding="async" class="w-full h-44 object-cover rounded-xl mb-4" />'
-              : '';
-            return '<article class="surface border rounded-2xl p-4 sm:p-5 min-w-0">' +
-              image + '<h3 class="text-lg sm:text-xl font-extrabold mb-2">' + escapeHtml(item.title || 'Tangazo') + '</h3>' +
-              '<p class="muted text-sm sm:text-base leading-relaxed whitespace-pre-wrap">' + escapeHtml(item.body || '') + '</p></article>';
+              ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" decoding="async" class="announcement-image" />'
+              : '<div class="announcement-image flex items-center justify-center text-[#DC2626] font-extrabold text-sm">JUMAA SAID.</div>';
+            return '<article class="announcement-slide"><div class="announcement-card surface border rounded-2xl">' +
+              image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">' +
+              escapeHtml(item.title || 'Tangazo') + '</h3><p class="muted text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">' +
+              escapeHtml(item.body || '') + '</p></div></div></article>';
           }).join('');
+
+          dots.innerHTML = items.map(function (_, index) {
+            return '<button type="button" data-slide="' + index + '" aria-label="Nenda tangazo ' + (index + 1) +
+              '" class="w-2 h-2 rounded-full transition-all ' + (index === 0 ? 'bg-[#DC2626] w-5' : 'bg-current opacity-30') + '"></button>';
+          }).join('');
+
+          var current = 0;
+          var timer = null;
+          var viewport = document.getElementById('announcementsViewport');
+          var previousItems = track.dataset.itemCount;
+          if (previousItems === String(items.length) && track.dataset.rendered === 'true') {
+            section.classList.remove('hidden');
+            return;
+          }
+          track.dataset.itemCount = String(items.length);
+          track.dataset.rendered = 'true';
+
+          function showSlide(index) {
+            current = (index + items.length) % items.length;
+            track.style.transform = 'translateX(-' + (current * 100) + '%)';
+            Array.prototype.forEach.call(dots.children, function (dot, dotIndex) {
+              dot.className = 'w-2 h-2 rounded-full transition-all ' +
+                (dotIndex === current ? 'bg-[#DC2626] w-5' : 'bg-current opacity-30');
+            });
+            if (counter) counter.textContent = (current + 1) + ' / ' + items.length;
+          }
+
+          function stopAutoSlide() {
+            if (timer) window.clearInterval(timer);
+            timer = null;
+          }
+          function startAutoSlide() {
+            stopAutoSlide();
+            if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              timer = window.setInterval(function () { showSlide(current + 1); }, 5000);
+            }
+          }
+
+          document.getElementById('announcementPrev').onclick = function () { showSlide(current - 1); startAutoSlide(); };
+          document.getElementById('announcementNext').onclick = function () { showSlide(current + 1); startAutoSlide(); };
+          Array.prototype.forEach.call(dots.children, function (dot) {
+            dot.onclick = function () { showSlide(Number(dot.getAttribute('data-slide'))); startAutoSlide(); };
+          });
+          viewport.onmouseenter = stopAutoSlide;
+          viewport.onmouseleave = startAutoSlide;
+          viewport.onfocusin = stopAutoSlide;
+          viewport.onfocusout = startAutoSlide;
+          showSlide(0);
+          startAutoSlide();
           section.classList.remove('hidden');
         })
         .catch(function (error) {
           console.error('Imeshindikana kupakia matangazo:', error);
         });
     }
-
     function refreshAdminPublishedUpdates() {
       if (document.visibilityState === 'hidden') return;
       loadPublishedProjects();
