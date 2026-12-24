@@ -29,7 +29,7 @@ export async function POST(req:Request){
   const mediaId=media[0].id;
   await db.query("UPDATE customer_service_requests SET delivery_file_id=$1,delivery_file_name=$2,delivery_message=$3,status='completed',completed_at=NOW(),updated_at=NOW() WHERE id=$4",[mediaId,file.name.slice(0,255),message||null,requestId]);
   let sms={status:"not_configured",response:null as unknown};
-  try{const to=normalizePhone(requests[0].phone);sms=await sendSms(to,"JUMAA SAID - LUMBWA DIGITAL: Habari "+requests[0].name+", kazi yako ya "+requests[0].service+" imekamilika. Ingia kwenye dashboard yako kupakua kazi. Asante.");}
+  try{const to=normalizePhone(requests[0].phone);sms=await sendSms(to,"LUMBWA DIGITAL: Habari +requests[0].name+", kazi yako ya "+requests[0].service+" imekamilika. Ingia kwenye dashboard yako kupakua kazi. Asante.");}
   catch(error){sms={status:"failed",response:{error:error instanceof Error?error.message:"SMS imeshindwa"}};console.error("[admin/deliveries] SMS error",error)}
   await db.query("UPDATE customer_service_requests SET delivery_sms_status=$1,delivery_sms_response=$2 WHERE id=$3",[sms.status,JSON.stringify(sms.response),requestId]);
   await db.query("INSERT INTO admin_audit_log(action,entity_type,entity_id,actor_email) VALUES($1,$2,$3,$4)",["deliver","customer_request",requestId,actor]);
