@@ -790,18 +790,13 @@
       pathEl.setAttribute('d', d + ' Z');
     })();
 
-    // Render Infinite Marquee with the three supplied partner logos
+    // Render Infinite Marquee with clear bold partner names
     (function () {
-      var partners = [
-        { name: 'Finahost Web Solution', src: '/partner-logos/finahost.svg', width: 96 },
-        { name: 'Yas Mix', src: '/partner-logos/yas-mix.svg', width: 112 },
-        { name: 'Azam Pesa', src: '/partner-logos/azam-pesa.svg', width: 118 }
-      ];
+      var partners = ['Finahost Web Solution', 'Yas Mix', 'Azam Pesa'];
       var track = document.getElementById('marqueeTrack');
-      track.innerHTML = partners.concat(partners).map(function (partner) {
-        return '<span class="mx-5 flex h-14 shrink-0 items-center justify-center">' +
-          '<img src="' + partner.src + '" alt="' + partner.name + '" loading="eager" decoding="async" style="display:block;width:' + partner.width + 'px;height:48px;object-fit:contain;border-radius:5px" />' +
-          '</span><span class="mx-2 text-[#DC2626]">•</span>';
+      track.innerHTML = partners.concat(partners).map(function (name) {
+        return '<span class="mx-7 flex h-14 shrink-0 items-center justify-center whitespace-nowrap text-white font-extrabold text-xl sm:text-2xl tracking-wide">' + name + '</span>' +
+          '<span class="mx-2 text-[#DC2626] text-xl font-bold">•</span>';
       }).join('');
     })();
 
