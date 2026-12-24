@@ -96,7 +96,7 @@ export async function POST(req: Request) {
     try {
       const sms = await sendEhubSms(
         phone,
-        "JUMAA SAID - LUMBWA DIGITAL: Habari " + name + ", tumepokea ombi lako la mazungumzo kuhusu " + service + ". Tutawasiliana nawe hivi karibuni. Asante."
+        "LUMBWA DIGITAL: Habari  + name + ", tumepokea ombi lako la mazungumzo kuhusu " + service + ". Tutawasiliana nawe hivi karibuni. Asante."
       );
       customerSmsStatus = sms.status;
       customerSmsResponse = sms.response;
