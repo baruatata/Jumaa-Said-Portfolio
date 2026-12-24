@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "prebuild": "npm audit --json || true"
+    "prebuild": "node -e \"const {execSync}=require('child_process');try{const a=JSON.parse(execSync('npm audit --json',{encoding:'utf8'}));for(const [n,v] of Object.entries(a.vulnerabilities||{}))console.log('AUDIT_ITEM',n,JSON.stringify({severity:v.severity,range:v.range,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range}),fixAvailable:v.fixAvailable}))}catch(e){console.log(e.stdout||e.message)}\""
   },
   "dependencies": {
     "@vercel/blob": "^2.0.0",
