@@ -71,7 +71,7 @@ export default function LumbwaAIPage() {
       body: JSON.stringify({ returnTo: startData.returnTo }),
     });
     const issueData = await responseData(issue);
-    if (!issue.ok || !issueData.ok || !issueData.redirectUrl) {
+    if (!issue.ok || !issueData.ok || typeof issueData.redirectUrl !== "string" || !issueData.redirectUrl) {
       throw new Error(readableError(issueData.error, "Imeshindikana kuunganisha akaunti."));
     }
     window.location.assign(issueData.redirectUrl);
