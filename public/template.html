@@ -97,9 +97,16 @@
     }
 
     #accountModal,
-    #projectModal {
+    #projectModal,
+    #announcementModal {
       z-index: 2000;
     }
+    #announcementModal { z-index: 2100; }
+    .announcement-image-trigger { display:block; width:100%; height:100%; padding:0; border:0; cursor:pointer; text-align:left; background:transparent; }
+    .announcement-image-trigger:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+    #announcementModalImage { display:block; width:100%; max-height: min(62vh, 620px); object-fit:contain; background:#080808; }
+    @media (prefers-reduced-motion: no-preference) { #announcementModal .announcement-modal-panel { animation: announcementModalIn .18s ease-out; } }
+    @keyframes announcementModalIn { from { opacity:0; transform:translateY(10px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
 
     /* Rotating Starburst Badge */
     .spin-slow {
@@ -710,6 +717,18 @@
     </div>
   </div>
 
+  <!-- ANNOUNCEMENT DETAIL MODAL -->
+  <div id="announcementModal" class="hidden fixed inset-0 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="announcementModalTitle">
+    <div class="announcement-modal-panel surface border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto relative" onclick="event.stopPropagation()">
+      <button id="announcementModalClose" type="button" onclick="window.closeAnnouncementModal()" aria-label="Funga tangazo" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-black/75 text-white text-2xl leading-none flex items-center justify-center hover:bg-[#DC2626] transition-colors">×</button>
+      <img id="announcementModalImage" src="" alt="" />
+      <div class="p-5 sm:p-7">
+        <h3 id="announcementModalTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h3>
+        <p id="announcementModalBody" class="muted text-sm sm:text-base leading-relaxed mt-3 whitespace-pre-wrap"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- PROJECT DETAIL MODAL -->
   <div id="projectModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
     <div class="surface border rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl my-auto" onclick="event.stopPropagation()">
@@ -984,10 +1003,14 @@
     document.getElementById('projectModal').addEventListener('click', function (e) {
       if (e.target === this) window.closeProjectModal();
     });
+    document.getElementById('announcementModal').addEventListener('click', function (e) {
+      if (e.target === this) window.closeAnnouncementModal();
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         window.closeAccountModal();
         window.closeProjectModal();
+        window.closeAnnouncementModal();
         window.closeMenu();
       }
     });
@@ -1236,6 +1259,27 @@
         });
     }
 
+    window.openAnnouncementModal = function (index) {
+      var item = window.publicAnnouncements && window.publicAnnouncements[index];
+      if (!item) return;
+      var image = document.getElementById('announcementModalImage');
+      image.src = item.image_url || '';
+      image.alt = item.title || 'Tangazo';
+      image.classList.toggle('hidden', !item.image_url);
+      document.getElementById('announcementModalTitle').textContent = item.title || 'Tangazo';
+      document.getElementById('announcementModalBody').textContent = item.body || '';
+      document.getElementById('announcementModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('announcementModalClose').focus();
+    };
+    window.closeAnnouncementModal = function () {
+      var modal = document.getElementById('announcementModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.getElementById('announcementModalImage').src = '';
+      document.body.style.overflow = '';
+    };
+
     function loadPublishedAnnouncements() {
       return fetch('/api/public/announcements', { cache: 'no-store' })
         .then(function (response) {
@@ -1256,12 +1300,13 @@
             return;
           }
 
+          window.publicAnnouncements = items;
           track.innerHTML = items.map(function (item, index) {
             var image = item.image_url
-              ? '<img src="' + escapeHtml(item.image_url) + '" alt="" width="600" height="300" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" />'
-              : '<div class="announcement-image flex items-center justify-center text-[#DC2626] font-extrabold text-sm">JUMAA SAID.</div>';
+              ? '<button type="button" class="announcement-image-trigger" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo: ' + escapeHtml(item.title || 'Tangazo') + '"><img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.title || 'Tangazo') + '" width="600" height="300" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" /></button>'
+              : '<button type="button" class="announcement-image-trigger announcement-image flex items-center justify-center text-[#DC2626] font-extrabold text-sm" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo">JUMAA SAID.</button>';
             return '<article class="announcement-slide"><div class="announcement-card surface border rounded-2xl">' +
-              image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">' +
+              image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">'
               escapeHtml(item.title || 'Tangazo') + '</h3><p class="muted text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">' +
               escapeHtml(item.body || '') + '</p></div></div></article>';
           }).join('');
