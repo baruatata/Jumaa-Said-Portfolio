@@ -125,7 +125,7 @@ export default function LumbwaAIPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(mode === "register" ? { phone, fullName } : { phone }),
       });
-      const data = await response.json();
+      const data = await responseData(response);
       if (!response.ok || !data.ok) throw new Error(readableError(data.error, "OTP haikutumwa."));
       setStep("otp");
       setNotice(data.message || "OTP imetumwa kwa SMS.");
@@ -147,7 +147,7 @@ export default function LumbwaAIPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, code: otp }),
       });
-      const data = await response.json();
+      const data = await responseData(response);
       if (!response.ok || !data.ok) throw new Error(readableError(data.error, "OTP haikuthibitishwa."));
       setNotice("Akaunti imethibitishwa. Tunaunganisha na website...");
       await startSso();
