@@ -188,16 +188,6 @@ export default function LumbwaAIPage() {
     await sendMessage();
   }
 
-  async function logout() {
-    setBusy(true);
-    try {
-      await fetch("/api/lumbwa-ai/conversations", { method: "DELETE" });
-      window.location.assign("/customer");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   if (!ready) {
     return <main className={styles.shell}><div className={styles.loading}>Lumbwa Digital AI inafunguka...</div></main>;
   }
@@ -249,7 +239,7 @@ export default function LumbwaAIPage() {
         </div>
         <div className={styles.sidebarBottom}>
           <a href="/customer">Akaunti ya mteja</a>
-          <button onClick={logout} disabled={busy}>Toka</button>
+          <a href="/">Rudi website</a>
         </div>
       </aside>
       <section className={styles.panel}>
