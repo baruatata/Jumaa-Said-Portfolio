@@ -1,0 +1,7 @@
+"use client";
+import {useState,type FormEvent} from "react";
+export default function ForgotPasswordPage(){
+ const [email,setEmail]=useState(""),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ async function submit(e:FormEvent){e.preventDefault();setError("");setMessage("");setBusy(true);try{const r=await fetch("/api/customer/password-reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"request",email})});const d=await r.json();if(!r.ok)throw new Error(d.error);setMessage(d.message)}catch(e:any){setError(e.message)}finally{setBusy(false)}}
+ return <main className="customer-shell"><header className="customer-header"><a className="brand" href="/">LUMBWA<span> DIGITAL.</span></a><a href="/customer" className="customer-back">Ingia</a></header><section className="customer-auth"><small>LUMBWA DIGITAL</small><h1>Umesahau nenosiri?</h1><p>Weka barua pepe uliyotumia kujisajili. Tutakutumia kiungo cha kubadilisha nenosiri.</p>{error&&<div className="customer-error">{error}</div>}{message&&<div className="customer-success">{message}</div>}<form onSubmit={submit}><label>Barua pepe<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label><button className="customer-primary" disabled={busy}>{busy?"Inatuma...":"Tuma kiungo cha kubadilisha nenosiri"}</button></form><button className="customer-switch" onClick={()=>location.href="/customer"}>Rudi kuingia</button></section></main>
+}
