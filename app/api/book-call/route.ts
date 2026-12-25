@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     const phone = String(body?.phone ?? "").trim().slice(0, 40);
     const service = String(body?.service ?? "").trim().slice(0, 120);
     const message = String(body?.message ?? "").trim().slice(0, 3000);
-    if (!name || !email || !phone || !service || !message || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!name || !email || !phone || !service || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Jaza taarifa zote kwa usahihi." }, { status: 400 });
     }
     await db.query(`
