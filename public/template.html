@@ -7,7 +7,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Start fetching the existing hero asset as early as possible. -->
-  <link rel="preload" href="/jumaa-said-hero.b64" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" as="image" href="/jumaa-said-hero.jpg" fetchpriority="high" />
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -341,7 +341,9 @@
             <img
               id="jumaaPortrait"
               alt="Mwanzilishi wa Lumbwa Digital"
-              class="w-full h-full object-cover object-top opacity-0 transition-opacity duration-500"
+              src="/jumaa-said-hero.jpg"
+              class="w-full h-full object-cover object-top transition-opacity duration-500"
+              loading="eager"
               decoding="async"
               fetchpriority="high"
             />
@@ -1180,19 +1182,10 @@
       });
     }
 
-    var originalPortraitPromise = fetch('/jumaa-said-hero.b64', { cache: 'force-cache' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('Portrait asset unavailable: HTTP ' + response.status);
-        return response.text();
-      })
-      .then(function (base64) {
-        originalPortraitUrl = 'data:image/jpeg;base64,' + base64.trim();
-        if (adminHeroLoaded) return;
-        return revealPortraitWhenLoaded(originalPortraitUrl);
-      })
-      .catch(function (error) {
-        console.error('Imeshindikana kupakia picha ya awali:', error);
-      });
+    // The original portrait is a cacheable static JPEG and is requested directly by the browser.
+    originalPortraitUrl = '/jumaa-said-hero.jpg';
+    activePortraitUrl = originalPortraitUrl;
+    var originalPortraitPromise = Promise.resolve();
 
     function loadPublishedHomeImage() {
       return fetch('/api/public/content', { cache: 'no-store' })
