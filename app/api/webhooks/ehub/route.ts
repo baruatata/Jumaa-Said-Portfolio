@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
 
   if (!safeEqualHex(expected, signature)) {
+    console.warn("[ehub-webhook] Rejected event: invalid signature");
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
   }
 
@@ -40,26 +41,31 @@ export async function POST(request: Request) {
   }
 
   const headerEvent = request.headers.get("x-ehub-event");
-  const event = String(headerEvent || payload.event || "");
+  const payloadEvent = typeof payload.event === "string" ? payload.event : "";
+  if (headerEvent && payloadEvent && headerEvent !== payloadEvent) {
+    console.warn("[ehub-webhook] Event header/payload mismatch");
+    return NextResponse.json({ error: "Event mismatch." }, { status: 400 });
+  }
+  const event = String(headerEvent || payloadEvent || "");
   if (event === "webhook.test") {
     return NextResponse.json({ received: true, event: "webhook.test" });
   }
 
-  if (event !== "sms.delivered" && event !== "sms.failed") {
-    return NextResponse.json({ error: "Unsupported event." }, { status: 400 });
-  }
-
   const messageId = String(payload.message_id || "").trim();
-  const status = event === "sms.delivered" ? "delivered" : "failed";
   if (!messageId || messageId.length > 128) {
+    console.warn("[ehub-webhook] Signed event missing message_id", { event });
     return NextResponse.json({ error: "Missing message_id." }, { status: 400 });
   }
+
+  const isDelivered = event === "sms.delivered";
+  const isFailed = event === "sms.failed";
+  const status = isDelivered ? "delivered" : isFailed ? "failed" : "unknown";
 
   try {
     await db.query(`
       CREATE TABLE IF NOT EXISTS ehub_sms_delivery_events (
         message_id VARCHAR(128) PRIMARY KEY,
-        event VARCHAR(32) NOT NULL,
+        event VARCHAR(64) NOT NULL,
         status VARCHAR(24) NOT NULL,
         recipient VARCHAR(32),
         error TEXT,
@@ -89,8 +95,35 @@ export async function POST(request: Request) {
       ]
     );
 
+    if (!isDelivered && !isFailed) {
+      console.warn("[ehub-webhook] Stored unrecognized signed event", { event, messageId });
+      return NextResponse.json({ received: true, event, message_id: messageId, note: "Event stored for review." });
+    }
+
+    // Older Preview databases may not yet have these columns. Add them before updating.
+    await db.query(`
+      ALTER TABLE customer_service_requests
+        ADD COLUMN IF NOT EXISTS request_admin_sms_status VARCHAR(24),
+        ADD COLUMN IF NOT EXISTS request_admin_sms_response JSONB,
+        ADD COLUMN IF NOT EXISTS request_customer_sms_status VARCHAR(24),
+        ADD COLUMN IF NOT EXISTS request_customer_sms_response JSONB,
+        ADD COLUMN IF NOT EXISTS delivery_sms_status VARCHAR(24),
+        ADD COLUMN IF NOT EXISTS delivery_sms_response JSONB
+    `);
+
     const responseMatch = (column: string) =>
       `(${column}->'data'->>'message_id' = $1 OR ${column}->>'message_id' = $1)`;
+
+    const delivery = JSON.stringify({
+      event,
+      message_id: messageId,
+      to: payload.to ?? null,
+      error: payload.error ?? null,
+      sent_at: payload.sent_at ?? null,
+      delivered_at: payload.delivered_at ?? null,
+      failed_at: payload.failed_at ?? null,
+      received_at: new Date().toISOString(),
+    });
 
     await db.query(
       `UPDATE customer_service_requests SET
@@ -103,18 +136,10 @@ export async function POST(request: Request) {
        WHERE ${responseMatch("request_admin_sms_response")}
           OR ${responseMatch("request_customer_sms_response")}
           OR ${responseMatch("delivery_sms_response")}`,
-      [messageId, status, JSON.stringify({
-        event,
-        message_id: messageId,
-        to: payload.to ?? null,
-        error: payload.error ?? null,
-        sent_at: payload.sent_at ?? null,
-        delivered_at: payload.delivered_at ?? null,
-        failed_at: payload.failed_at ?? null,
-        received_at: new Date().toISOString(),
-      })]
+      [messageId, status, delivery]
     );
 
+    console.info("[ehub-webhook] Delivery event saved", { event, messageId, status });
     return NextResponse.json({ received: true, event, message_id: messageId });
   } catch (error) {
     console.error("[ehub-webhook] Failed to persist delivery report:", error);
