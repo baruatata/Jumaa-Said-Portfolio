@@ -19,7 +19,7 @@ export async function POST(req:Request){
   await ensureTable();
   if(action==="request"){
    const email=String(body.email||"").trim().toLowerCase();
-   if(!/^\\S+@\\S+\\.\\S+$/.test(email)) return NextResponse.json({error:"Weka barua pepe sahihi."},{status:400});
+   if(!/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({error:"Weka barua pepe sahihi."},{status:400});
    const {rows}=await db.query("SELECT id,email FROM customers WHERE email=$1",[email]);
    if(rows[0]){
     const token=randomBytes(32).toString("base64url"), tokenHash=hashToken(token);
