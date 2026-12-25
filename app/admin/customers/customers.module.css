@@ -21,3 +21,65 @@
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}}
 @media(max-width:680px){.topbar{height:66px;padding:0 12px}.brand{font-size:19px}.topActions{gap:6px}.topActions>span{display:none}.topActions a,.topActions button{min-height:40px;padding:8px 10px;font-size:12px}.wrap{padding:22px 12px 18px}.heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:18px}.heading h1{font-size:29px}.heading p{font-size:14px}.live{font-size:12px;padding:9px 12px}.stats{gap:9px;margin-bottom:14px}.stats article{padding:13px 11px;gap:9px}.statIcon{width:37px;height:37px;flex-basis:37px}.statIcon svg{width:18px}.stats small{font-size:9px;letter-spacing:.5px}.stats b{font-size:24px}.stats article>div>span{font-size:10px}.toolbar{padding:13px;gap:12px;align-items:stretch}.tabsArea{width:100%;gap:8px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}.tabs button{min-width:0;min-height:78px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.25}.tabs button svg{width:18px;height:18px}.tabs button b{min-width:20px;height:20px}.tabs button .tabText{font-size:10px!important;line-height:1.25}.tabsLabel{font-size:9px}.search{width:100%;min-width:0;height:44px;flex-basis:auto}.search input{font-size:16px}.sectionHead{padding:17px 13px 13px;align-items:flex-start}.sectionHead h2{font-size:17px}.sectionHead p{font-size:12px}.sectionHead>span{font-size:10px;padding:6px 8px}.cards{grid-template-columns:minmax(0,1fr);padding:0 11px 14px;gap:10px}.booking{padding:15px}.bookingTop h3{font-size:18px}.date{font-size:11px;white-space:normal;text-align:left}.contact{gap:9px;flex-direction:column}.contact span{font-size:13px}.service small,.bookingTop small{font-size:10px}.service b{font-size:15px}.message p{font-size:13px;line-height:1.55}.bookingBottom{align-items:flex-start;flex-direction:column;gap:9px}.bookingBottom .received{margin-left:0}.smsSent,.smsFailed,.smsPending,.received{font-size:11px}.empty{margin:0 11px 14px;padding:36px 14px}.list{padding:0 13px 14px}.list>article{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.list>article>div:last-child{width:100%;min-width:0!important}.list form{width:100%}.list form input,.list form textarea{font-size:16px}.statusSelect{width:100%;min-width:0}.footer{padding:17px 2px;font-size:9px}}
 @media(max-width:380px){.topActions a{font-size:0;gap:0;padding:9px 10px}.topActions a svg{width:19px;height:19px}.stats article{padding:11px 8px;gap:7px}.statIcon{width:33px;height:33px;flex-basis:33px}.stats small{font-size:8px}.stats article>div>span{font-size:9px}.tabs button{font-size:10px}}
+
+/* Mobile repair: keep customer filters readable and prevent icons overlapping the label. */
+@media(max-width:680px){
+  .tabs{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+    width:100%;
+  }
+  .tabs button{
+    position:relative;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    padding:10px 12px;
+    text-align:left;
+    white-space:normal;
+    overflow-wrap:normal;
+    line-height:1.35;
+  }
+  .tabs button svg{
+    position:static !important;
+    display:block;
+    flex:0 0 20px;
+    width:20px;
+    height:20px;
+    margin:0;
+  }
+  .tabs button .tabText{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:13px !important;
+    line-height:1.35;
+    text-align:left;
+    overflow-wrap:normal;
+    word-break:normal;
+  }
+  .tabs button b{
+    position:static;
+    flex:0 0 auto;
+    margin-left:auto;
+  }
+  .tabsLabel{
+    position:static;
+    display:block;
+    line-height:1.4;
+    margin:0 0 2px;
+  }
+  .toolbar{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:12px;
+  }
+  .tabsArea{display:grid;gap:8px;min-width:0}
+  .search{position:relative;width:100%;margin:0}
+}
