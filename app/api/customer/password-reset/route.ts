@@ -6,7 +6,7 @@ export const runtime="nodejs";
 const scrypt=promisify(scryptCallback);
 const hashToken=(v:string)=>createHash("sha256").update(v).digest("hex");
 async function hashPassword(password:string){const salt=randomBytes(16).toString("hex");const key=await scrypt(password,salt,64) as Buffer;return salt+":"+key.toString("hex")}
-async function ensureTable(){await db.query(`CREATE TABLE IF NOT EXISTS customer_password_resets (id BIGSERIAL PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, token_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMPTZ NOT NULL, used_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)}
+async function ensureTable(){await db.query(`CREATE TABLE IF NOT EXISTS customer_password_resets (id BIGSERIAL PRIMARY KEY, customer_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMPTZ NOT NULL, used_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)}
 async function sendResetEmail(to:string,link:string){
  const apiKey=process.env.BREVO_API_KEY, sender=process.env.BREVO_SENDER_EMAIL||process.env.ADMIN_EMAIL;
  if(!apiKey||!sender) throw new Error("EMAIL_SENDER_NOT_CONFIGURED");
@@ -36,12 +36,13 @@ export async function POST(req:Request){
    const {rows}=await db.query("SELECT id,customer_id FROM customer_password_resets WHERE token_hash=$1 AND used_at IS NULL AND expires_at>NOW() LIMIT 1",[hashToken(token)]);
    if(!rows[0]) return NextResponse.json({error:"Kiungo hiki si sahihi au muda wake umeisha. Omba kiungo kipya."},{status:400});
    const passwordHash=await hashPassword(password);
-   await db.query("BEGIN");
+   const client=await db.connect();
    try{
-    await db.query("UPDATE customers SET password_hash=$1 WHERE id=$2",[passwordHash,rows[0].customer_id]);
-    await db.query("UPDATE customer_password_resets SET used_at=NOW() WHERE customer_id=$1 AND used_at IS NULL",[rows[0].customer_id]);
-    await db.query("COMMIT");
-   }catch(error){await db.query("ROLLBACK");throw error}
+    await client.query("BEGIN");
+    await client.query("UPDATE customers SET password_hash=$1 WHERE id::text=$2",[passwordHash,rows[0].customer_id]);
+    await client.query("UPDATE customer_password_resets SET used_at=NOW() WHERE customer_id=$1 AND used_at IS NULL",[rows[0].customer_id]);
+    await client.query("COMMIT");
+   }catch(error){await client.query("ROLLBACK");throw error}finally{client.release()}
    return NextResponse.json({ok:true,message:"Nenosiri limebadilishwa. Sasa unaweza kuingia."});
   }
   return NextResponse.json({error:"Ombi halitambuliki."},{status:400});
