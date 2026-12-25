@@ -52,3 +52,5 @@
 @media(max-width:760px){.customer-deliveries-grid{grid-template-columns:1fr}.customer-deliveries-grid article{flex-direction:column}.customer-deliveries-grid article a{width:100%;justify-content:center}}
 /* The dashboard uses the same Plus Jakarta Sans typeface as the public Preview. */
 .customer-shell,.customer-shell *{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+
+.customer-success{padding:12px 14px;background:#edf9f1;border:1px solid #ccebd5;border-radius:8px;color:#176b39;font-size:13px}.customer-auth a.customer-primary{text-decoration:none;margin-top:12px}.customer-auth a{color:#d71920;font-weight:700}
