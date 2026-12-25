@@ -1,5 +1,5 @@
 import {NextResponse} from "next/server";
-import {createHash,randomBytes,scrypt as scryptCallback,timingSafeEqual} from "node:crypto";
+import {createHash,randomBytes,scrypt as scryptCallback} from "node:crypto";
 import {promisify} from "node:util";
 import {db} from "@/lib/master-db";
 export const runtime="nodejs";
@@ -8,9 +8,9 @@ const hashToken=(v:string)=>createHash("sha256").update(v).digest("hex");
 async function hashPassword(password:string){const salt=randomBytes(16).toString("hex");const key=await scrypt(password,salt,64) as Buffer;return salt+":"+key.toString("hex")}
 async function ensureTable(){await db.query(`CREATE TABLE IF NOT EXISTS customer_password_resets (id BIGSERIAL PRIMARY KEY, customer_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMPTZ NOT NULL, used_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)}
 async function sendResetEmail(to:string,link:string){
- const apiKey=process.env.BREVO_API_KEY, sender=process.env.BREVO_SENDER_EMAIL||process.env.ADMIN_EMAIL;
+ const apiKey=process.env.RESEND_API_KEY, sender=process.env.RESEND_FROM_EMAIL;
  if(!apiKey||!sender) throw new Error("EMAIL_SENDER_NOT_CONFIGURED");
- const response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"accept":"application/json","api-key":apiKey,"content-type":"application/json"},body:JSON.stringify({sender:{name:"Lumbwa Digital",email:sender},to:[{email:to}],subject:"Badilisha nenosiri la akaunti yako - Lumbwa Digital",htmlContent:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171717"><h2>Umeomba kubadilisha nenosiri</h2><p>Bonyeza kitufe hapa chini kuweka nenosiri jipya. Kiungo hiki kitaisha muda baada ya dakika 30.</p><p><a href="${link}" style="display:inline-block;background:#c90024;color:#fff;padding:14px 22px;text-decoration:none;border-radius:8px;font-weight:bold">Badilisha nenosiri</a></p><p>Kama hukuomba mabadiliko haya, puuza barua pepe hii.</p><p>Lumbwa Digital</p></div>`})});
+ const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({from:sender,to:[to],subject:"Badilisha nenosiri la akaunti yako - Lumbwa Digital",html:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171717"><h2>Umeomba kubadilisha nenosiri</h2><p>Bonyeza kitufe hapa chini kuweka nenosiri jipya. Kiungo hiki kitaisha muda baada ya dakika 30.</p><p><a href="${link}" style="display:inline-block;background:#c90024;color:#fff;padding:14px 22px;text-decoration:none;border-radius:8px;font-weight:bold">Badilisha nenosiri</a></p><p>Kama hukuomba mabadiliko haya, puuza barua pepe hii.</p><p>Lumbwa Digital</p></div>`})});
  if(!response.ok) throw new Error("EMAIL_SEND_FAILED");
 }
 export async function POST(req:Request){
