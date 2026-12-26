@@ -42,19 +42,22 @@ export async function POST(req: Request) {
 
   const title = String(body.title || "").trim();
   const description = String(body.description || "");
-  const type = body.content_type === "video" ? "video" : "article";
+  const type = ["video","pdf"].includes(body.content_type) ? body.content_type : "article";
   const price = Number(body.price || 0);
   if (!title || !Number.isFinite(price) || price < 0) {
     return NextResponse.json({ error: "Jaza jina na bei sahihi." }, { status: 400 });
   }
   const videoUrl = String(body.video_url || "").trim();
+  const pdfUrl = String(body.pdf_url || "").trim();
+  const pdfFileName = String(body.pdf_file_name || "").trim().slice(0,255);
+  if (type === "pdf" && !/^https:\/\/.+\.public\.blob\.vercel-storage\.com\//i.test(pdfUrl)) return NextResponse.json({ error: "Pakia PDF kutoka kwenye kifaa chako kwanza." }, { status: 400 });
   if (type === "video" && videoUrl && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be|player\.vimeo\.com)\//i.test(videoUrl)) {
     return NextResponse.json({ error: "Tumia URL salama ya YouTube au Vimeo." }, { status: 400 });
   }
   const { rows } = await db.query(
-    `INSERT INTO training_courses(title,description,content_type,body,video_url,price,is_published)
-     VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-    [title, description, type, String(body.body || ""), videoUrl, price, !!body.is_published]
+    `INSERT INTO training_courses(title,description,content_type,body,video_url,pdf_url,pdf_file_name,price,is_published)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+    [title, description, type, String(body.body || ""), videoUrl, pdfUrl, pdfFileName, price, !!body.is_published]
   );
   return NextResponse.json({ item: rows[0] }, { status: 201 });
 }
@@ -84,8 +87,11 @@ export async function PATCH(req: Request) {
   const draft = body.data || {};
   const title = String(draft.title || "").trim();
   const price = Number(draft.price || 0);
-  const type = draft.content_type === "video" ? "video" : "article";
+  const type = ["video","pdf"].includes(draft.content_type) ? draft.content_type : "article";
   const videoUrl = String(draft.video_url || "").trim();
+  const pdfUrl = String(draft.pdf_url || "").trim();
+  const pdfFileName = String(draft.pdf_file_name || "").trim().slice(0,255);
+  if (type === "pdf" && !/^https:\/\/.+\.public\.blob\.vercel-storage\.com\//i.test(pdfUrl)) return NextResponse.json({ error: "Pakia PDF kutoka kwenye kifaa chako kwanza." }, { status: 400 });
   if (!id || !title || !Number.isFinite(price) || price < 0) {
     return NextResponse.json({ error: "Taarifa za mafunzo si sahihi." }, { status: 400 });
   }
@@ -94,9 +100,9 @@ export async function PATCH(req: Request) {
   }
   const { rows } = await db.query(
     `UPDATE training_courses
-     SET title=$1,description=$2,content_type=$3,body=$4,video_url=$5,price=$6,is_published=$7,updated_at=NOW()
-     WHERE id=$8 RETURNING *`,
-    [title, String(draft.description || ""), type, String(draft.body || ""), videoUrl, price, !!draft.is_published, id]
+     SET title=$1,description=$2,content_type=$3,body=$4,video_url=$5,pdf_url=$6,pdf_file_name=$7,price=$8,is_published=$9,updated_at=NOW()
+     WHERE id=$10 RETURNING *`,
+    [title, String(draft.description || ""), type, String(draft.body || ""), videoUrl, pdfUrl, pdfFileName, price, !!draft.is_published, id]
   );
   return rows[0]
     ? NextResponse.json({ item: rows[0] })
