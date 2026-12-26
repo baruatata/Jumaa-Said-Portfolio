@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import "./trainings.css";
 import SiteHeader from "./SiteHeader";
 
-type Course={id:string;title:string;description:string;content_type:string;body:string;video_url:string;price:string|number};
+type Course={id:string;title:string;description:string;content_type:string;body:string;video_url:string;pdf_url:string;pdf_file_name:string;price:string|number};
 type Access={course_id:string;status:string;admin_note?:string};
 function videoEmbed(url:string){try{const u=new URL(url);if(u.hostname==="youtu.be")return "https://www.youtube.com/embed/"+u.pathname.slice(1);if(u.hostname.endsWith("youtube.com")){const id=u.searchParams.get("v");return id?"https://www.youtube.com/embed/"+id:url;}if(u.hostname==="player.vimeo.com")return url;if(u.hostname.endsWith("vimeo.com"))return "https://player.vimeo.com/video/"+u.pathname.split("/").filter(Boolean).pop();return "";}catch{return "";}}
 export default function Trainings(){
@@ -51,7 +51,7 @@ export default function Trainings(){
      <span className="training-type">{c.content_type==="video"?"MAFUNZO YA VIDEO":"MAFUNZO YA KAWAIDA"}</span>
      <h2>{c.title}</h2><p>{c.description}</p>
      <div className="training-price">{free?"BURE":"TSh "+Number(c.price).toLocaleString("en-US")}</div>
-     {unlocked?<div className="training-open-content">{c.content_type==="video"?<iframe className="training-video" src={videoEmbed(c.video_url)} title={c.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>:<div style={{whiteSpace:"pre-wrap"}}>{c.body}</div>}</div>:a?.status==="pending"?<p className="training-status pending">Malipo yanasubiri uthibitisho wa Admin.</p>:a?.status==="rejected"?<p className="training-status rejected">Ombi limekataliwa. {a.admin_note||""}</p>:<button className="training-action" onClick={()=>{if(!logged){location.href="/?account=login";return;}setSelected(c);}}>Omba kujiunga</button>}
+     {unlocked?<div className="training-open-content">{c.content_type==="video"?<iframe className="training-video" src={videoEmbed(c.video_url)} title={c.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>:c.content_type==="pdf"?<div className="training-pdf-reader"><iframe src={"/api/trainings/"+c.id+"/pdf"} title={c.pdf_file_name||c.title} loading="lazy"/><a href={"/api/trainings/"+c.id+"/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div>:<div style={{whiteSpace:"pre-wrap"}}>{c.body}</div>}</div>:a?.status==="pending"?<p className="training-status pending">Malipo yanasubiri uthibitisho wa Admin.</p>:a?.status==="rejected"?<p className="training-status rejected">Ombi limekataliwa. {a.admin_note||""}</p>:<button className="training-action" onClick={()=>{if(!logged){location.href="/?account=login";return;}setSelected(c);}}>Omba kujiunga</button>}
     </article>;
    })}
    {!courses.length&&<div className="training-empty"><strong>Hakuna mafunzo yaliyowekwa kwa sasa.</strong><br/>Mafunzo yataonekana hapa baada ya Admin kuyaongeza na kuyachapisha.</div>}
