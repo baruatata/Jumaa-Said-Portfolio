@@ -208,6 +208,13 @@
     input, textarea, select, [contenteditable="true"] { -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; }
     img, picture, svg { -webkit-user-drag:none !important; user-drag:none !important; }
   </style>
+  <style id="preview-kinetic-typography-css">
+  /* Preview only: kinetic typography reveal for the existing hero heading */
+  .kinetic-word{display:inline-block;opacity:0;transform:translate3d(0,.72em,0) rotateX(-28deg);filter:blur(7px);transform-origin:50% 100%;will-change:transform,opacity,filter}
+  .kinetic-play .kinetic-word{animation:kineticWordIn .82s cubic-bezier(.2,.75,.2,1) forwards;animation-delay:var(--kinetic-delay,0ms)}
+  @keyframes kineticWordIn{0%{opacity:0;transform:translate3d(0,.72em,0) rotateX(-28deg);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) rotateX(0);filter:blur(0)}}
+  @media(prefers-reduced-motion:reduce){.kinetic-word{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}}
+</style>
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -1396,5 +1403,40 @@
       });
     })();
   </script>
+
+  <script id="preview-kinetic-typography">
+    (function () {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var heading = document.querySelector('.ref-hero-heading h1') || document.querySelector('.hero h1');
+      if (!heading || heading.dataset.kineticReady === 'true') return;
+      var walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) {
+        if (walker.currentNode.nodeValue && walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+      }
+      var index = 0;
+      nodes.forEach(function (node) {
+        var fragment = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            fragment.appendChild(document.createTextNode(part));
+            return;
+          }
+          var word = document.createElement('span');
+          word.className = 'kinetic-word';
+          word.style.setProperty('--kinetic-delay', (index * 95) + 'ms');
+          word.textContent = part;
+          fragment.appendChild(word);
+          index += 1;
+        });
+        node.parentNode.replaceChild(fragment, node);
+      });
+      if (!index) return;
+      heading.dataset.kineticReady = 'true';
+      requestAnimationFrame(function () { heading.classList.add('kinetic-play'); });
+    })();
+  </script>
+
 </body>
 </html>
