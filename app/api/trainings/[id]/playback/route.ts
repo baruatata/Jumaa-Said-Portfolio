@@ -7,14 +7,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function base64url(value: string) {
-  return Buffer.from(value).toString("base64").replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return Buffer.from(value).toString("base64").replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
 }
 
 function makePlaybackToken(playbackId: string) {
   const keyId = process.env.MUX_SIGNING_KEY_ID;
   let privateKey = process.env.MUX_PRIVATE_KEY;
   if (!keyId || !privateKey) throw new Error("Mux signing keys hazijawekwa.");
-  privateKey = privateKey.replace(/\\\\n/g, "\n");
+  privateKey = privateKey.replaceAll("\\n", "\n");
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: keyId }));
   const payload = base64url(JSON.stringify({ sub: playbackId, aud: "v", exp: now + 3600 }));
