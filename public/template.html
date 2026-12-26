@@ -1407,7 +1407,7 @@
   <script id="preview-kinetic-typography">
     (function () {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var heading = document.querySelector('.ref-hero-heading h1') || document.querySelector('.hero h1');
+      var heading = document.querySelector('main > section:first-child h1');
       if (!heading || heading.dataset.kineticReady === 'true') return;
       var walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
       var nodes = [];
