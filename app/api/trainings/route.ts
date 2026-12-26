@@ -10,8 +10,7 @@ export async function GET() {
     `SELECT
        c.id, c.title, c.description, c.content_type, c.price, c.pdf_file_name,
        CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.body ELSE '' END AS body,
-       CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.video_url ELSE '' END AS video_url,
-       CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.pdf_url ELSE '' END AS pdf_url
+       CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.video_url ELSE '' END AS video_url
      FROM training_courses c
      LEFT JOIN training_enrollments e
        ON e.course_id = c.id AND e.customer_id = $1
