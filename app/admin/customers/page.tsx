@@ -30,7 +30,7 @@ export default function AdminCustomers(){
    <section className={s.workspace}>
     <div className={s.toolbar}><div className={s.tabsArea}><div className={s.tabsLabel}>CHAGUA AINA YA TAARIFA UNAZOTAKA KUONA</div><div className={s.tabs}>
      <button className={view==="bookings"?s.selected:""} onClick={()=>setView("bookings")}><CalendarDays size={18}/><span className={s.tabText}>Mazungumzo (Book a Call)</span><b>{data.bookings.length}</b></button>
-     <button className={view==="requests"?s.selected:""} onClick={()=>setView("requests")}><BriefcaseBusiness size={18}/><span className={s.tabText}>Maombi ya huduma</span><b>{data.requests.length}</b></button>
+     <button className={view==="requests"?s.selected:""} onClick={()=>setView("requests")}><BriefcaseBusiness size={18}/><span className={s.tabText}>Maombi ya huduma</span><b>{data.requests.filter(x=>!x.delivery_file_id).length}</b></button>
      <button className={view==="sent"?s.selected:""} onClick={()=>setView("sent")}><CheckCircle2 size={18}/><span className={s.tabText}>Kazi zilizotumwa</span><b>{data.requests.filter(x=>Boolean(x.delivery_file_id)).length}</b></button>
      <button className={view==="customers"?s.selected:""} onClick={()=>setView("customers")}><Users size={18}/><span className={s.tabText}>Akaunti za wateja</span><b>{data.customers.length}</b></button>
     </div></div><label className={s.search}><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta jina, simu, email..."/></label></div>
