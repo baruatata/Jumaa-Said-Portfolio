@@ -202,6 +202,12 @@
       filter: invert(1) brightness(1.1);
     }
   </style>
+
+  <style id="site-content-protection">
+    html, body, body * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
+    input, textarea, select, [contenteditable="true"] { -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; }
+    img, picture, svg { -webkit-user-drag:none !important; user-drag:none !important; }
+  </style>
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -1375,6 +1381,20 @@
     window.addEventListener('focus', refreshAdminPublishedUpdates);
     window.setInterval(refreshAdminPublishedUpdates, 300000);
 
+  </script>
+
+  <script id="site-content-protection-events">
+    (function () {
+      ['contextmenu','copy','cut','dragstart','selectstart'].forEach(function (eventName) {
+        document.addEventListener(eventName, function (event) {
+          if (event.target && event.target.closest && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+          event.preventDefault();
+        }, true);
+      });
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('img').forEach(function (image) { image.setAttribute('draggable', 'false'); });
+      });
+    })();
   </script>
 </body>
 </html>
