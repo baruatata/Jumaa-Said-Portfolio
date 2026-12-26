@@ -202,19 +202,20 @@
       --hero-progress: 0;
       width: 100%;
       max-width: calc(340px + 200px * var(--hero-progress));
-      padding: calc(10px * (1 - var(--hero-progress)));
-      border-color: rgba(10,10,10,calc(1 - var(--hero-progress)));
-      background-color: rgba(255,255,255,calc(1 - var(--hero-progress)));
-      box-shadow: 0 12px 28px rgba(0,0,0,calc(.16 * (1 - var(--hero-progress))));
-      will-change: max-width;
+      padding: calc(10px * var(--hero-progress));
+      border: calc(2px * var(--hero-progress)) solid rgba(10,10,10,var(--hero-progress));
+      background: rgba(10,10,10,var(--hero-progress));
+      box-shadow: 0 12px 28px rgba(0,0,0,calc(.2 * var(--hero-progress)));
+      will-change: max-width, padding, border-width;
     }
     #portraitFrame {
+      position: relative;
       aspect-ratio: calc(.8 + .8 * var(--hero-progress));
       border: calc(9px * var(--hero-progress)) solid #0A0A0A;
       border-bottom-width: calc(12px * var(--hero-progress));
-      border-radius: calc(24px - 16px * var(--hero-progress));
+      border-radius: calc(12px * var(--hero-progress));
       overflow: hidden;
-      background: #0A0A0A;
+      background: #000;
       box-shadow: 0 18px 35px rgba(0,0,0,calc(.2 * var(--hero-progress)));
     }
     #jumaaPortrait {
@@ -222,7 +223,19 @@
       height: 100%;
       object-fit: cover;
       object-position: center calc(0% + 24% * var(--hero-progress));
-      border-radius: calc(0px + 3px * var(--hero-progress));
+      border-radius: 0;
+      opacity: calc(1 - var(--hero-progress));
+    }
+    #heroLaptopLogo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 7%;
+      object-fit: contain;
+      opacity: var(--hero-progress);
+      background: #000;
+      pointer-events: none;
     }
     .hero-laptop-base {
       width: calc(82% * var(--hero-progress));
@@ -404,6 +417,7 @@
               decoding="async"
               fetchpriority="high"
             />
+            <img id="heroLaptopLogo" alt="Nembo ya Lumbwa Digital" src="/lumbwa-logo.svg" aria-hidden="true" />
           </div>
           <div class="hero-laptop-base" aria-hidden="true"></div>
         </div>
