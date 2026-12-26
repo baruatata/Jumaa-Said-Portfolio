@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 429">
+<rect width="768" height="429" fill="#000"/>
+<g transform="translate(220 18)">
+<path d="M70 24 C180 -5 300 18 337 91 C375 165 311 238 227 247 L104 260 C50 265 17 238 25 190 L42 63 C46 38 55 28 70 24Z" fill="#0B3268"/>
+<path d="M84 45 C165 7 271 26 306 89 C337 145 292 205 226 218 L112 241 C78 248 50 230 56 198 L70 104 C76 75 96 72 126 73 C160 74 176 93 164 121 L134 179 C126 196 137 204 157 202 L226 193 C274 187 302 147 284 108 C263 63 180 49 84 65Z" fill="#F5C400"/>
+<path d="M80 44 C145 12 238 20 289 61 C244 30 174 28 103 54Z" fill="#F5C400"/>
+</g>
+<text x="45" y="310" font-family="Arial,sans-serif" font-size="91" font-weight="700" letter-spacing="-5" fill="#0B3268">Lumbwa</text>
+<text x="452" y="310" font-family="Arial,sans-serif" font-size="91" font-weight="700" letter-spacing="-5" fill="#F5C400">Digital</text>
+<path d="M48 349 H117 M650 349 H720" stroke="#0B3268" stroke-width="5"/>
+<text x="137" y="369" font-family="Arial,sans-serif" font-size="39" fill="#0B3268">Innovative Digital Solutions</text>
+</svg>
