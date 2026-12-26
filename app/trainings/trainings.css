@@ -1,0 +1,37 @@
+.training-page{min-height:100vh;background:var(--bg,#fff);color:var(--text,#101010);font-family:'Plus Jakarta Sans',Arial,sans-serif;padding:28px 20px 90px}
+.training-wrap{width:min(1080px,100%);margin:0 auto}
+.training-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 30px;border-bottom:1px solid var(--border,#e5e5e5)}
+.training-back{display:inline-flex;align-items:center;gap:8px;color:var(--text,#111);font-size:14px;font-weight:700}
+.training-back:hover{color:var(--accent,#d71920)}
+.training-brand{font-size:14px;letter-spacing:2px;font-weight:800;color:var(--accent,#d71920)}
+.training-intro{padding:54px 0 30px}
+.training-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--accent,#d71920);text-transform:uppercase}
+.training-title{font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-2px;margin:14px 0 12px;font-weight:800;color:var(--text,#101010)}
+.training-description{font-size:17px;line-height:1.7;color:var(--muted,#626262);max-width:650px;margin:0}
+.training-message{margin:18px 0;padding:15px 17px;border:1px solid var(--border,#e5e5e5);border-left:4px solid var(--accent,#d71920);border-radius:10px;background:var(--surface,#f8f8f8);font-size:14px;line-height:1.6}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+.training-card{min-width:0;border:1px solid var(--border,#e5e5e5);border-radius:16px;padding:24px;background:var(--surface,#f8f8f8);display:flex;flex-direction:column;align-items:flex-start}
+.training-type{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--accent,#d71920)}
+.training-card h2{font-size:22px;line-height:1.25;margin:12px 0 8px;font-weight:800;color:var(--text,#111)}
+.training-card p{font-size:14px;line-height:1.65;color:var(--muted,#626262);margin:0}
+.training-price{font-size:16px;font-weight:800;color:var(--text,#111);margin-top:18px}
+.training-action{margin-top:18px;border:0;border-radius:8px;padding:13px 19px;background:var(--accent,#d71920);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.training-action:disabled{opacity:.6;cursor:wait}
+.training-open-content{width:100%;margin-top:20px;color:var(--text,#222);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.training-video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#111}
+.training-status{margin-top:17px;font-size:13px;font-weight:700;line-height:1.6}
+.training-status.pending{color:#9a6700}.training-status.rejected{color:#c21f30}
+.training-empty{grid-column:1/-1;padding:30px;border:1px dashed var(--border,#d7d7d7);border-radius:14px;color:var(--muted,#666);text-align:center;background:var(--surface,#f8f8f8);line-height:1.7}
+.training-loading{padding:24px;color:var(--muted,#666)}
+.training-modal{position:fixed;inset:0;z-index:1000;background:#000a;padding:18px;display:flex;align-items:center;justify-content:center;overflow:auto}
+.training-form{position:relative;width:min(520px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--bg,#fff);color:var(--text,#111);border:1px solid var(--border,#ddd);border-radius:16px;padding:30px}
+.training-form h2{font-size:27px;line-height:1.2;margin:0 42px 8px 0;font-weight:800}
+.training-form>p{font-size:14px;color:var(--muted,#666);line-height:1.6}
+.training-close{position:absolute;right:18px;top:18px;width:38px;height:38px;border:1px solid var(--border,#ddd);border-radius:50%;background:var(--surface,#f8f8f8);color:var(--text,#111);font-size:20px;cursor:pointer}
+.training-payment-details{white-space:pre-wrap;margin:18px 0;padding:15px;background:var(--surface,#f8f8f8);border:1px solid var(--border,#e5e5e5);border-radius:10px;color:var(--text,#222);font-size:13px;line-height:1.7}
+.training-field{display:block;margin-top:14px;font-size:13px;font-weight:700}
+.training-field input{display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid var(--border,#ddd);border-radius:8px;background:var(--bg,#fff);color:var(--text,#111);font-size:16px;outline:none}
+.training-field input:focus{border-color:var(--accent,#d71920)}
+.training-submit{width:100%;margin-top:20px;border:0;border-radius:8px;padding:15px;background:var(--accent,#d71920);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.training-submit:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){.training-page{padding:18px 16px 80px}.training-top{padding-bottom:20px}.training-intro{padding:42px 0 22px}.training-title{letter-spacing:-1.4px}.training-description{font-size:15px}.training-grid{grid-template-columns:1fr;gap:13px;margin-top:20px}.training-card{padding:21px}.training-card h2{font-size:20px}.training-form{padding:27px 20px}.training-empty{padding:24px 18px}}
