@@ -28,6 +28,5 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     "Content-Disposition": 'inline; filename="' + (filename.endsWith(".pdf") ? filename : filename + ".pdf") + '"',
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   }});
 }
