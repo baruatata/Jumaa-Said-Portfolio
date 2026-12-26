@@ -52,3 +52,7 @@
 @media(max-width:760px){.customer-deliveries-grid{grid-template-columns:1fr}.customer-deliveries-grid article{flex-direction:column}.customer-deliveries-grid article a{width:100%;justify-content:center}}
 /* The dashboard uses the same Plus Jakarta Sans typeface as the public Preview. */
 .customer-shell,.customer-shell *{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+
+/* Prevent pinch/double-tap zoom in the customer portal while preserving scrolling. */
+.customer-zoom-lock,.customer-zoom-lock .customer-shell{touch-action:pan-x pan-y;}
+.customer-zoom-lock{overscroll-behavior-x:none;}
