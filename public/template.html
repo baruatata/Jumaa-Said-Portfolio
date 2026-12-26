@@ -589,7 +589,7 @@
               </div>
               <div>
                 <label for="cService" class="block text-xs font-bold mb-1.5">Huduma unayohitaji</label>
-                <select id="cService" name="service" required class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]">
+                <select id="cService" name="service" required class="w-full min-w-full block box-border px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" style="width:100%;min-width:100%">
                   <option value="">Chagua huduma</option>
                   <option>Utengenezaji wa Tovuti</option>
                   <option>AI Automation</option>
@@ -939,7 +939,10 @@
         { q: 'Je, naweza kuomba marekebisho baada ya kazi kukamilika?', a: 'Ndiyo. Marekebisho yanayohusiana na makubaliano ya awali hushughulikiwa kulingana na wigo wa mradi. Mabadiliko mapya au vipengele vya ziada vinaweza kuhitaji makubaliano na gharama tofauti.' },
         { q: 'Nitalipaje huduma?', a: 'Njia na ratiba ya malipo vitafafanuliwa wakati wa makubaliano ya mradi. Utapokea maelekezo ya malipo pamoja na kiasi kinachotakiwa kabla ya kulipa.' },
         { q: 'Je, mnatoa mafunzo kwa wateja?', a: 'Ndiyo. Tembelea sehemu ya Mafunzo kwenye menu kupata mafunzo ya kawaida na ya video. Baadhi ni bure na mengine yanahitaji malipo; mafunzo ya kulipia hufunguliwa baada ya Admin kuthibitisha malipo.' },
-        { q: 'Nawezaje kuwasiliana na Lumbwa Digital?', a: 'Unaweza kutumia fomu ya mawasiliano kwenye tovuti au kutuma barua pepe kwa baruatata@proton.me. Tafadhali eleza huduma unayohitaji na namna bora ya kukupata ili timu iweze kukusaidia.' }
+        { q: 'Nawezaje kuwasiliana na Lumbwa Digital?', a: 'Unaweza kutumia fomu ya mawasiliano kwenye tovuti au kutuma barua pepe kwa baruatata@proton.me. Tafadhali eleza huduma unayohitaji na namna bora ya kukupata ili timu iweze kukusaidia.' },
+        { q: 'Je, naweza kuona maendeleo ya kazi yangu?', a: 'Ndiyo. Baada ya kuwasiliana na timu na kukubaliana kuhusu mradi, utapewa taarifa za hatua za kazi na mawasiliano ya kufuatilia maendeleo.' },
+        { q: 'Je, tovuti au mfumo utakaojengwa utakuwa wangu?', a: 'Ndiyo. Umiliki wa kazi, akaunti na taarifa za mradi utaelezwa kwenye makubaliano ya huduma kabla ya kazi kuanza.' },
+        { q: 'Je, mnaweza kusaidia baada ya mfumo kuzinduliwa?', a: 'Ndiyo. Tunaweza kupanga huduma ya matengenezo, marekebisho na msaada wa kiufundi kulingana na mahitaji na makubaliano ya mradi.' }
       ];
 
       document.getElementById('faqList').innerHTML = faqs.map(function (f) {
