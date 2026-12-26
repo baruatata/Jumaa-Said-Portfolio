@@ -8,7 +8,7 @@ export async function GET() {
   const customer = await getCustomer();
   const { rows } = await db.query(
     `SELECT
-       c.id, c.title, c.description, c.content_type, c.price, c.pdf_file_name,
+       c.id, c.title, c.description, c.content_type, c.price, c.pdf_file_name,\n       (c.mux_playback_id IS NOT NULL) AS mux_ready,
        CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.body ELSE '' END AS body,
        CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.video_url ELSE '' END AS video_url
      FROM training_courses c
