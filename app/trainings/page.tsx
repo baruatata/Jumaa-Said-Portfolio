@@ -42,13 +42,13 @@ export default function Trainings(){
   finally{setBusy(false);}
  }
  return <main className="training-page"><SiteHeader/><div className="training-wrap">
-  <section className="training-intro"><span className="training-kicker">Jifunze · Jenga · Endelea</span><h1 className="training-title">Mafunzo</h1><p className="training-description">Jifunze kwa mafunzo ya kawaida na video. Chagua somo linalokufaa na anza kujifunza.</p></section>
+  <section className="training-intro"><span className="training-kicker">Jifunze · Jenga · Endelea</span><h1 className="training-title">Mafunzo</h1><p className="training-description">Jifunze kupitia mafunzo ya kawaida, video na vitabu vya PDF. Chagua somo linalokufaa na anza kujifunza.</p></section>
   {message&&<div className="training-message" role="status">{message}</div>}
   {loading?<p className="training-loading">Inapakia mafunzo...</p>:loadError?<div className="training-empty">{loadError} <button className="training-action" onClick={load}>Jaribu tena</button></div>:<section className="training-grid" aria-label="Orodha ya mafunzo">
    {courses.map(c=>{
     const a=access.find(x=>x.course_id===c.id),free=Number(c.price)===0,unlocked=free||a?.status==="approved";
     return <article key={c.id} className="training-card">
-     <span className="training-type">{c.content_type==="video"?"MAFUNZO YA VIDEO":"MAFUNZO YA KAWAIDA"}</span>
+     <span className="training-type">{c.content_type==="video"?"MAFUNZO YA VIDEO":c.content_type==="pdf"?"KITABU CHA PDF":"MAFUNZO YA KAWAIDA"}</span>
      <h2>{c.title}</h2><p>{c.description}</p>
      <div className="training-price">{free?"BURE":"TSh "+Number(c.price).toLocaleString("en-US")}</div>
      {unlocked?<div className="training-open-content">{c.content_type==="video"?<iframe className="training-video" src={videoEmbed(c.video_url)} title={c.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>:c.content_type==="pdf"?<div className="training-pdf-reader"><iframe src={"/api/trainings/"+c.id+"/pdf"} title={c.pdf_file_name||c.title} loading="lazy"/><a href={"/api/trainings/"+c.id+"/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div>:<div style={{whiteSpace:"pre-wrap"}}>{c.body}</div>}</div>:a?.status==="pending"?<p className="training-status pending">Malipo yanasubiri uthibitisho wa Admin.</p>:a?.status==="rejected"?<p className="training-status rejected">Ombi limekataliwa. {a.admin_note||""}</p>:<button className="training-action" onClick={()=>{if(!logged){location.href="/?account=login";return;}setSelected(c);}}>Omba kujiunga</button>}
