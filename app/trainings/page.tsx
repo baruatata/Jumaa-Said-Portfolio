@@ -35,7 +35,8 @@ function MuxVideo({courseId,title}:{courseId:string;title:string}){
  },[playback,scriptReady,title]);
  return <div className="training-mux-player">{error?<p className="training-status rejected">{error}</p>:!playback||!scriptReady?<p className="training-loading">Inaandaa video...</p>:null}<div ref={host}/></div>;
 }
-\nfunction videoEmbed(url:string){try{const u=new URL(url);if(u.hostname==="youtu.be")return "https://www.youtube.com/embed/"+u.pathname.slice(1);if(u.hostname.endsWith("youtube.com")){const id=u.searchParams.get("v");return id?"https://www.youtube.com/embed/"+id:url;}if(u.hostname==="player.vimeo.com")return url;if(u.hostname.endsWith("vimeo.com"))return "https://player.vimeo.com/video/"+u.pathname.split("/").filter(Boolean).pop();return "";}catch{return "";}}
+
+function videoEmbed(url:string){try{const u=new URL(url);if(u.hostname==="youtu.be")return "https://www.youtube.com/embed/"+u.pathname.slice(1);if(u.hostname.endsWith("youtube.com")){const id=u.searchParams.get("v");return id?"https://www.youtube.com/embed/"+id:url;}if(u.hostname==="player.vimeo.com")return url;if(u.hostname.endsWith("vimeo.com"))return "https://player.vimeo.com/video/"+u.pathname.split("/").filter(Boolean).pop();return "";}catch{return "";}}
 export default function Trainings(){
  const [courses,setCourses]=useState<Course[]>([]);
  const [access,setAccess]=useState<Access[]>([]);
@@ -90,7 +91,9 @@ export default function Trainings(){
  {selected&&<div className="training-modal" onClick={e=>{if(e.target===e.currentTarget)setSelected(null);}}><form onSubmit={submit} className="training-form">
   <button type="button" className="training-close" aria-label="Funga" onClick={()=>setSelected(null)}>×</button>
   <h2>Ombi la malipo</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
-  <div className="training-payment-details">{[settings.instructions,settings.payment_details].filter(Boolean).join("\n\n")||"Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
+  <div className="training-payment-details">{[settings.instructions,settings.payment_details].filter(Boolean).join("
+
+")||"Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
   {(["transaction_id","payer_name","payer_phone"] as const).map(k=><label key={k} className="training-field">{k==="transaction_id"?"Transaction ID":k==="payer_name"?"Jina la aliyelipa":"Namba aliyotumia kulipa"}<input required value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} /></label>)}
   <button disabled={busy} className="training-submit">{busy?"Inatuma...":"Tuma ombi"}</button>
  </form></div>}
