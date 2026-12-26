@@ -800,6 +800,24 @@
       document.body.style.overflow = 'hidden';
     };
 
+    // Open the existing account modal when arriving from the training page.
+    (function () {
+      function openRequestedAccountModal() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('account') === 'login') {
+          window.openAccountModal('login');
+          params.delete('account');
+          var query = params.toString();
+          history.replaceState({}, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', openRequestedAccountModal, { once: true });
+      } else {
+        openRequestedAccountModal();
+      }
+    })();
+
     window.closeAccountModal = function () {
       document.getElementById('accountModal').classList.add('hidden');
       document.body.style.overflow = '';
