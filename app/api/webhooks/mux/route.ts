@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { db } from "@/lib/master-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
     id?: unknown;
     type?: unknown;
     created_at?: unknown;
-    data?: { id?: unknown; status?: unknown; playback_ids?: unknown };
+    data?: { id?: unknown; status?: unknown; playback_ids?: unknown; asset_id?: unknown; passthrough?: unknown };
   };
 
   if (typeof event.type !== "string" || typeof event.id !== "string") {
@@ -82,8 +83,26 @@ export async function POST(request: Request) {
     );
   }
 
-  // Acknowledge verified events quickly. Asset processing actions are handled
-  // separately from this receiver so retries cannot accidentally duplicate work.
+  try {
+    await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS mux_upload_id TEXT, ADD COLUMN IF NOT EXISTS mux_asset_id TEXT, ADD COLUMN IF NOT EXISTS mux_playback_id TEXT, ADD COLUMN IF NOT EXISTS mux_video_status TEXT");
+    if (event.type === "video.upload.asset_created" && typeof event.data?.id === "string" && typeof event.data?.asset_id === "string") {
+      await db.query("UPDATE training_courses SET mux_asset_id=$1,mux_video_status='processing',updated_at=NOW() WHERE mux_upload_id=$2", [event.data.asset_id, event.data.id]);
+    } else if (event.type === "video.asset.ready" && typeof event.data?.id === "string") {
+      const courseId = typeof event.data.passthrough === "string" ? event.data.passthrough : "";
+      const playbackIds = Array.isArray(event.data.playback_ids) ? event.data.playback_ids : [];
+      const signedPlayback = playbackIds.find((item: any) => item && item.policy === "signed" && typeof item.id === "string");
+      if (courseId && signedPlayback) {
+        await db.query("UPDATE training_courses SET mux_asset_id=$1,mux_playback_id=$2,mux_video_status='ready',updated_at=NOW() WHERE id=$3", [event.data.id, signedPlayback.id, courseId]);
+      }
+    } else if (event.type === "video.asset.errored" && typeof event.data?.id === "string") {
+      const courseId = typeof event.data.passthrough === "string" ? event.data.passthrough : "";
+      if (courseId) await db.query("UPDATE training_courses SET mux_video_status='errored',updated_at=NOW() WHERE id=$1 AND mux_asset_id=$2", [courseId, event.data.id]);
+    }
+  } catch (error) {
+    console.error("[mux-webhook] processing failed", error);
+    return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
+  }
+
   console.info("[mux-webhook] Verified event", {
     eventId: event.id,
     type: event.type,
