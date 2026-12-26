@@ -1,1 +1,126 @@
-import {NextResponse} from "next/server"; import {createHmac} from "node:crypto"; import {db} from "@/lib/master-db"; import {getCustomer} from "@/lib/customer-auth"; export const runtime="nodejs"; function phone(v:any){let d=String(v||"").replace(/\\D/g,"");return d.startsWith("0")&&d.length===10?"255"+d.slice(1):d.startsWith("255")&&d.length===12?d:d.length===9?"255"+d:"";} async function sms(to:string,msg:string){const k=process.env.EHUB_SMS_API_KEY,s=process.env.EHUB_SMS_API_SECRET,from=process.env.EHUB_SMS_SENDER_ID;if(!k||!s||!from||!to)return;const path="/api/v1/sms/send",body=JSON.stringify({to,message:msg,sender_id:from}),ts=String(Math.floor(Date.now()/1000)),sig=createHmac("sha256",s).update([ts,"POST",path,body].join("\\n")).digest("hex");const r=await fetch("https://sms.ehub.co.tz"+path,{method:"POST",headers:{Authorization:"Bearer "+k,"X-Timestamp":ts,"X-Signature":sig,"Content-Type":"application/json"},body,signal:AbortSignal.timeout(12000)});if(!r.ok)throw new Error("E-Hub SMS failed");} export async function POST(req:Request){const customer=await getCustomer();if(!customer)return NextResponse.json({error:"Ingia kwanza."},{status:401});try{const b=await req.json(),courseId=String(b.course_id||""),tx=String(b.transaction_id||"").trim(),name=String(b.payer_name||"").trim(),rawPhone=String(b.payer_phone||"").trim(),payer=phone(rawPhone);if(!courseId||tx.length<4||name.length<2||!payer)return NextResponse.json({error:"Jaza Transaction ID, jina na namba sahihi."},{status:400});const c=await db.query("SELECT id,title,price FROM training_courses WHERE id=$1 AND is_published=true",[courseId]);if(!c.rows[0]||Number(c.rows[0].price)<=0)return NextResponse.json({error:"Mafunzo haya hayahitaji ombi la malipo."},{status:400});const {rows}=await db.query("INSERT INTO training_enrollments(course_id,customer_id,transaction_id,payer_name,payer_phone) VALUES($1,$2,$3,$4,$5) ON CONFLICT(course_id,customer_id) DO UPDATE SET transaction_id=EXCLUDED.transaction_id,payer_name=EXCLUDED.payer_name,payer_phone=EXCLUDED.payer_phone,status='pending',admin_note='',updated_at=NOW() RETURNING id",[courseId,customer.id,tx,name,payer]);const to=process.env.BOOKING_NOTIFICATION_PHONE||"";try{await sms(phone(to),"LUMBWA DIGITAL: Ombi jipya la mafunzo. Mteja: "+customer.name+"; Mafunzo: "+c.rows[0].title+"; Kiasi: TSh "+c.rows[0].price+"; Transaction ID: "+tx+"; Jina: "+name+"; Simu: "+payer+". Thibitisha kwenye Admin.");}catch(e){console.error("[training] Admin SMS failed",e);}return NextResponse.json({ok:true,id:rows[0].id,message:"Ombi limepokelewa. Subiri Admin athibitishe malipo."},{status:201});}catch(e:any){console.error(e);return NextResponse.json({error:"Imeshindikana kutuma ombi. Jaribu tena."},{status:500});}}
+import { NextResponse } from "next/server";
+import { createHmac } from "node:crypto";
+import { db } from "@/lib/master-db";
+import { getCustomer } from "@/lib/customer-auth";
+
+export const runtime = "nodejs";
+
+function normalizePhone(value: unknown) {
+  const digits = String(value ?? "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("0") && digits.length === 10) return "255" + digits.slice(1);
+  if (digits.startsWith("255") && digits.length === 12) return digits;
+  if (digits.length === 9) return "255" + digits;
+  return "";
+}
+
+async function sendEhubSms(toValue: unknown, message: string) {
+  const apiKey = process.env.EHUB_SMS_API_KEY;
+  const secret = process.env.EHUB_SMS_API_SECRET;
+  const senderId = process.env.EHUB_SMS_SENDER_ID;
+  const to = normalizePhone(toValue);
+  if (!apiKey || !secret || !senderId || !to) {
+    return { status: "not_configured", response: { reason: "E-Hub credentials or valid recipient are missing." } };
+  }
+  const path = "/api/v1/sms/send";
+  const body = JSON.stringify({ to, message, sender_id: senderId });
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const payload = [timestamp, "POST", path, body].join("\\n");
+  const signature = createHmac("sha256", secret).update(payload).digest("hex");
+  const response = await fetch("https://sms.ehub.co.tz" + path, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + apiKey,
+      "X-Timestamp": timestamp,
+      "X-Signature": signature,
+      "Content-Type": "application/json",
+    },
+    body,
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  const data = await response.json().catch(() => ({}));
+  return {
+    status: response.ok && data?.success ? "sent" : "failed",
+    response: data,
+  };
+}
+
+export async function POST(req: Request) {
+  const customer = await getCustomer();
+  if (!customer) return NextResponse.json({ error: "Ingia kwanza." }, { status: 401 });
+
+  try {
+    const body = await req.json();
+    const courseId = String(body.course_id || "");
+    const transactionId = String(body.transaction_id || "").trim();
+    const payerName = String(body.payer_name || "").trim();
+    const payerPhoneRaw = String(body.payer_phone || "").trim();
+    const payerPhone = normalizePhone(payerPhoneRaw);
+
+    if (!courseId || transactionId.length < 4 || payerName.length < 2 || !payerPhone) {
+      return NextResponse.json(
+        { error: "Jaza Transaction ID, jina la aliyelipa na namba sahihi." },
+        { status: 400 }
+      );
+    }
+
+    const course = await db.query(
+      "SELECT id,title,price FROM training_courses WHERE id=$1 AND is_published=true",
+      [courseId]
+    );
+    if (!course.rows[0] || Number(course.rows[0].price) <= 0) {
+      return NextResponse.json({ error: "Mafunzo haya hayahitaji ombi la malipo." }, { status: 400 });
+    }
+
+    const { rows } = await db.query(
+      `INSERT INTO training_enrollments
+         (course_id,customer_id,transaction_id,payer_name,payer_phone)
+       VALUES($1,$2,$3,$4,$5)
+       ON CONFLICT(course_id,customer_id) DO UPDATE SET
+         transaction_id=EXCLUDED.transaction_id,
+         payer_name=EXCLUDED.payer_name,
+         payer_phone=EXCLUDED.payer_phone,
+         status='pending',
+         admin_note='',
+         updated_at=NOW()
+       RETURNING id`,
+      [courseId, customer.id, transactionId, payerName, payerPhone]
+    );
+
+    let notification = { status: "not_configured", response: {} as Record<string, unknown> };
+    try {
+      notification = await sendEhubSms(
+        process.env.BOOKING_NOTIFICATION_PHONE,
+        "LUMBWA DIGITAL: Ombi jipya la mafunzo. Mteja: " + customer.name +
+          "; Mafunzo: " + course.rows[0].title +
+          "; Kiasi: TSh " + course.rows[0].price +
+          "; Transaction ID: " + transactionId +
+          "; Jina: " + payerName +
+          "; Simu: " + payerPhone +
+          ". Thibitisha kwenye Admin."
+      );
+    } catch (error) {
+      notification = {
+        status: "failed",
+        response: { error: error instanceof Error ? error.message : "SMS request failed" },
+      };
+      console.error("[training] Admin SMS failed:", error);
+    }
+
+    return NextResponse.json(
+      {
+        ok: true,
+        id: rows[0].id,
+        notification: notification.status,
+        message: "Ombi limepokelewa. Subiri Admin athibitishe malipo.",
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("[training] Failed to submit enrollment:", error);
+    return NextResponse.json(
+      { error: "Imeshindikana kutuma ombi. Jaribu tena." },
+      { status: 500 }
+    );
+  }
+}
