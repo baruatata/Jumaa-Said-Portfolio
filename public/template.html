@@ -197,6 +197,71 @@
       transform: rotate(45deg);
     }
 
+    /* Hero portrait-to-laptop entrance: animation only; original photo and copy stay intact. */
+    .hero-portrait-card {
+      width: 100%;
+      max-width: 340px;
+      transition: max-width 1.05s cubic-bezier(.2,.75,.2,1), padding .85s ease,
+        border-color .75s ease, background-color .75s ease, box-shadow .75s ease;
+      will-change: max-width;
+    }
+    #portraitFrame {
+      aspect-ratio: 4 / 5;
+      border: 0 solid #0A0A0A;
+      transition: aspect-ratio 1.05s cubic-bezier(.2,.75,.2,1), border-width .8s ease,
+        border-radius .8s ease, box-shadow .8s ease;
+    }
+    #jumaaPortrait {
+      transition: border-radius .8s ease, transform 1.05s cubic-bezier(.2,.75,.2,1);
+    }
+    .hero-laptop-base {
+      width: 0;
+      height: 0;
+      margin: 0 auto;
+      opacity: 0;
+      background: linear-gradient(180deg, #d7d7d7 0%, #8b8b8b 48%, #555 100%);
+      clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+      border-radius: 0 0 9px 9px;
+      transform: translateY(-8px);
+      transition: width .9s cubic-bezier(.2,.75,.2,1), height .8s ease,
+        opacity .55s ease .35s, transform .8s ease .2s;
+    }
+    .hero-portrait-card.is-laptop {
+      max-width: 540px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+    .hero-portrait-card.is-laptop #portraitFrame {
+      aspect-ratio: 16 / 10;
+      border-width: 9px 9px 12px;
+      border-radius: 15px 15px 8px 8px;
+      box-shadow: 0 18px 35px rgba(0,0,0,.2);
+      background: #0A0A0A;
+    }
+    .hero-portrait-card.is-laptop #jumaaPortrait {
+      border-radius: 3px;
+      object-fit: cover;
+      object-position: center 24%;
+    }
+    .hero-portrait-card.is-laptop .hero-laptop-base {
+      width: 82%;
+      height: 15px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 520px) {
+      .hero-portrait-card.is-laptop { max-width: min(92vw, 440px); }
+      .hero-portrait-card.is-laptop #portraitFrame { border-width: 7px 7px 9px; }
+      .hero-portrait-card.is-laptop .hero-laptop-base { height: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-portrait-card, #portraitFrame, #jumaaPortrait, .hero-laptop-base {
+        transition: none !important;
+      }
+    }
+
     /* Invert dark monochrome logos in Dark Mode */
     body.dark .logo-invert-dark {
       filter: invert(1) brightness(1.1);
@@ -341,19 +406,20 @@
           </span>
         </a>
 
-        <!-- Portrait Card -->
-        <div class="w-full max-w-[340px] sm:max-w-[390px] mx-auto surface border rounded-[2rem] p-2.5 shadow-xl">
-          <div id="portraitFrame" class="aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-[#F1F1F1] relative">
+        <!-- Portrait Card: smoothly transforms into a laptop; original portrait is preserved. -->
+        <div id="heroPortraitCard" class="hero-portrait-card w-full max-w-[340px] mx-auto surface border rounded-[2rem] p-2.5 shadow-xl">
+          <div id="portraitFrame" class="rounded-[1.5rem] overflow-hidden bg-[#F1F1F1] relative">
             <img
               id="jumaaPortrait"
               alt="Mwanzilishi wa Lumbwa Digital"
               src="/jumaa-said-hero.jpg"
-              class="w-full h-full object-cover object-top transition-opacity duration-500"
+              class="w-full h-full object-cover object-top"
               loading="eager"
               decoding="async"
               fetchpriority="high"
             />
           </div>
+          <div class="hero-laptop-base" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -958,6 +1024,16 @@
       var open = item.getAttribute('data-open') === 'true';
       item.setAttribute('data-open', String(!open));
     };
+
+    // Play the reference-style portrait-to-laptop hero entrance once on page load.
+    (function () {
+      var card = document.getElementById('heroPortraitCard');
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!card || reduceMotion) return;
+      window.setTimeout(function () {
+        card.classList.add('is-laptop');
+      }, 1900);
+    })();
 
     // Scroll Reveal & Count-up Stats
     (function () {
