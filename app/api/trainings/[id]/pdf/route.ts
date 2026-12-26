@@ -7,16 +7,16 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const customer = await getCustomer();
-  if (!customer?.id) return NextResponse.json({ error: "Ingia kwenye akaunti yako kwanza." }, { status: 401 });
+
   const { id } = await context.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse("Not found", { status: 404 });
   const { rows } = await db.query(
     "SELECT c.price,c.pdf_url,c.pdf_file_name,e.status FROM training_courses c LEFT JOIN training_enrollments e ON e.course_id=c.id AND e.customer_id=$2 WHERE c.id=$1 AND c.is_published=true LIMIT 1",
-    [id, customer.id]
+    [id, customer?.id || null]
   );
   const course = rows[0];
   if (!course?.pdf_url) return new NextResponse("PDF haipatikani.", { status: 404 });
-  if (Number(course.price) > 0 && course.status !== "approved") return NextResponse.json({ error: "Malipo hayajathibitishwa." }, { status: 403 });
+  if (Number(course.price) > 0 && (!customer?.id || course.status !== "approved")) return NextResponse.json({ error: "Malipo hayajathibitishwa." }, { status: 403 });
   let url: URL;
   try { url = new URL(course.pdf_url); } catch { return new NextResponse("PDF URL si sahihi.", { status: 404 }); }
   if (url.protocol !== "https:" || !url.hostname.endsWith(".public.blob.vercel-storage.com")) return new NextResponse("PDF source si salama.", { status: 404 });
