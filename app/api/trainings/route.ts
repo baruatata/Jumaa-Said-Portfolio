@@ -1,1 +1,38 @@
-import {NextResponse} from "next/server"; import {db} from "@/lib/master-db"; import {getCustomer} from "@/lib/customer-auth"; export const runtime="nodejs"; export async function GET(){const customer=await getCustomer(); const {rows}=await db.query("SELECT id,title,description,content_type,body,video_url,price FROM training_courses WHERE is_published=true ORDER BY created_at DESC"); const settings=await db.query("SELECT instructions,payment_details FROM training_payment_settings WHERE id=1"); let access:any[]=[]; if(customer){const r=await db.query("SELECT course_id,status,admin_note FROM training_enrollments WHERE customer_id=$1",[customer.id]);access=r.rows;} return NextResponse.json({courses:rows,access,settings:settings.rows[0]||{instructions:"",payment_details:""}},{headers:{"Cache-Control":"no-store"}});}
+import { NextResponse } from "next/server";
+import { db } from "@/lib/master-db";
+import { getCustomer } from "@/lib/customer-auth";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  const customer = await getCustomer();
+  const { rows } = await db.query(
+    `SELECT
+       c.id, c.title, c.description, c.content_type, c.price,
+       CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.body ELSE '' END AS body,
+       CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.video_url ELSE '' END AS video_url
+     FROM training_courses c
+     LEFT JOIN training_enrollments e
+       ON e.course_id = c.id AND e.customer_id = $1
+     WHERE c.is_published = true
+     ORDER BY c.created_at DESC`,
+    [customer?.id || null]
+  );
+  const access = customer
+    ? await db.query(
+        "SELECT course_id,status,admin_note FROM training_enrollments WHERE customer_id=$1",
+        [customer.id]
+      )
+    : { rows: [] };
+  const settings = await db.query(
+    "SELECT instructions,payment_details FROM training_payment_settings WHERE id=1"
+  );
+  return NextResponse.json(
+    {
+      courses: rows,
+      access: access.rows,
+      settings: settings.rows[0] || { instructions: "", payment_details: "" },
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
