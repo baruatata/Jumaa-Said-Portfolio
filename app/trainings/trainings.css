@@ -35,3 +35,26 @@
 .training-submit{width:100%;margin-top:20px;border:0;border-radius:8px;padding:15px;background:var(--accent,#d71920);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .training-submit:disabled{opacity:.6;cursor:wait}
 @media(max-width:650px){.training-page{padding:18px 16px 80px}.training-top{padding-bottom:20px}.training-intro{padding:42px 0 22px}.training-title{letter-spacing:-1.4px}.training-description{font-size:15px}.training-grid{grid-template-columns:1fr;gap:13px;margin-top:20px}.training-card{padding:21px}.training-card h2{font-size:20px}.training-form{padding:27px 20px}.training-empty{padding:24px 18px}}
+
+
+/* Shared Lumbwa Digital floating pill header */
+#siteHeader{position:fixed;top:14px;left:0;right:0;z-index:1000;padding:0 16px;pointer-events:none}
+.site-header-inner{width:min(920px,100%);margin:0 auto;position:relative;pointer-events:auto}
+.site-header-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:999px;background:#0A0A0A;border:1px solid #262626;box-shadow:0 20px 35px #0003}
+.site-brand{display:flex;align-items:center;min-width:0;flex-shrink:0;text-decoration:none}
+.site-brand img{display:block;width:104px;height:62px;object-fit:contain}
+.site-wordmark{display:none;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.site-wordmark b{color:#DC2626}
+.site-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.site-icon-button,.site-menu-button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:all .2s}
+.site-icon-button{border:1px solid #ffffff40;background:transparent}
+.site-icon-button:hover{border-color:#DC2626;background:#DC262633}
+.site-menu-button{border:0;background:#DC2626}
+.site-menu-button:hover{background:#B91C1C}
+.site-nav-drawer{position:absolute;top:calc(100% + 10px);left:0;right:0;border-radius:24px;background:#0A0A0A;border:1px solid #262626;padding:16px;box-shadow:0 20px 35px #0005;color:white}
+.site-nav-drawer nav{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:700}
+.site-nav-drawer a{display:block;padding:11px 15px;border-radius:15px;color:#fff;text-decoration:none}
+.site-nav-drawer a:hover{background:#ffffff1a;color:#DC2626}
+.site-nav-drawer .site-account-link{margin-top:8px;background:#DC2626;text-align:center;color:white}
+.training-intro{padding-top:130px}
+@media(max-width:650px){#siteHeader{top:10px;padding:0 12px}.site-header-pill{padding:6px 9px}.site-brand img{width:92px;height:54px}.site-header-actions{gap:6px}.site-icon-button,.site-menu-button{width:38px;height:38px}.training-intro{padding-top:112px}}
