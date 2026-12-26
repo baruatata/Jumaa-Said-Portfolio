@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import "./trainings.css";
+import SiteHeader from "./SiteHeader";
 
 type Course={id:string;title:string;description:string;content_type:string;body:string;video_url:string;price:string|number};
 type Access={course_id:string;status:string;admin_note?:string};
@@ -40,8 +41,7 @@ export default function Trainings(){
   }catch(e:any){setMessage(e.message||"Hitilafu imetokea.");}
   finally{setBusy(false);}
  }
- return <main className="training-page"><div className="training-wrap">
-  <header className="training-top"><a href="/" className="training-back">← Website</a><span className="training-brand">LUMBWA DIGITAL</span></header>
+ return <main className="training-page"><SiteHeader/><div className="training-wrap">
   <section className="training-intro"><span className="training-kicker">Jifunze · Jenga · Endelea</span><h1 className="training-title">Mafunzo</h1><p className="training-description">Jifunze kwa mafunzo ya kawaida na video. Chagua somo linalokufaa na anza kujifunza.</p></section>
   {message&&<div className="training-message" role="status">{message}</div>}
   {loading?<p className="training-loading">Inapakia mafunzo...</p>:loadError?<div className="training-empty">{loadError} <button className="training-action" onClick={load}>Jaribu tena</button></div>:<section className="training-grid" aria-label="Orodha ya mafunzo">
