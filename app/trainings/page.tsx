@@ -1,8 +1,68 @@
 "use client";
 import {useEffect,useState} from "react";
+import "./trainings.css";
+
 type Course={id:string;title:string;description:string;content_type:string;body:string;video_url:string;price:string|number};
+type Access={course_id:string;status:string;admin_note?:string};
 function videoEmbed(url:string){try{const u=new URL(url);if(u.hostname==="youtu.be")return "https://www.youtube.com/embed/"+u.pathname.slice(1);if(u.hostname.endsWith("youtube.com")){const id=u.searchParams.get("v");return id?"https://www.youtube.com/embed/"+id:url;}if(u.hostname==="player.vimeo.com")return url;if(u.hostname.endsWith("vimeo.com"))return "https://player.vimeo.com/video/"+u.pathname.split("/").filter(Boolean).pop();return "";}catch{return "";}}
-export default function Trainings(){const [courses,setCourses]=useState<Course[]>([]),[access,setAccess]=useState<any[]>([]),[settings,setSettings]=useState<any>({}),[selected,setSelected]=useState<Course|null>(null),[form,setForm]=useState({transaction_id:"",payer_name:"",payer_phone:""}),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[logged,setLogged]=useState(false);
-useEffect(()=>{fetch("/api/trainings",{cache:"no-store"}).then(r=>r.json()).then(d=>{setCourses(d.courses||[]);setAccess(d.access||[]);setSettings(d.settings||{})});fetch("/api/customer/auth").then(r=>r.json()).then(d=>setLogged(!!d.authenticated));},[]);
-async function submit(e:any){e.preventDefault();if(!selected)return;setBusy(true);setMessage("");try{const r=await fetch("/api/trainings/enroll",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,course_id:selected.id})}),d=await r.json();if(!r.ok)throw Error(d.error);setMessage(d.message+(d.notification==="sent"?" SMS imetumwa kwa Admin.":d.notification==="failed"?" Tahadhari: SMS haijathibitishwa kutumwa; Admin anaweza kuona ombi kwenye dashboard.":""));setAccess(prev=>[...prev.filter(x=>x.course_id!==selected.id),{course_id:selected.id,status:"pending",admin_note:""}]);setSelected(null);}catch(e:any){setMessage(e.message)}finally{setBusy(false)}}
-return <main className="min-h-screen bg-[#0A0A0A] text-white px-5 py-10"><div className="max-w-5xl mx-auto"><a href="/" className="text-sm text-red-500 font-bold">← Website</a><p className="mt-8 text-xs tracking-widest text-red-500 font-extrabold">LUMBWA DIGITAL</p><h1 className="text-4xl font-extrabold mt-2">Mafunzo</h1><p className="text-neutral-400 mt-2">Jifunze kwa mafunzo ya kawaida na video.</p>{message&&<p className="my-4 p-4 rounded-xl bg-neutral-900">{message}</p>}<div className="grid md:grid-cols-2 gap-5 mt-8">{courses.map(c=>{const a=access.find(x=>x.course_id===c.id);const free=Number(c.price)===0;const unlocked=free||a?.status==="approved";return <article key={c.id} className="border border-neutral-800 rounded-2xl p-5 bg-neutral-950"><span className="text-xs text-red-500 font-bold">{c.content_type==="video"?"MAFUNZO YA VIDEO":"MAFUNZO YA KAWAIDA"}</span><h2 className="text-xl font-bold mt-2">{c.title}</h2><p className="text-sm text-neutral-400 mt-2">{c.description}</p><p className="font-extrabold mt-4">{free?"BURE":"TSh "+Number(c.price).toLocaleString("en-US")}</p>{unlocked?<div className="mt-4">{c.content_type==="video"?<div className="aspect-video"><iframe className="w-full h-full rounded-xl" src={videoEmbed(c.video_url)} title={c.title} allowFullScreen/></div>:<div className="whitespace-pre-wrap text-neutral-200 mt-3">{c.body}</div>}</div>:a?.status==="pending"?<p className="mt-4 text-amber-400">Malipo yanasubiri uthibitisho wa Admin.</p>:a?.status==="rejected"?<p className="mt-4 text-red-400">Ombi limekataliwa. {a.admin_note||""}</p>:<button onClick={()=>{if(!logged){location.href="/?account=login";return;}setSelected(c)}} className="mt-4 rounded-xl bg-red-600 px-5 py-3 font-bold">Omba kujiunga</button>}</article>})}</div>{selected&&<div className="fixed inset-0 z-50 bg-black/80 p-4 flex items-center justify-center"><form onSubmit={submit} className="bg-neutral-950 border border-neutral-700 rounded-2xl p-6 w-full max-w-md"><button type="button" onClick={()=>setSelected(null)} className="float-right">✕</button><h2 className="text-2xl font-bold">Ombi la malipo</h2><p className="text-sm text-neutral-400 mt-2">{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p><div className="my-4 whitespace-pre-wrap text-sm text-neutral-300">{settings.instructions}<br/>{settings.payment_details}</div>{(["transaction_id","payer_name","payer_phone"] as const).map((k)=><label key={k} className="block text-sm mt-3">{k==="transaction_id"?"Transaction ID":k==="payer_name"?"Jina la aliyelipa":"Namba aliyotumia kulipa"}<input required value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} className="w-full mt-1 p-3 rounded-xl bg-neutral-900 border border-neutral-700"/></label>)}<button disabled={busy} className="mt-5 w-full rounded-xl bg-red-600 p-3 font-bold">{busy?"Inatuma...":"Tuma ombi"}</button></form></div>}</div></main>}
+export default function Trainings(){
+ const [courses,setCourses]=useState<Course[]>([]);
+ const [access,setAccess]=useState<Access[]>([]);
+ const [settings,setSettings]=useState<any>({});
+ const [selected,setSelected]=useState<Course|null>(null);
+ const [form,setForm]=useState({transaction_id:"",payer_name:"",payer_phone:""});
+ const [message,setMessage]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [logged,setLogged]=useState(false);
+ const [loading,setLoading]=useState(true);
+ const [loadError,setLoadError]=useState("");
+ async function load(){
+  setLoading(true);setLoadError("");
+  try{
+   const r=await fetch("/api/trainings",{cache:"no-store"});
+   if(!r.ok)throw new Error("Imeshindikana kupakia mafunzo.");
+   const d=await r.json();setCourses(Array.isArray(d.courses)?d.courses:[]);setAccess(Array.isArray(d.access)?d.access:[]);setSettings(d.settings||{});
+  }catch(e:any){setLoadError(e.message||"Hitilafu ya mtandao.");}
+  finally{setLoading(false);}
+ }
+ useEffect(()=>{
+  load();
+  fetch("/api/customer/auth").then(r=>r.json()).then(d=>setLogged(!!d.authenticated)).catch(()=>setLogged(false));
+ },[]);
+ async function submit(e:any){
+  e.preventDefault();if(!selected)return;setBusy(true);setMessage("");
+  try{
+   const r=await fetch("/api/trainings/enroll",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,course_id:selected.id})});
+   const d=await r.json();if(!r.ok)throw Error(d.error||"Imeshindikana kutuma ombi.");
+   setMessage(d.message+(d.notification==="sent"?" SMS imetumwa kwa Admin.":d.notification==="failed"?" Tahadhari: SMS haijathibitishwa kutumwa; Admin anaweza kuona ombi kwenye dashboard.":""));
+   setAccess(prev=>[...prev.filter(x=>x.course_id!==selected.id),{course_id:selected.id,status:"pending"}]);
+   setSelected(null);setForm({transaction_id:"",payer_name:"",payer_phone:""});
+  }catch(e:any){setMessage(e.message||"Hitilafu imetokea.");}
+  finally{setBusy(false);}
+ }
+ return <main className="training-page"><div className="training-wrap">
+  <header className="training-top"><a href="/" className="training-back">← Website</a><span className="training-brand">LUMBWA DIGITAL</span></header>
+  <section className="training-intro"><span className="training-kicker">Jifunze · Jenga · Endelea</span><h1 className="training-title">Mafunzo</h1><p className="training-description">Jifunze kwa mafunzo ya kawaida na video. Chagua somo linalokufaa na anza kujifunza.</p></section>
+  {message&&<div className="training-message" role="status">{message}</div>}
+  {loading?<p className="training-loading">Inapakia mafunzo...</p>:loadError?<div className="training-empty">{loadError} <button className="training-action" onClick={load}>Jaribu tena</button></div>:<section className="training-grid" aria-label="Orodha ya mafunzo">
+   {courses.map(c=>{
+    const a=access.find(x=>x.course_id===c.id),free=Number(c.price)===0,unlocked=free||a?.status==="approved";
+    return <article key={c.id} className="training-card">
+     <span className="training-type">{c.content_type==="video"?"MAFUNZO YA VIDEO":"MAFUNZO YA KAWAIDA"}</span>
+     <h2>{c.title}</h2><p>{c.description}</p>
+     <div className="training-price">{free?"BURE":"TSh "+Number(c.price).toLocaleString("en-US")}</div>
+     {unlocked?<div className="training-open-content">{c.content_type==="video"?<iframe className="training-video" src={videoEmbed(c.video_url)} title={c.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>:<div style={{whiteSpace:"pre-wrap"}}>{c.body}</div>}</div>:a?.status==="pending"?<p className="training-status pending">Malipo yanasubiri uthibitisho wa Admin.</p>:a?.status==="rejected"?<p className="training-status rejected">Ombi limekataliwa. {a.admin_note||""}</p>:<button className="training-action" onClick={()=>{if(!logged){location.href="/?account=login";return;}setSelected(c);}}>Omba kujiunga</button>}
+    </article>;
+   })}
+   {!courses.length&&<div className="training-empty"><strong>Hakuna mafunzo yaliyowekwa kwa sasa.</strong><br/>Mafunzo yataonekana hapa baada ya Admin kuyaongeza na kuyachapisha.</div>}
+  </section>}
+ </div>
+ {selected&&<div className="training-modal" onClick={e=>{if(e.target===e.currentTarget)setSelected(null);}}><form onSubmit={submit} className="training-form">
+  <button type="button" className="training-close" aria-label="Funga" onClick={()=>setSelected(null)}>×</button>
+  <h2>Ombi la malipo</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
+  <div className="training-payment-details">{[settings.instructions,settings.payment_details].filter(Boolean).join("\n\n")||"Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
+  {(["transaction_id","payer_name","payer_phone"] as const).map(k=><label key={k} className="training-field">{k==="transaction_id"?"Transaction ID":k==="payer_name"?"Jina la aliyelipa":"Namba aliyotumia kulipa"}<input required value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} /></label>)}
+  <button disabled={busy} className="training-submit">{busy?"Inatuma...":"Tuma ombi"}</button>
+ </form></div>}
+ </main>;
+}
