@@ -233,7 +233,7 @@
       height: 100%;
       padding: 7%;
       object-fit: contain;
-      opacity: var(--hero-progress);
+      opacity: clamp(0, calc((var(--hero-progress) - .55) * 2.2222), 1);
       background: #000;
       pointer-events: none;
     }
@@ -417,7 +417,7 @@
               decoding="async"
               fetchpriority="high"
             />
-            <img id="heroLaptopLogo" alt="Nembo ya Lumbwa Digital" src="/lumbwa-logo.svg" aria-hidden="true" />
+            <img id="heroLaptopLogo" alt="Nembo ya Lumbwa Digital" src="/lumbwa-logo.svg" aria-hidden="true" loading="eager" decoding="async" />
           </div>
           <div class="hero-laptop-base" aria-hidden="true"></div>
         </div>
