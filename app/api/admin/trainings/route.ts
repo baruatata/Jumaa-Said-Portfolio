@@ -123,7 +123,7 @@ export async function PATCH(req: Request) {
 
     let systemeSync = "skipped";
     try {
-      const synced = await syncEnrollmentById(String(body.id), body.status === "approved" ? "approved" : "rejected");
+      const synced = isLifetime ? await (async () => { const contact = await db.query("SELECT c.email,c.name,c.phone FROM training_lifetime_enrollments e JOIN customers c ON c.id=e.customer_id WHERE e.id=$1 LIMIT 1", [body.id]); return contact.rows[0] ? syncTrainingContact({ ...contact.rows[0], status: body.status }) : { status: "missing" }; })() : await syncEnrollmentById(String(body.id), body.status === "approved" ? "approved" : "rejected");
       systemeSync = synced.status;
     } catch (error) {
       systemeSync = "failed";
