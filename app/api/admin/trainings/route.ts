@@ -133,7 +133,7 @@ export async function PATCH(req: Request) {
     let customerSms = "not_sent";
     try {
       const details = await db.query(
-        "SELECT e.payer_phone,e.decision_sms_status,t.title AS course_title FROM training_enrollments e JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1",
+        (isLifetime ? "SELECT e.payer_phone,e.decision_sms_status,$Kifurushi cha Lifetime$ AS course_title FROM training_lifetime_enrollments e WHERE e.id=$1 LIMIT 1" : "SELECT e.payer_phone,e.decision_sms_status,t.title AS course_title FROM training_enrollments e JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1"),
         [body.id]
       );
       const enrollment = details.rows[0];
@@ -144,7 +144,7 @@ export async function PATCH(req: Request) {
         const result = await sendCustomerDecisionSms(enrollment.payer_phone, message);
         customerSms = result.status;
         if (result.status === "sent") {
-          await db.query("UPDATE training_enrollments SET decision_sms_status=$1 WHERE id=$2", [body.status, body.id]);
+          await db.query("UPDATE " + table + " SET decision_sms_status=$1 WHERE id=$2", [body.status, body.id]);
         }
       } else if (enrollment) {
         customerSms = "already_sent";
