@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createHmac } from "node:crypto";
 import { db } from "@/lib/master-db";
 import { getAdminEmail } from "@/lib/admin-auth";
 import { syncEnrollmentById } from "@/lib/systeme-training";
@@ -9,6 +10,34 @@ async function ensureCourseMetadata() {
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS cover_image_url TEXT NOT NULL DEFAULT ''");
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS lesson_count INTEGER NOT NULL DEFAULT 1");
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS duration TEXT NOT NULL DEFAULT ''");
+  await db.query("ALTER TABLE training_enrollments ADD COLUMN IF NOT EXISTS decision_sms_status TEXT NOT NULL DEFAULT ''");
+}
+
+function normalizePhone(value: unknown) {
+  const digits = String(value ?? "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("0") && digits.length === 10) return "255" + digits.slice(1);
+  if (digits.startsWith("255") && digits.length === 12) return digits;
+  if (digits.length === 9) return "255" + digits;
+  return "";
+}
+
+async function sendCustomerDecisionSms(toValue: unknown, message: string) {
+  const apiKey = process.env.EHUB_SMS_API_KEY;
+  const secret = process.env.EHUB_SMS_API_SECRET;
+  const senderId = process.env.EHUB_SMS_SENDER_ID;
+  const to = normalizePhone(toValue);
+  if (!apiKey || !secret || !senderId || !to) return { status: "not_configured" as const };
+  const path = "/api/v1/sms/send";
+  const body = JSON.stringify({ to, message, sender_id: senderId });
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const signature = createHmac("sha256", secret).update([timestamp, "POST", path, body].join("\n")).digest("hex");
+  const response = await fetch("https://sms.ehub.co.tz" + path, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + apiKey, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json" },
+    body, cache: "no-store", signal: AbortSignal.timeout(12000),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { status: response.ok && data?.success ? "sent" as const : "failed" as const };
 }
 
 async function auth() {
@@ -92,13 +121,42 @@ export async function PATCH(req: Request) {
       "UPDATE training_enrollments SET status=$1,admin_note=$2,updated_at=NOW() WHERE id=$3 RETURNING id,status,admin_note",
       [body.status, note, body.id]
     );
-    if (rows[0] && body.status === "approved") {
-      try { await syncEnrollmentById(String(body.id), true); }
-      catch (error) { console.error("[systeme.io] Training approval sync failed:", error); }
+    if (!rows[0]) return NextResponse.json({ error: "Ombi halipo." }, { status: 404 });
+
+    let systemeSync = "skipped";
+    try {
+      const synced = await syncEnrollmentById(String(body.id), body.status === "approved" ? "approved" : "rejected");
+      systemeSync = synced.status;
+    } catch (error) {
+      systemeSync = "failed";
+      console.error("[systeme.io] Training decision sync failed:", error);
     }
-    return rows[0]
-      ? NextResponse.json({ item: rows[0] })
-      : NextResponse.json({ error: "Ombi halipo." }, { status: 404 });
+
+    let customerSms = "not_sent";
+    try {
+      const details = await db.query(
+        "SELECT e.payer_phone,e.decision_sms_status,t.title AS course_title FROM training_enrollments e JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1",
+        [body.id]
+      );
+      const enrollment = details.rows[0];
+      if (enrollment && enrollment.decision_sms_status !== body.status) {
+        const message = body.status === "approved"
+          ? "LUMBWA DIGITAL: Malipo yako ya mafunzo '" + enrollment.course_title + "' yamethibitishwa. Umeidhinishwa kuanza kusoma kupitia dashboard yako."
+          : "LUMBWA DIGITAL: Ombi lako la mafunzo '" + enrollment.course_title + "' limekataliwa. Sababu: " + note;
+        const result = await sendCustomerDecisionSms(enrollment.payer_phone, message);
+        customerSms = result.status;
+        if (result.status === "sent") {
+          await db.query("UPDATE training_enrollments SET decision_sms_status=$1 WHERE id=$2", [body.status, body.id]);
+        }
+      } else if (enrollment) {
+        customerSms = "already_sent";
+      }
+    } catch (error) {
+      customerSms = "failed";
+      console.error("[training] Customer decision SMS failed:", error);
+    }
+
+    return NextResponse.json({ item: rows[0], systeme_sync: systemeSync, customer_sms: customerSms });
   }
 
   const id = String(body.id || "");
