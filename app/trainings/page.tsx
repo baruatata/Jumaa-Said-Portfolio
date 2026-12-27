@@ -1,68 +1,139 @@
 "use client";
-import {useEffect,useState} from "react";
+import { useEffect, useState } from "react";
 import "./trainings.css";
 import SiteHeader from "./SiteHeader";
 
-type Course={id:string;title:string;description:string;content_type:string;body:string;video_url:string;pdf_url:string;pdf_file_name:string;price:string|number};
-type Access={course_id:string;status:string;admin_note?:string};
-function videoEmbed(url:string){try{const u=new URL(url);if(u.hostname==="youtu.be")return "https://www.youtube.com/embed/"+u.pathname.slice(1);if(u.hostname.endsWith("youtube.com")){const id=u.searchParams.get("v");return id?"https://www.youtube.com/embed/"+id:url;}if(u.hostname==="player.vimeo.com")return url;if(u.hostname.endsWith("vimeo.com"))return "https://player.vimeo.com/video/"+u.pathname.split("/").filter(Boolean).pop();return "";}catch{return "";}}
-export default function Trainings(){
- const [courses,setCourses]=useState<Course[]>([]);
- const [access,setAccess]=useState<Access[]>([]);
- const [settings,setSettings]=useState<any>({});
- const [selected,setSelected]=useState<Course|null>(null);
- const [form,setForm]=useState({transaction_id:"",payer_name:"",payer_phone:""});
- const [message,setMessage]=useState("");
- const [busy,setBusy]=useState(false);
- const [logged,setLogged]=useState(false);
- const [loading,setLoading]=useState(true);
- const [loadError,setLoadError]=useState("");
- async function load(){
-  setLoading(true);setLoadError("");
-  try{
-   const r=await fetch("/api/trainings",{cache:"no-store"});
-   if(!r.ok)throw new Error("Imeshindikana kupakia mafunzo.");
-   const d=await r.json();setCourses(Array.isArray(d.courses)?d.courses:[]);setAccess(Array.isArray(d.access)?d.access:[]);setSettings(d.settings||{});
-  }catch(e:any){setLoadError(e.message||"Hitilafu ya mtandao.");}
-  finally{setLoading(false);}
- }
- useEffect(()=>{
-  load();
-  fetch("/api/customer/auth").then(r=>r.json()).then(d=>setLogged(!!d.authenticated)).catch(()=>setLogged(false));
- },[]);
- async function submit(e:any){
-  e.preventDefault();if(!selected)return;setBusy(true);setMessage("");
-  try{
-   const r=await fetch("/api/trainings/enroll",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,course_id:selected.id})});
-   const d=await r.json();if(!r.ok)throw Error(d.error||"Imeshindikana kutuma ombi.");
-   setMessage(d.message+(d.notification==="sent"?" SMS imetumwa kwa Admin.":d.notification==="failed"?" Tahadhari: SMS haijathibitishwa kutumwa; Admin anaweza kuona ombi kwenye dashboard.":""));
-   setAccess(prev=>[...prev.filter(x=>x.course_id!==selected.id),{course_id:selected.id,status:"pending"}]);
-   setSelected(null);setForm({transaction_id:"",payer_name:"",payer_phone:""});
-  }catch(e:any){setMessage(e.message||"Hitilafu imetokea.");}
-  finally{setBusy(false);}
- }
- return <main className="training-page"><SiteHeader/><div className="training-wrap">
-  <section className="training-intro"><span className="training-kicker">Jifunze · Jenga · Endelea</span><h1 className="training-title">Mafunzo</h1><p className="training-description">Jifunze kupitia mafunzo ya kawaida, video na vitabu vya PDF. Chagua somo linalokufaa na anza kujifunza.</p></section>
-  {message&&<div className="training-message" role="status">{message}</div>}
-  {loading?<p className="training-loading">Inapakia mafunzo...</p>:loadError?<div className="training-empty">{loadError} <button className="training-action" onClick={load}>Jaribu tena</button></div>:<section className="training-grid" aria-label="Orodha ya mafunzo">
-   {courses.map(c=>{
-    const a=access.find(x=>x.course_id===c.id),free=Number(c.price)===0,unlocked=free||a?.status==="approved";
-    return <article key={c.id} className="training-card">
-     <span className="training-type">{c.content_type==="video"?"MAFUNZO YA VIDEO":c.content_type==="pdf"?"KITABU CHA PDF":"MAFUNZO YA KAWAIDA"}</span>
-     <h2>{c.title}</h2><p>{c.description}</p>
-     <div className="training-price">{free?"BURE":"TSh "+Number(c.price).toLocaleString("en-US")}</div>
-     {unlocked?<div className="training-open-content">{c.content_type==="video"?<iframe className="training-video" src={videoEmbed(c.video_url)} title={c.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>:c.content_type==="pdf"?<div className="training-pdf-reader"><iframe src={"/api/trainings/"+c.id+"/pdf"} title={c.pdf_file_name||c.title} loading="lazy"/><a href={"/api/trainings/"+c.id+"/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div>:<div style={{whiteSpace:"pre-wrap"}}>{c.body}</div>}</div>:a?.status==="pending"?<p className="training-status pending">Malipo yanasubiri uthibitisho wa Admin.</p>:a?.status==="rejected"?<p className="training-status rejected">Ombi limekataliwa. {a.admin_note||""}</p>:<button className="training-action" onClick={()=>{if(!logged){location.href="/?account=login";return;}setSelected(c);}}>Omba kujiunga</button>}
-    </article>;
-   })}
-   {!courses.length&&<div className="training-empty"><strong>Hakuna mafunzo yaliyowekwa kwa sasa.</strong><br/>Mafunzo yataonekana hapa baada ya Admin kuyaongeza na kuyachapisha.</div>}
-  </section>}
- </div>
- {selected&&<div className="training-modal" onClick={e=>{if(e.target===e.currentTarget)setSelected(null);}}><form onSubmit={submit} className="training-form">
-  <button type="button" className="training-close" aria-label="Funga" onClick={()=>setSelected(null)}>×</button>
-  <h2>Ombi la malipo</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
-  <div className="training-payment-details">{[settings.instructions,settings.payment_details].filter(Boolean).join("\n\n")||"Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
-  {(["transaction_id","payer_name","payer_phone"] as const).map(k=><label key={k} className="training-field">{k==="transaction_id"?"Transaction ID":k==="payer_name"?"Jina la aliyelipa":"Namba aliyotumia kulipa"}<input required value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} /></label>)}
-  <button disabled={busy} className="training-submit">{busy?"Inatuma...":"Tuma ombi"}</button>
- </form></div>}
- </main>;
+type Course = {
+  id: string; title: string; description: string; content_type: string; body: string;
+  video_url: string; pdf_url: string; pdf_file_name: string; price: string | number;
+  cover_image_url?: string; lesson_count?: number; duration?: string;
+};
+type Access = { course_id: string; status: string; admin_note?: string };
+
+function videoEmbed(url: string) {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "youtu.be") return "https://www.youtube.com/embed/" + u.pathname.slice(1);
+    if (u.hostname.endsWith("youtube.com")) {
+      const id = u.searchParams.get("v");
+      return id ? "https://www.youtube.com/embed/" + id : url;
+    }
+    if (u.hostname === "player.vimeo.com") return url;
+    if (u.hostname.endsWith("vimeo.com")) return "https://player.vimeo.com/video/" + u.pathname.split("/").filter(Boolean).pop();
+    if (u.hostname.endsWith("mux.com") || u.hostname.endsWith("mux.video")) return url;
+    return "";
+  } catch { return ""; }
+}
+
+export default function Trainings() {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [access, setAccess] = useState<Access[]>([]);
+  const [settings, setSettings] = useState<any>({});
+  const [selected, setSelected] = useState<Course | null>(null);
+  const [expanded, setExpanded] = useState("");
+  const [form, setForm] = useState({ transaction_id: "", payer_name: "", payer_phone: "" });
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [logged, setLogged] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  async function load() {
+    setLoading(true); setLoadError("");
+    try {
+      const response = await fetch("/api/trainings", { cache: "no-store" });
+      if (!response.ok) throw new Error("Imeshindikana kupakia mafunzo.");
+      const result = await response.json();
+      setCourses(Array.isArray(result.courses) ? result.courses : []);
+      setAccess(Array.isArray(result.access) ? result.access : []);
+      setSettings(result.settings || {});
+    } catch (error: any) { setLoadError(error.message || "Hitilafu ya mtandao."); }
+    finally { setLoading(false); }
+  }
+
+  useEffect(() => {
+    load();
+    fetch("/api/customer/auth").then(r => r.json()).then(d => setLogged(!!d.authenticated)).catch(() => setLogged(false));
+  }, []);
+
+  async function submit(e: any) {
+    e.preventDefault(); if (!selected) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/trainings/enroll", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, course_id: selected.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Imeshindikana kutuma ombi.");
+      setMessage(result.message + (result.notification === "sent" ? " SMS imetumwa kwa Admin." : result.notification === "failed" ? " SMS haijathibitishwa kutumwa; Admin ataona ombi kwenye dashboard." : ""));
+      setAccess(prev => [...prev.filter(item => item.course_id !== selected.id), { course_id: selected.id, status: "pending" }]);
+      setSelected(null); setForm({ transaction_id: "", payer_name: "", payer_phone: "" });
+    } catch (error: any) { setMessage(error.message || "Hitilafu imetokea."); }
+    finally { setBusy(false); }
+  }
+
+  return <main className="training-page">
+    <SiteHeader />
+    <div className="training-wrap">
+      <section className="training-intro">
+        <span className="training-kicker">JIFUNZE · JENGA · ENDELEA</span>
+        <h1 className="training-title">Mafunzo ya Lumbwa Digital</h1>
+        <p className="training-description">Chagua kozi, jifunze kwa hatua na ongeza ujuzi wako kupitia mafunzo ya kawaida, video na PDF.</p>
+      </section>
+
+      {message && <div className="training-message" role="status">{message}</div>}
+      {loading ? <p className="training-loading">Inapakia mafunzo...</p> : loadError ? <div className="training-empty">{loadError} <button className="training-action" onClick={load}>Jaribu tena</button></div> :
+        <section className="training-grid" aria-label="Orodha ya mafunzo">
+          {courses.map(course => {
+            const enrollment = access.find(item => item.course_id === course.id);
+            const free = Number(course.price) === 0;
+            const unlocked = free || enrollment?.status === "approved";
+            const isExpanded = expanded === course.id;
+            return <article key={course.id} className="training-card">
+              <div className="training-cover">
+                {course.cover_image_url ? <img src={course.cover_image_url} alt={"Picha ya kozi " + course.title} loading="lazy" /> :
+                  <div className="training-cover-placeholder"><span>LUMBWA DIGITAL</span><strong>{course.title}</strong></div>}
+              </div>
+              <div className="training-card-content">
+                <span className="training-type">{course.content_type === "video" ? "MAFUNZO YA VIDEO" : course.content_type === "pdf" ? "PDF / KITABU" : "MAFUNZO YA KAWAIDA"}</span>
+                <h2>{course.title}</h2>
+                {course.description && <p className="training-course-description">{course.description}</p>}
+                <div className="training-meta">
+                  <span>{Number(course.lesson_count || 1)} masomo</span>
+                  {course.duration && <><i>·</i><span>{course.duration}</span></>}
+                </div>
+                <div className="training-price-row">
+                  <strong>{free ? "BURE" : "TSh " + Number(course.price).toLocaleString("en-US")}</strong>
+                  {!free && <span>Ufikiaji wa kozi</span>}
+                </div>
+
+                {enrollment?.status === "pending" ? <p className="training-status pending">Ombi limetumwa · linasubiri uthibitisho wa Admin.</p> :
+                  enrollment?.status === "rejected" ? <p className="training-status rejected">Ombi limekataliwa. {enrollment.admin_note || ""}</p> :
+                  <div className="training-card-actions">
+                    {unlocked ? <button className="training-action" onClick={() => setExpanded(isExpanded ? "" : course.id)}>{isExpanded ? "Funga somo" : free ? "Anza kujifunza" : "Fungua mafunzo"}</button> :
+                      <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>Omba kujiunga</button>}
+                  </div>}
+                {isExpanded && unlocked && <div className="training-open-content">
+                  {course.content_type === "video" ? <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> :
+                    course.content_type === "pdf" ? <div className="training-pdf-reader"><iframe src={"/api/trainings/" + course.id + "/pdf"} title={course.pdf_file_name || course.title} loading="lazy" /><a href={"/api/trainings/" + course.id + "/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div> :
+                    <div className="training-article-content">{course.body}</div>}
+                </div>}
+              </div>
+            </article>;
+          })}
+          {!courses.length && <div className="training-empty"><strong>Hakuna mafunzo yaliyowekwa kwa sasa.</strong><br />Mafunzo yataonekana hapa baada ya Admin kuyaongeza na kuyachapisha.</div>}
+        </section>}
+    </div>
+
+    {selected && <div className="training-modal" onClick={e => { if (e.target === e.currentTarget) setSelected(null); }}>
+      <form onSubmit={submit} className="training-form">
+        <button type="button" className="training-close" aria-label="Funga" onClick={() => setSelected(null)}>×</button>
+        <h2>Ombi la kujiunga</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
+        <div className="training-payment-details">{[settings.instructions, settings.payment_details].filter(Boolean).join("\n\n") || "Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
+        {(["transaction_id", "payer_name", "payer_phone"] as const).map(key => <label key={key} className="training-field">{key === "transaction_id" ? "Transaction ID" : key === "payer_name" ? "Jina la aliyelipa" : "Namba aliyotumia kulipa"}<input required value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} /></label>)}
+        <button disabled={busy} className="training-submit">{busy ? "Inatuma..." : "Tuma ombi la uthibitisho"}</button>
+      </form>
+    </div>}
+  </main>;
 }
