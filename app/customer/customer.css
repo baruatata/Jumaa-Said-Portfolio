@@ -56,3 +56,8 @@
 /* Prevent pinch/double-tap zoom in the customer portal while preserving scrolling. */
 .customer-zoom-lock,.customer-zoom-lock .customer-shell{touch-action:pan-x pan-y;}
 .customer-zoom-lock{overscroll-behavior-x:none;}
+
+.customer-welcome-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.customer-training-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid #dc171f;border-radius:10px;background:#dc171f;color:#fff;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
+.customer-training-link:hover{background:#b9141b;border-color:#b9141b}
+@media(max-width:620px){.customer-welcome-actions{gap:7px}.customer-training-link{min-height:38px;padding:0 10px;font-size:12px}.customer-logout{min-height:38px}}
