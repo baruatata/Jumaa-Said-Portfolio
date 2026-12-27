@@ -25,7 +25,8 @@ async function sendEhubSms(toValue: unknown, message: string) {
   const path = "/api/v1/sms/send";
   const body = JSON.stringify({ to, message, sender_id: senderId });
   const timestamp = String(Math.floor(Date.now() / 1000));
-  const payload = [timestamp, "POST", path, body].join("\\n");
+  // E-Hub HMAC canonical string uses real newline separators, not the literal "\\n" characters.
+  const payload = [timestamp, "POST", path, body].join("\n");
   const signature = createHmac("sha256", secret).update(payload).digest("hex");
   const response = await fetch("https://sms.ehub.co.tz" + path, {
     method: "POST",
