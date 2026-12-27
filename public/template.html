@@ -258,6 +258,122 @@
     input, textarea, select, [contenteditable="true"] { -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; }
     img, picture, svg { -webkit-user-drag:none !important; user-drag:none !important; }
   </style>
+
+  <style id="subtle-modern-micro-interactions">
+    /* Lightweight motion: compositor-friendly transforms and opacity only. */
+    @keyframes ldHeroRise {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes ldHeroImageIn {
+      from { opacity: 0; transform: scale(.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .approach-portrait img {
+      animation: ldHeroImageIn .6s ease-out .08s both;
+      will-change: opacity, transform;
+    }
+    .approach-copy > .approach-label,
+    .approach-copy > h1,
+    .approach-copy > .approach-underline,
+    .approach-copy > p,
+    .approach-copy > .approach-contact {
+      opacity: 0;
+      animation: ldHeroRise .5s ease-out both;
+    }
+    .approach-copy > .approach-label { animation-delay: .08s; }
+    .approach-copy > h1 { animation-delay: .16s; }
+    .approach-copy > .approach-underline { animation-delay: .23s; }
+    .approach-copy > p { animation-delay: .30s; }
+    .approach-copy > .approach-contact { animation-delay: .38s; }
+
+    @media (hover: hover) and (pointer: fine) {
+      #services article,
+      #techGrid > div,
+      #projectsGrid article {
+        transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+      }
+      #services article:hover,
+      #techGrid > div:hover,
+      #projectsGrid article:hover {
+        transform: translate3d(0, -6px, 0);
+        border-color: var(--accent);
+        box-shadow: 0 12px 28px rgba(0,0,0,.08);
+      }
+      #projectsGrid article img {
+        transition: transform .45s cubic-bezier(.2,.7,.2,1);
+        transform-origin: center;
+      }
+      #projectsGrid article:hover img { transform: scale(1.05); }
+      #projectsGrid article button svg,
+      #projectsGrid article button .arrow,
+      #projectsGrid article button {
+        transition: transform .25s ease, background-color .25s ease;
+      }
+      #projectsGrid article button:hover { transform: translateX(4px); }
+      #techGrid > div:hover { transition-duration: .3s; }
+    }
+
+    main button,
+    main a.rounded-full,
+    #siteHeader button {
+      transition: transform .2s ease, background-color .25s ease, border-color .25s ease, color .25s ease;
+    }
+    main button:active,
+    main a.rounded-full:active,
+    #siteHeader button:active {
+      transform: scale(.98);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      main button:hover,
+      main a.rounded-full:hover,
+      #siteHeader button:hover { transform: scale(1.02); }
+    }
+
+    /* Smooth FAQ open/close without changing the authored question content. */
+    #faqList details.faq-item > .faq-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .3s ease, opacity .25s ease;
+    }
+    #faqList details.faq-item[open] > .faq-answer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    #faqList details.faq-item > .faq-answer > .faq-answer-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+    #faqList details.faq-item > summary { cursor: pointer; }
+    #faqList details.faq-item > summary::marker { color: var(--accent); }
+
+    #copyFeedback { transition: opacity .2s ease, color .2s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .approach-portrait img,
+      .approach-copy > *,
+      #faqList details.faq-item > .faq-answer {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      #services article,
+      #techGrid > div,
+      #projectsGrid article,
+      #projectsGrid article img,
+      main button,
+      main a.rounded-full,
+      #siteHeader button { transition: none !important; }
+    }
+    @media (max-width: 767px) {
+      #services article,
+      #techGrid > div,
+      #projectsGrid article { transform: none; }
+      #projectsGrid article:hover img { transform: none; }
+    }
+  </style>
+
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -1524,6 +1640,48 @@
       window.addEventListener('scroll', revealVisible, { passive: true });
       window.addEventListener('resize', revealVisible, { passive: true });
       revealVisible();
+    })();
+  </script>
+
+
+  <script id="subtle-modern-micro-interactions-init">
+    (function () {
+      // Keep FAQ answers in a clipped grid row so their height animates smoothly.
+      document.querySelectorAll('#faqList details.faq-item').forEach(function (item) {
+        if (item.querySelector(':scope > .faq-answer')) return;
+        var answerNodes = Array.prototype.slice.call(item.children).filter(function (node) {
+          return node.tagName !== 'SUMMARY';
+        });
+        if (!answerNodes.length) return;
+        var wrapper = document.createElement('div');
+        wrapper.className = 'faq-answer';
+        var inner = document.createElement('div');
+        inner.className = 'faq-answer-inner';
+        answerNodes.forEach(function (node) { inner.appendChild(node); });
+        wrapper.appendChild(inner);
+        item.appendChild(wrapper);
+      });
+
+      // Copy feedback: preserve the existing clipboard behavior and only update its label.
+      var copyButton = document.querySelector('button[onclick="window.copyEmail()"]');
+      if (copyButton) {
+        var originalLabel = copyButton.textContent.trim();
+        var originalCopy = window.copyEmail;
+        window.copyEmail = function () {
+          if (typeof originalCopy === 'function') originalCopy();
+          copyButton.textContent = '✓ Imenakili';
+          copyButton.classList.add('bg-emerald-600');
+          var feedback = document.getElementById('copyFeedback');
+          if (feedback) {
+            feedback.textContent = '✓ Barua pepe imenakiliwa!';
+            feedback.classList.remove('hidden');
+          }
+          window.setTimeout(function () {
+            copyButton.textContent = originalLabel;
+            copyButton.classList.remove('bg-emerald-600');
+          }, 2200);
+        };
+      }
     })();
   </script>
 
