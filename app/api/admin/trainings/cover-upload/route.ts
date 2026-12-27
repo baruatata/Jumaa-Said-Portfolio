@@ -31,7 +31,7 @@ export async function POST(request: Request) {
         if (!tokenPayload || JSON.parse(tokenPayload).purpose !== "lumbwa-training-cover") {
           throw new Error("Upload haikuthibitishwa.");
         }
-        if (!/\\.(jpg|jpeg|png|webp)$/i.test(blob.pathname)) throw new Error("Faili si picha inayoruhusiwa.");
+        if (!/\.(jpg|jpeg|png|webp)$/i.test(blob.pathname)) throw new Error("Faili si picha inayoruhusiwa.");
       },
     });
     return NextResponse.json(result);
