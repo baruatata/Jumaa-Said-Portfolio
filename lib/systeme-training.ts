@@ -27,7 +27,7 @@ async function request(path: string, init: RequestInit = {}) {
 
 async function ensureTag(name: string): Promise<number> {
   const data = await request("/tags?limit=100");
-  const list = Array.isArray(data) ? data : data.items || data.collection || [];
+  const list = Array.isArray(data) ? data : data.items || data.collection || data["hydra:member"] || [];
   const existing = list.find((tag: any) => String(tag.name || "").toLowerCase() === name.toLowerCase());
   if (existing?.id) return Number(existing.id);
   const created = await request("/tags", { method: "POST", body: JSON.stringify({ name }) });
@@ -51,20 +51,15 @@ export async function syncTrainingContact(input: {
   let contact = contacts.find((item: any) => String(item.email || "").toLowerCase() === email);
 
   if (!contact) {
-    const nameParts = String(input.name || "").trim().split(/\\s+/).filter(Boolean);
-    const fields: { slug: string; value: string }[] = [];
-    if (nameParts[0]) fields.push({ slug: "first_name", value: nameParts[0] });
-    if (nameParts.length > 1) fields.push({ slug: "surname", value: nameParts.slice(1).join(" ") });
-    if (input.phone) fields.push({ slug: "phone_number", value: String(input.phone) });
     try {
       contact = await request("/contacts", {
         method: "POST",
-        body: JSON.stringify({ email, locale: "en", fields }),
+        body: JSON.stringify({ email, locale: "en" }),
       });
     } catch (error: any) {
       if (error?.status !== 409) throw error;
       const retry = await request("/contacts?" + query.toString());
-      const retryList = Array.isArray(retry) ? retry : retry.items || retry.collection || [];
+      const retryList = Array.isArray(retry) ? retry : retry.items || retry.collection || retry["hydra:member"] || [];
       contact = retryList.find((item: any) => String(item.email || "").toLowerCase() === email);
     }
   }
