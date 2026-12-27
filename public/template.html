@@ -425,11 +425,11 @@
               <span class="text-sm muted font-medium mt-1 block">Teknolojia</span>
             </div>
             <div class="surface border rounded-2xl p-6">
-              <strong class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="2" data-suffix="+">0</strong>
+              <strong id="projectsLiveCount" class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="2" data-suffix="+">0</strong>
               <span class="text-sm muted font-medium mt-1 block">Miradi Live</span>
             </div>
             <div class="surface border rounded-2xl p-6">
-              <strong class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="4" data-suffix="">0</strong>
+              <strong id="servicesLiveCount" class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="4" data-suffix="">0</strong>
               <span class="text-sm muted font-medium mt-1 block">Huduma Kuu</span>
             </div>
             <div class="surface border rounded-2xl p-6">
@@ -1277,6 +1277,26 @@
         });
     }
 
+    function updateHomepageCounters(projectCount) {
+      var projectCounter = document.getElementById('projectsLiveCount');
+      var serviceCounter = document.getElementById('servicesLiveCount');
+      var serviceCards = document.querySelectorAll('#services .grid > article');
+      if (serviceCounter) {
+        var serviceCount = serviceCards.length;
+        serviceCounter.dataset.target = String(serviceCount);
+        serviceCounter.dataset.done = '1';
+        serviceCounter.textContent = String(serviceCount);
+      }
+      if (projectCounter && Number.isFinite(projectCount)) {
+        projectCounter.dataset.target = String(projectCount);
+        projectCounter.dataset.done = '1';
+        projectCounter.textContent = String(projectCount) + (projectCounter.dataset.suffix || '');
+      }
+    }
+
+    // Keep the counters accurate even before the published-project request finishes.
+    updateHomepageCounters(2);
+
     function loadPublishedProjects() {
       return fetch('/api/public/projects', { cache: 'no-store' })
         .then(function (response) {
@@ -1285,6 +1305,7 @@
         })
         .then(function (data) {
           var items = Array.isArray(data.items) ? data.items : [];
+          updateHomepageCounters(items.length);
           if (!projectsGrid) return;
           if (!items.length) {
             projectsGrid.innerHTML = '<p class="muted text-sm">Miradi mipya itaonekana hapa itakapochapishwa na admin.</p>';
