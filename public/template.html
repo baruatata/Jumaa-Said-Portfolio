@@ -149,6 +149,12 @@
       transform: none;
       transition: opacity 0.65s ease, transform 0.65s cubic-bezier(.2,.7,.2,1);
     }
+    /* Animate only after the observer is ready; keep content visible if JS fails. */
+    html.js-reveal-ready .reveal:not(.active),
+    html.js-reveal-ready .reveal-item:not(.active) {
+      opacity: 0;
+      transform: translateY(18px);
+    }
     @media (prefers-reduced-motion: reduce) {
       .reveal, .reveal-item { opacity: 1; transform: none; transition: none; }
       html { scroll-behavior: auto; }
@@ -226,16 +232,27 @@
     }
 </style>
 
-  <style id="homepage-reveal-visibility-fix">
-    /* Keep homepage content visible even if the reveal observer or shared CSS fails. */
-    main section.reveal,
-    main .reveal-item {
-      opacity: 1 !important;
-      visibility: visible !important;
-      transform: none !important;
+  <style id="homepage-readable-text-fix">
+    @media (max-width: 620px) {
+      main section .text-sm,
+      main section .muted.text-sm,
+      #faqList > details > p {
+        font-size: 16px !important;
+        line-height: 1.65 !important;
+      }
+      #faqList > details > summary {
+        font-size: 16px !important;
+        line-height: 1.5 !important;
+      }
+    }
+    @media (min-width: 621px) {
+      main section .text-sm,
+      main section .muted.text-sm {
+        font-size: 16px !important;
+        line-height: 1.65 !important;
+      }
     }
   </style>
-
   <style id="site-content-protection">
     html, body, body * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
     input, textarea, select, [contenteditable="true"] { -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; }
@@ -492,9 +509,11 @@
           <!-- Project 01 -->
           <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
             <img
-              src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80"
+              src="/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39"
               alt="Maarifabooks"
-              onerror="this.src='https://placehold.co/800x480/0A0A0A/DC2626?text=Maarifabooks'"
+              onerror="this.style.display='none'"
+              loading="lazy"
+              decoding="async"
               class="w-full h-56 object-cover"
             />
             <div class="p-6 flex flex-col flex-1 gap-3">
@@ -516,9 +535,11 @@
           <!-- Project 02 -->
           <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
             <img
-              src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80"
+              src="/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4"
               alt="Lumbwadigital ai"
-              onerror="this.src='https://placehold.co/800x480/0A0A0A/DC2626?text=Lumbwadigital+ai'"
+              onerror="this.style.display='none'"
+              loading="lazy"
+              decoding="async"
               class="w-full h-56 object-cover"
             />
             <div class="p-6 flex flex-col flex-1 gap-3">
@@ -615,7 +636,19 @@
           <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Maswali yanayoulizwa mara kwa mara.</h2>
         </div>
 
-        <div id="faqList" class="space-y-3"></div>
+        <div id="faqList" class="space-y-3">
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Ninaanzaje kufanya mradi?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Chagua huduma unayohitaji kwenye fomu ya mawasiliano, jaza jina, namba ya simu na maelezo ya mradi wako, kisha tuma ombi. Timu yetu itapitia mahitaji yako na kuwasiliana nawe ili kufafanua kazi, bajeti na hatua zinazofuata. Unaweza pia kuandika moja kwa moja kupitia baruatata@proton.me.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Unatoa huduma zipi?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Tunatoa utengenezaji wa tovuti na mifumo ya biashara, AI Automation ya kurahisisha kazi zinazojirudia, bidhaa za kidijitali, ubunifu wa picha na ushauri wa teknolojia. Kila huduma hupangwa kulingana na lengo, mahitaji na bajeti ya mteja.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Mradi huchukua muda gani kukamilika?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Muda hutegemea ukubwa na ugumu wa mradi. Tovuti ya kawaida inaweza kuchukua wiki 1–3, wakati mfumo mkubwa au AI Automation unaweza kuchukua wiki 3–6 au zaidi. Baada ya kujadili mahitaji yako tutakupa makadirio ya muda na hatua za utekelezaji.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Gharama za huduma zinapangwa vipi?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Bei hutegemea aina ya huduma, vipengele vinavyohitajika, muda wa kazi na kiwango cha ubinafsishaji. Baada ya kupokea ombi lako, tutachunguza mahitaji na kukupa makadirio kabla ya kuanza kazi. Hakuna kazi itakayoanzishwa bila makubaliano.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, naweza kuomba marekebisho baada ya kazi kukamilika?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Marekebisho yanayohusiana na makubaliano ya awali hushughulikiwa kulingana na wigo wa mradi. Mabadiliko mapya au vipengele vya ziada vinaweza kuhitaji makubaliano na gharama tofauti.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Nitalipaje huduma?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Njia na ratiba ya malipo vitafafanuliwa wakati wa makubaliano ya mradi. Utapokea maelekezo ya malipo pamoja na kiasi kinachotakiwa kabla ya kulipa.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, mnatoa mafunzo kwa wateja?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Tembelea sehemu ya Mafunzo kwenye menu kupata mafunzo ya kawaida na ya video. Baadhi ni bure na mengine yanahitaji malipo; mafunzo ya kulipia hufunguliwa baada ya Admin kuthibitisha malipo.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Nawezaje kuwasiliana na Lumbwa Digital?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Unaweza kutumia fomu ya mawasiliano kwenye tovuti au kutuma barua pepe kwa baruatata@proton.me. Tafadhali eleza huduma unayohitaji na namna bora ya kukupata ili timu iweze kukusaidia.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, naweza kuona maendeleo ya kazi yangu?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Baada ya kuwasiliana na timu na kukubaliana kuhusu mradi, utapewa taarifa za hatua za kazi na mawasiliano ya kufuatilia maendeleo.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, tovuti au mfumo utakaojengwa utakuwa wangu?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Umiliki wa kazi, akaunti na taarifa za mradi utaelezwa kwenye makubaliano ya huduma kabla ya kazi kuanza.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, mnaweza kusaidia baada ya mfumo kuzinduliwa?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Tunaweza kupanga huduma ya matengenezo, marekebisho na msaada wa kiufundi kulingana na mahitaji na makubaliano ya mradi.</p></details>
+</div>
       </div>
     </section>
   </main>
@@ -824,14 +857,14 @@
         code: '01 · Project',
         title: 'Maarifabooks',
         desc: 'Maarifabooks ni jukwaa la kidijitali la vitabu linalorahisisha upatikanaji na usomaji wa maarifa mtandaoni kwa kasi na urahisi kwenye simu na kompyuta.',
-        img: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80',
+        img: '/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39',
         tags: ['Web Platform', 'Next.js', 'Digital Product']
       },
       {
         code: '02 · Project',
         title: 'Lumbwadigital ai',
         desc: 'Ni mradi kutengeneza picha online. Zana ya kisasa ya AI inayowawezesha watumiaji na biashara kuunda picha za ubora wa juu moja kwa moja mtandaoni.',
-        img: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80',
+        img: '/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4',
         tags: ['AI Automation', 'Image Generation', 'Web App']
       }
     ];
@@ -998,6 +1031,7 @@
         return;
       }
 
+      document.documentElement.classList.add('js-reveal-ready');
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
