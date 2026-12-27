@@ -90,6 +90,7 @@ export default function Trainings() {
         <p className="training-description">Chagua kozi, jifunze kwa hatua na ongeza ujuzi wako kupitia mafunzo ya kawaida, video na PDF.</p>
       </section>
 
+      <section className="training-lifetime-offer"><span className="training-type">KIFURUSHI KIMOJA · MALIPO MARA MOJA</span><h2>Lifetime Access</h2><p>Lipa mara moja, upate mafunzo yote ya kulipia pamoja na yatakayoongezwa baadaye.</p><strong>TSh 10,000</strong>{lifetimeAccess?.status === "approved" ? <p className="training-status">Lifetime imefunguliwa kwenye akaunti yako.</p> : lifetimeAccess?.status === "pending" ? <p className="training-status pending">Ombi linasubiri uthibitisho wa Admin.</p> : <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(courses[0] || ({ id: "lifetime", title: "Kifurushi cha Lifetime" } as Course)); }}>Nunua Lifetime</button>}</section>
       {message && <div className="training-message" role="status">{message}</div>}
       {loading ? <p className="training-loading">Inapakia mafunzo...</p> : loadError ? <div className="training-empty">{loadError} <button className="training-action" onClick={load}>Jaribu tena</button></div> :
         <section className="training-grid" aria-label="Orodha ya mafunzo">
@@ -138,7 +139,7 @@ export default function Trainings() {
       <form onSubmit={submit} className="training-form">
         <button type="button" className="training-close" aria-label="Funga" onClick={() => setSelected(null)}>×</button>
         <span className="training-type">LUMBWA DIGITAL · MALIPO YA MAFUNZO</span>
-        <h2>Lipia kozi ili uifungue</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
+        <h2>Lipia kifurushi cha Lifetime</h2><p>Ufikiaji wa mafunzo yote · TSh 10,000</p>
         <div className="training-payment-details">{[settings.instructions, settings.payment_details].filter(Boolean).join("\n\n") || "Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
         <p className="training-payment-note">Baada ya kulipa, jaza taarifa hizi. Kozi itafunguliwa baada ya Admin kuthibitisha malipo.</p>
         {(["transaction_id", "payer_name", "payer_phone"] as const).map(key => <label key={key} className="training-field">{key === "transaction_id" ? "Transaction ID" : key === "payer_name" ? "Jina la aliyelipa" : "Namba aliyotumia kulipa"}<input required value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} /></label>)}
