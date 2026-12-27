@@ -95,7 +95,7 @@ export default function Trainings() {
             return <article key={course.id} className="training-card">
               <div className="training-cover">
                 {course.cover_image_url ? <img src={course.cover_image_url} alt={"Picha ya kozi " + course.title} loading="lazy" /> :
-                  <div className="training-cover-placeholder"><span>LUMBWA DIGITAL</span><strong>{course.title}</strong></div>}
+                  <div className="training-cover-placeholder" aria-label="Lumbwa Digital course cover"><span>LUMBWA DIGITAL</span><div className="training-cover-mark" aria-hidden="true">LD.</div></div>}
               </div>
               <div className="training-card-content">
                 <span className="training-type">{course.content_type === "video" ? "MAFUNZO YA VIDEO" : course.content_type === "pdf" ? "PDF / KITABU" : "MAFUNZO YA KAWAIDA"}</span>
