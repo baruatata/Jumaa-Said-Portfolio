@@ -10,6 +10,8 @@ type Course = {
 };
 type Access = { course_id: string; status: string; admin_note?: string };
 
+function isMuxStream(url: string) { try { return new URL(url).hostname === "stream.mux.com"; } catch { return false; } }
+
 function videoEmbed(url: string) {
   try {
     const u = new URL(url);
@@ -115,7 +117,7 @@ export default function Trainings() {
                       <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>Omba kujiunga</button>}
                   </div>}
                 {isExpanded && unlocked && <div className="training-open-content">
-                  {course.content_type === "video" ? (new URL(course.video_url).hostname === "stream.mux.com" ? <video className="training-video" src={course.video_url} controls playsInline preload="metadata" /> : <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />) :
+                  {course.content_type === "video" ? (isMuxStream(course.video_url) ? <video className="training-video" src={course.video_url} controls playsInline preload="metadata" /> : <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />) :
                     course.content_type === "pdf" ? <div className="training-pdf-reader"><iframe src={"/api/trainings/" + course.id + "/pdf"} title={course.pdf_file_name || course.title} loading="lazy" /><a href={"/api/trainings/" + course.id + "/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div> :
                     <div className="training-article-content">{course.body}</div>}
                 </div>}
