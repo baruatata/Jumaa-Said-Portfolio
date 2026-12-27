@@ -1477,5 +1477,55 @@
       });
     })();
   </script>
+
+  <script id="homepage-scroll-reveal-recovery">
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var targets = Array.prototype.slice.call(document.querySelectorAll('.reveal, .reveal-item'));
+      if (!targets.length) return;
+      if (reduceMotion) {
+        targets.forEach(function (el) { el.classList.add('active'); });
+        document.documentElement.classList.remove('js-reveal-ready');
+        return;
+      }
+
+      // Re-initialize independently so a failure in another homepage script
+      // cannot silently disable scroll animations.
+      document.documentElement.classList.remove('js-reveal-ready');
+      var observer = null;
+      if ('IntersectionObserver' in window) {
+        try {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('active');
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        } catch (error) {
+          observer = null;
+        }
+      }
+
+      function revealVisible() {
+        var limit = window.innerHeight * 0.92;
+        targets.forEach(function (el) {
+          if (el.classList.contains('active')) return;
+          var rect = el.getBoundingClientRect();
+          if (rect.top < limit && rect.bottom > 0) {
+            el.classList.add('active');
+            if (observer) observer.unobserve(el);
+          }
+        });
+      }
+
+      if (observer) targets.forEach(function (el) { observer.observe(el); });
+      document.documentElement.classList.add('js-reveal-ready');
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      window.addEventListener('resize', revealVisible, { passive: true });
+      revealVisible();
+    })();
+  </script>
+
 </body>
 </html>
