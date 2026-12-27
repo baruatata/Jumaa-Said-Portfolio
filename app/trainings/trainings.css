@@ -128,3 +128,5 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
 /* Keep every related video lesson in one vertical sequence. */
 .training-video-lessons{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .training-video-lesson{width:100%;min-width:0;flex:0 0 auto}
+
+.training-lifetime-offer{display:grid;gap:10px;margin:12px 0 28px;padding:22px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:18px;background:var(--surface);max-width:100%}.training-lifetime-offer h2{margin:0;font-size:25px;font-weight:800;color:var(--text)}.training-lifetime-offer p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}.training-lifetime-offer>strong{font-size:26px;color:var(--accent)}.training-lifetime-approved{font-size:14px;font-weight:800;color:#16a34a}
