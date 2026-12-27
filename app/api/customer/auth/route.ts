@@ -7,7 +7,7 @@ export const runtime="nodejs";
 const scrypt=promisify(scryptCallback);
 async function hash(password:string){const salt=randomBytes(16).toString("hex");const key=await scrypt(password,salt,64) as Buffer;return salt+":"+key.toString("hex")}
 async function verify(password:string,stored:string){const [salt,key]=stored.split(":");if(!salt||!key)return false;const actual=await scrypt(password,salt,64) as Buffer,expected=Buffer.from(key,"hex");return actual.length===expected.length&&timingSafeEqual(actual,expected)}
-export async function GET(){const customer=await getCustomer();return NextResponse.json({authenticated:!!customer,customer})}
+export async function GET(){const customer=await getCustomer();if(customer)await createCustomerSession(customer.id,customer.email);return NextResponse.json({authenticated:!!customer,customer})}
 export async function POST(req:Request){
  try{
   const body=await req.json(),action=String(body.action||"login"),email=String(body.email||"").trim().toLowerCase(),password=String(body.password||"");
