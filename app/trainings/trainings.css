@@ -124,3 +124,7 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
  .training-video-lesson strong{font-size:13px}
  .training-video-summary{font-size:13px}
 }
+
+/* Keep every related video lesson in one vertical sequence. */
+.training-video-lessons{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.training-video-lesson{width:100%;min-width:0;flex:0 0 auto}
