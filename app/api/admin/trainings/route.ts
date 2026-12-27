@@ -114,8 +114,9 @@ export async function PATCH(req: Request) {
     if (body.status === "rejected" && !note) {
       return NextResponse.json({ error: "Andika sababu ya kukataa ombi." }, { status: 400 });
     }
-    const { rows } = await db.query(
-      "UPDATE training_enrollments SET status=$1,admin_note=$2,updated_at=NOW() WHERE id=$3 RETURNING id,status,admin_note",
+    const isLifetime = body.purchase_type === "lifetime";
+    const table = isLifetime ? "training_lifetime_enrollments" : "training_enrollments";
+    const { rows } = await db.query("UPDATE " + table + " SET status=$1,admin_note=$2,updated_at=NOW() WHERE id=$3 RETURNING id,status,admin_note",
       [body.status, note, body.id]
     );
     if (!rows[0]) return NextResponse.json({ error: "Ombi halipo." }, { status: 404 });
