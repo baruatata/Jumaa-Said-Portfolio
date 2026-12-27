@@ -19,32 +19,19 @@ async function sendEhubSms(toValue: unknown, message: string) {
   const secret = process.env.EHUB_SMS_API_SECRET;
   const senderId = process.env.EHUB_SMS_SENDER_ID;
   const to = normalizePhone(toValue);
-  if (!apiKey || !secret || !senderId || !to) {
-    return { status: "not_configured", response: { reason: "E-Hub credentials or valid recipient are missing." } };
-  }
+  if (!apiKey || !secret || !senderId || !to) return { status: "not_configured" as const };
   const path = "/api/v1/sms/send";
   const body = JSON.stringify({ to, message, sender_id: senderId });
   const timestamp = String(Math.floor(Date.now() / 1000));
-  // E-Hub HMAC canonical string uses real newline separators, not the literal "\\n" characters.
   const payload = [timestamp, "POST", path, body].join("\n");
   const signature = createHmac("sha256", secret).update(payload).digest("hex");
   const response = await fetch("https://sms.ehub.co.tz" + path, {
     method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "X-Timestamp": timestamp,
-      "X-Signature": signature,
-      "Content-Type": "application/json",
-    },
-    body,
-    cache: "no-store",
-    signal: AbortSignal.timeout(12000),
+    headers: { Authorization: "Bearer " + apiKey, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json" },
+    body, cache: "no-store", signal: AbortSignal.timeout(12000),
   });
   const data = await response.json().catch(() => ({}));
-  return {
-    status: response.ok && data?.success ? "sent" : "failed",
-    response: data,
-  };
+  return { status: response.ok && data?.success ? "sent" as const : "failed" as const };
 }
 
 export async function POST(req: Request) {
@@ -53,86 +40,45 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const courseId = String(body.course_id || "");
     const transactionId = String(body.transaction_id || "").trim();
     const payerName = String(body.payer_name || "").trim();
-    const payerPhoneRaw = String(body.payer_phone || "").trim();
-    const payerPhone = normalizePhone(payerPhoneRaw);
-
-    if (!courseId || transactionId.length < 4 || payerName.length < 2 || !payerPhone) {
-      return NextResponse.json(
-        { error: "Jaza Transaction ID, jina la aliyelipa na namba sahihi." },
-        { status: 400 }
-      );
+    const payerPhone = normalizePhone(body.payer_phone);
+    if (transactionId.length < 4 || payerName.length < 2 || !payerPhone) {
+      return NextResponse.json({ error: "Jaza Transaction ID, jina la aliyelipa na namba sahihi." }, { status: 400 });
     }
 
-    const course = await db.query(
-      "SELECT id,title,price FROM training_courses WHERE id=$1 AND is_published=true",
-      [courseId]
-    );
-    if (!course.rows[0] || Number(course.rows[0].price) <= 0) {
-      return NextResponse.json({ error: "Mafunzo haya hayahitaji ombi la malipo." }, { status: 400 });
-    }
-
+    await db.query("CREATE TABLE IF NOT EXISTS training_lifetime_enrollments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE, transaction_id TEXT NOT NULL, payer_name TEXT NOT NULL, payer_phone TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', admin_note TEXT NOT NULL DEFAULT '', decision_sms_status TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(customer_id))");
     const { rows } = await db.query(
-      `INSERT INTO training_enrollments
-         (course_id,customer_id,transaction_id,payer_name,payer_phone)
-       VALUES($1,$2,$3,$4,$5)
-       ON CONFLICT(course_id,customer_id) DO UPDATE SET
-         transaction_id=EXCLUDED.transaction_id,
-         payer_name=EXCLUDED.payer_name,
-         payer_phone=EXCLUDED.payer_phone,
-         status='pending',
-         admin_note='',
-         updated_at=NOW()
-       RETURNING id`,
-      [courseId, customer.id, transactionId, payerName, payerPhone]
+      "INSERT INTO training_lifetime_enrollments (customer_id,transaction_id,payer_name,payer_phone) VALUES($1,$2,$3,$4) ON CONFLICT(customer_id) DO UPDATE SET transaction_id=EXCLUDED.transaction_id,payer_name=EXCLUDED.payer_name,payer_phone=EXCLUDED.payer_phone,status='pending',admin_note='',decision_sms_status='',updated_at=NOW() RETURNING id",
+      [customer.id, transactionId, payerName, payerPhone]
     );
 
-    let notification = { status: "not_configured", response: {} as Record<string, unknown> };
+    let notification = { status: "not_configured" as const };
     try {
-      notification = await sendEhubSms(
-        process.env.BOOKING_NOTIFICATION_PHONE,
-        "LUMBWA DIGITAL: Ombi jipya la mafunzo. Mteja: " + customer.name +
-          "; Mafunzo: " + course.rows[0].title +
-          "; Kiasi: TSh " + course.rows[0].price +
-          "; Transaction ID: " + transactionId +
-          "; Jina: " + payerName +
-          "; Simu: " + payerPhone +
-          ". Thibitisha kwenye Admin."
-      );
+      notification = await sendEhubSms(process.env.BOOKING_NOTIFICATION_PHONE,
+        "LUMBWA DIGITAL: Ombi jipya la kifurushi cha Lifetime. Mteja: " + customer.name +
+        "; Kiasi: TSh 10,000; Transaction ID: " + transactionId +
+        "; Jina: " + payerName + "; Simu: " + payerPhone + ". Thibitisha kwenye Admin.");
     } catch (error) {
-      notification = {
-        status: "failed",
-        response: { error: error instanceof Error ? error.message : "SMS request failed" },
-      };
+      notification = { status: "failed" as const };
       console.error("[training] Admin SMS failed:", error);
     }
 
     let systemeSync = "skipped";
     try {
-      const synced = await syncTrainingContact({ email: customer.email, name: customer.name, phone: payerPhone, approved: false });
+      const synced = await syncTrainingContact({ email: customer.email, name: customer.name, phone: payerPhone, status: "pending" });
       systemeSync = synced.status;
     } catch (error) {
-      console.error("[systeme.io] Training request sync failed:", error);
+      console.error("[systeme.io] Lifetime request sync failed:", error);
       systemeSync = "failed";
     }
 
-    return NextResponse.json(
-      {
-        ok: true,
-        id: rows[0].id,
-        notification: notification.status,
-        systeme_sync: systemeSync,
-        message: "Ombi limepokelewa. Subiri Admin athibitishe malipo.",
-      },
-      { status: 201 }
-    );
+    return NextResponse.json({
+      ok: true, id: rows[0].id, notification: notification.status, systeme_sync: systemeSync,
+      message: "Ombi la kifurushi cha Lifetime limepokelewa. Subiri Admin athibitishe malipo.",
+    }, { status: 201 });
   } catch (error) {
-    console.error("[training] Failed to submit enrollment:", error);
-    return NextResponse.json(
-      { error: "Imeshindikana kutuma ombi. Jaribu tena." },
-      { status: 500 }
-    );
+    console.error("[training] Failed to submit lifetime enrollment:", error);
+    return NextResponse.json({ error: "Imeshindikana kutuma ombi la Lifetime. Jaribu tena." }, { status: 500 });
   }
 }
