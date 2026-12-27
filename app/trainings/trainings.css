@@ -94,3 +94,33 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
  .training-pdf-reader iframe{height:70vh;min-height:460px}
 }
 @media(prefers-reduced-motion:no-preference){.training-card{transition:box-shadow .2s ease,transform .2s ease}.training-card:hover{box-shadow:0 12px 28px #00000012;transform:translateY(-2px)}}
+
+
+/* Video lessons open in a focused pop-up, while retaining the master site palette. */
+.training-video-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);overflow:auto}
+.training-video-dialog{position:relative;width:min(900px,100%);max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--border);border-radius:22px;background:var(--bg);color:var(--text);box-shadow:0 28px 90px #0008;padding:22px}
+.training-video-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:12px}
+.training-video-modal-head h2{font-size:clamp(21px,3vw,30px);line-height:1.2;letter-spacing:-.035em;margin:7px 48px 0 0;font-weight:800;overflow-wrap:anywhere}
+.training-video-modal-head .training-close{position:static;flex:0 0 40px}
+.training-video-summary{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.65}
+.training-video-stage{width:100%;overflow:hidden;border-radius:14px;background:#000;aspect-ratio:16/9}
+.training-video-stage .training-video{width:100%;height:100%;aspect-ratio:16/9;border:0;border-radius:0;object-fit:contain}
+.training-video-lessons{margin-top:18px;display:grid;gap:10px}
+.training-video-lessons h3{font-size:16px;font-weight:800;margin:0 0 2px}
+.training-video-lesson{width:100%;min-width:0;display:flex;align-items:center;gap:13px;text-align:left;padding:13px 15px;border:1px solid var(--border);border-radius:13px;background:var(--bg);color:var(--text);cursor:pointer;transition:border-color .18s,background .18s}
+.training-video-lesson:hover,.training-video-lesson.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.training-video-play{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;font-size:12px;color:var(--accent)}
+.training-video-lesson>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.training-video-lesson strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.training-video-lesson small{font-size:12px;color:var(--muted);line-height:1.4}
+.training-video-lock{margin-left:auto;flex:0 0 auto;font-size:10px;letter-spacing:.8px;font-weight:900;color:var(--accent)}
+.training-payment-note{font-size:13px;line-height:1.6;color:var(--muted);margin:10px 0}
+.training-payment-details{overflow-wrap:anywhere}
+@media(max-width:620px){
+ .training-video-modal{padding:10px;align-items:center}
+ .training-video-dialog{padding:15px;border-radius:17px;max-height:calc(100dvh - 20px)}
+ .training-video-modal-head h2{font-size:21px}
+ .training-video-lesson{padding:11px 10px;gap:10px}
+ .training-video-lesson strong{font-size:13px}
+ .training-video-summary{font-size:13px}
+}
