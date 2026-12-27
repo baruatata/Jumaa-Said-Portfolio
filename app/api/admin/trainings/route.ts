@@ -51,11 +51,7 @@ export async function GET() {
   const [courses, requests, settings] = await Promise.all([
     db.query("SELECT * FROM training_courses ORDER BY created_at DESC"),
     db.query(
-      `SELECT e.*,c.name AS customer_name,c.email,c.phone,t.title AS course_title,t.price,'course'::text AS purchase_type
-       FROM training_enrollments e
-       JOIN customers c ON c.id=e.customer_id
-       JOIN training_courses t ON t.id=e.course_id
-       UNION ALL SELECT e.id,e.customer_id,e.transaction_id,e.payer_name,e.payer_phone,e.status,e.admin_note,e.created_at,c.name AS customer_name,c.email,c.phone,'Kifurushi cha Lifetime'::text AS course_title,10000::numeric AS price,'lifetime'::text AS purchase_type FROM training_lifetime_enrollments e JOIN customers c ON c.id=e.customer_id ORDER BY created_at DESC`
+      `SELECT * FROM (SELECT e.id,e.customer_id,e.transaction_id,e.payer_name,e.payer_phone,e.status,e.admin_note,e.created_at,c.name AS customer_name,c.email,c.phone,t.title AS course_title,t.price,'course'::text AS purchase_type FROM training_enrollments e JOIN customers c ON c.id=e.customer_id JOIN training_courses t ON t.id=e.course_id UNION ALL SELECT e.id,e.customer_id,e.transaction_id,e.payer_name,e.payer_phone,e.status,e.admin_note,e.created_at,c.name AS customer_name,c.email,c.phone,'Kifurushi cha Lifetime'::text AS course_title,10000::numeric AS price,'lifetime'::text AS purchase_type FROM training_lifetime_enrollments e JOIN customers c ON c.id=e.customer_id) requests ORDER BY created_at DESC`
     ),
     db.query("SELECT * FROM training_payment_settings WHERE id=1"),
   ]);
