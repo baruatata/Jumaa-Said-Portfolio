@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   const title = String(body.title || "").trim();
   const description = String(body.description || "");
   const type = ["video","pdf"].includes(body.content_type) ? body.content_type : "article";
-  const price = Number(body.price || 0);
+  const price = Number(body.price || 0) > 0 ? 10000 : 0;
   if (!title || !Number.isFinite(price) || price < 0) {
     return NextResponse.json({ error: "Jaza jina na bei sahihi." }, { status: 400 });
   }
@@ -133,7 +133,7 @@ export async function PATCH(req: Request) {
     let customerSms = "not_sent";
     try {
       const details = await db.query(
-        (isLifetime ? "SELECT e.payer_phone,e.decision_sms_status,$Kifurushi cha Lifetime$ AS course_title FROM training_lifetime_enrollments e WHERE e.id=$1 LIMIT 1" : "SELECT e.payer_phone,e.decision_sms_status,t.title AS course_title FROM training_enrollments e JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1"),
+        (isLifetime ? "SELECT e.payer_phone,e.decision_sms_status,$life$Kifurushi cha Lifetime$life$ AS course_title FROM training_lifetime_enrollments e WHERE e.id=$1 LIMIT 1" : "SELECT e.payer_phone,e.decision_sms_status,t.title AS course_title FROM training_enrollments e JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1"),
         [body.id]
       );
       const enrollment = details.rows[0];
@@ -160,7 +160,7 @@ export async function PATCH(req: Request) {
   const id = String(body.id || "");
   const draft = body.data || {};
   const title = String(draft.title || "").trim();
-  const price = Number(draft.price || 0);
+  const price = Number(draft.price || 0) > 0 ? 10000 : 0;
   const type = ["video","pdf"].includes(draft.content_type) ? draft.content_type : "article";
   const videoUrl = String(draft.video_url || "").trim();
   const pdfUrl = String(draft.pdf_url || "").trim();
