@@ -9,6 +9,7 @@ type Course = {
   cover_image_url?: string; lesson_count?: number; duration?: string;
 };
 type Access = { course_id: string; status: string; admin_note?: string };
+type LifetimeAccess = { status: string; admin_note?: string } | null;
 
 function isMuxStream(url: string) { try { return new URL(url).hostname === "stream.mux.com"; } catch { return false; } }
 
@@ -30,6 +31,8 @@ function videoEmbed(url: string) {
 export default function Trainings() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [access, setAccess] = useState<Access[]>([]);
+  const [lifetimeAccess, setLifetimeAccess] = useState<LifetimeAccess>(null);
+  const [lifetimePrice, setLifetimePrice] = useState(10000);
   const [settings, setSettings] = useState<any>({});
   const [selected, setSelected] = useState<Course | null>(null);
   const [videoSelected, setVideoSelected] = useState<Course | null>(null);
@@ -49,6 +52,8 @@ export default function Trainings() {
       const result = await response.json();
       setCourses(Array.isArray(result.courses) ? result.courses : []);
       setAccess(Array.isArray(result.access) ? result.access : []);
+      setLifetimeAccess(result.lifetime_access || null);
+      setLifetimePrice(Number(result.lifetime_price) || 10000);
       setSettings(result.settings || {});
     } catch (error: any) { setLoadError(error.message || "Hitilafu ya mtandao."); }
     finally { setLoading(false); }
@@ -65,12 +70,12 @@ export default function Trainings() {
     try {
       const response = await fetch("/api/trainings/enroll", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, course_id: selected.id }),
+        body: JSON.stringify({ ...form }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Imeshindikana kutuma ombi.");
       setMessage(result.message + (result.notification === "sent" ? " SMS imetumwa kwa Admin." : result.notification === "failed" ? " SMS haijathibitishwa kutumwa; Admin ataona ombi kwenye dashboard." : ""));
-      setAccess(prev => [...prev.filter(item => item.course_id !== selected.id), { course_id: selected.id, status: "pending" }]);
+      setLifetimeAccess({ status: "pending" });
       setSelected(null); setForm({ transaction_id: "", payer_name: "", payer_phone: "" });
     } catch (error: any) { setMessage(error.message || "Hitilafu imetokea."); }
     finally { setBusy(false); }
@@ -91,7 +96,7 @@ export default function Trainings() {
           {courses.map(course => {
             const enrollment = access.find(item => item.course_id === course.id);
             const free = Number(course.price) === 0;
-            const unlocked = free || enrollment?.status === "approved";
+            const unlocked = free || lifetimeAccess?.status === "approved" || enrollment?.status === "approved";
             const isExpanded = expanded === course.id;
             return <article key={course.id} className="training-card">
               <div className="training-cover">
@@ -107,7 +112,7 @@ export default function Trainings() {
                   {course.duration && <><i>·</i><span>{course.duration}</span></>}
                 </div>
                 <div className="training-price-row">
-                  <strong>{free ? "BURE" : "TSh " + Number(course.price).toLocaleString("en-US")}</strong>
+                  <strong>{free ? "BURE" : "Inajumuishwa kwenye Lifetime"}</strong>
                   {!free && <span>Ufikiaji wa kozi</span>}
                 </div>
 
