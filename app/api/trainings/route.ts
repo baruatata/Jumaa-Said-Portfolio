@@ -13,11 +13,12 @@ export async function GET() {
     `SELECT
        c.id, c.title, c.description, c.content_type, c.price, c.pdf_file_name,
        c.cover_image_url, c.lesson_count, c.duration,
-       CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.body ELSE '' END AS body,
+       CASE WHEN c.price = 0 OR e.status = 'approved' OR le.status = 'approved' THEN c.body ELSE '' END AS body,
        CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.video_url ELSE '' END AS video_url
      FROM training_courses c
      LEFT JOIN training_enrollments e
        ON e.course_id = c.id AND e.customer_id = $1
+     LEFT JOIN training_lifetime_enrollments le ON le.customer_id = $1 AND le.status = 'approved'
      WHERE c.is_published = true
      ORDER BY c.created_at DESC`,
     [customer?.id || null]
@@ -28,6 +29,7 @@ export async function GET() {
         [customer.id]
       )
     : { rows: [] };
+  const lifetime = customer ? await db.query("SELECT status,admin_note FROM training_lifetime_enrollments WHERE customer_id=$1 LIMIT 1", [customer.id]) : { rows: [] };
   const settings = await db.query(
     "SELECT instructions,payment_details FROM training_payment_settings WHERE id=1"
   );
@@ -35,6 +37,8 @@ export async function GET() {
     {
       courses: rows,
       access: access.rows,
+      lifetime_access: lifetime.rows[0] || null,
+      lifetime_price: 10000,
       settings: settings.rows[0] || { instructions: "", payment_details: "" },
     },
     { headers: { "Cache-Control": "no-store" } }
