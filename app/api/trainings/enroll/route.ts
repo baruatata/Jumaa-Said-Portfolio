@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import { db } from "@/lib/master-db";
 import { getCustomer } from "@/lib/customer-auth";
+import { syncTrainingContact } from "@/lib/systeme-training";
 
 export const runtime = "nodejs";
 
@@ -107,11 +108,21 @@ export async function POST(req: Request) {
       console.error("[training] Admin SMS failed:", error);
     }
 
+    let systemeSync = "skipped";
+    try {
+      const synced = await syncTrainingContact({ email: customer.email, name: customer.name, phone: payerPhone, approved: false });
+      systemeSync = synced.status;
+    } catch (error) {
+      console.error("[systeme.io] Training request sync failed:", error);
+      systemeSync = "failed";
+    }
+
     return NextResponse.json(
       {
         ok: true,
         id: rows[0].id,
         notification: notification.status,
+        systeme_sync: systemeSync,
         message: "Ombi limepokelewa. Subiri Admin athibitishe malipo.",
       },
       { status: 201 }
