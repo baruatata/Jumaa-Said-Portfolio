@@ -14,12 +14,12 @@ function normalizePhone(value: unknown) {
   return "";
 }
 
-async function sendEhubSms(toValue: unknown, message: string) {
+async function sendEhubSms(toValue: unknown, message: string): Promise<{ status: "not_configured" | "sent" | "failed" }> {
   const apiKey = process.env.EHUB_SMS_API_KEY;
   const secret = process.env.EHUB_SMS_API_SECRET;
   const senderId = process.env.EHUB_SMS_SENDER_ID;
   const to = normalizePhone(toValue);
-  if (!apiKey || !secret || !senderId || !to) return { status: "not_configured" as const };
+  if (!apiKey || !secret || !senderId || !to) return { status: "not_configured" };
   const path = "/api/v1/sms/send";
   const body = JSON.stringify({ to, message, sender_id: senderId });
   const timestamp = String(Math.floor(Date.now() / 1000));
@@ -31,7 +31,7 @@ async function sendEhubSms(toValue: unknown, message: string) {
     body, cache: "no-store", signal: AbortSignal.timeout(12000),
   });
   const data = await response.json().catch(() => ({}));
-  return { status: response.ok && data?.success ? "sent" as const : "failed" as const };
+  return { status: response.ok && data?.success ? "sent" : "failed" };
 }
 
 export async function POST(req: Request) {
@@ -53,14 +53,14 @@ export async function POST(req: Request) {
       [customer.id, transactionId, payerName, payerPhone]
     );
 
-    let notification = { status: "not_configured" as const };
+    let notification: { status: "not_configured" | "sent" | "failed" } = { status: "not_configured" };
     try {
       notification = await sendEhubSms(process.env.BOOKING_NOTIFICATION_PHONE,
         "LUMBWA DIGITAL: Ombi jipya la kifurushi cha Lifetime. Mteja: " + customer.name +
         "; Kiasi: TSh 10,000; Transaction ID: " + transactionId +
         "; Jina: " + payerName + "; Simu: " + payerPhone + ". Thibitisha kwenye Admin.");
     } catch (error) {
-      notification = { status: "failed" as const };
+      notification = { status: "failed" };
       console.error("[training] Admin SMS failed:", error);
     }
 
