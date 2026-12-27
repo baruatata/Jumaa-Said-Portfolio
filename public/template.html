@@ -989,48 +989,82 @@
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
       document.querySelectorAll('main section:not(:first-child)').forEach(function (section) {
-        var items = section.querySelectorAll('h2, h3, p, article, .surface');
-        items.forEach(function (el, index) {
+        section.querySelectorAll('h2, h3, p, article, .surface').forEach(function (el, index) {
           if (el.closest('.faq-content')) return;
           el.classList.add('reveal-item');
           el.style.transitionDelay = (Math.min(index % 5, 4) * 70) + 'ms';
           revealTargets.push(el);
         });
       });
+      revealTargets = Array.from(new Set(revealTargets));
 
-      if (reduceMotion || !('IntersectionObserver' in window)) {
-        revealTargets.forEach(function (el) { el.classList.add('active'); });
+      function runCounters(target) {
+        target.querySelectorAll('.count-up').forEach(function (el) {
+          if (el.dataset.done) return;
+          el.dataset.done = '1';
+          var value = parseInt(el.dataset.target, 10);
+          var suffix = el.dataset.suffix || '';
+          if (!Number.isFinite(value)) return;
+          var current = 0;
+          var step = Math.max(1, Math.ceil(value / 30));
+          var timer = window.setInterval(function () {
+            current += step;
+            if (current >= value) {
+              el.textContent = value + suffix;
+              window.clearInterval(timer);
+            } else {
+              el.textContent = current + suffix;
+            }
+          }, 30);
+        });
+      }
+
+      function activate(el) {
+        if (!el.classList.contains('active')) el.classList.add('active');
+        runCounters(el);
+      }
+
+      if (reduceMotion) {
+        revealTargets.forEach(activate);
         return;
       }
 
-      document.documentElement.classList.add('js-reveal-ready');
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('active');
-          var counters = entry.target.querySelectorAll('.count-up');
-          counters.forEach(function (el) {
-            if (el.dataset.done) return;
-            el.dataset.done = '1';
-            var target = parseInt(el.dataset.target, 10);
-            var suffix = el.dataset.suffix || '';
-            var current = 0;
-            var step = Math.max(1, Math.ceil(target / 30));
-            var timer = setInterval(function () {
-              current += step;
-              if (current >= target) {
-                el.textContent = target + suffix;
-                clearInterval(timer);
-              } else {
-                el.textContent = current + suffix;
-              }
-            }, 30);
-          });
-          observer.unobserve(entry.target);
-        });
-      }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+      // Prepare the observer before hiding anything, so unsupported browsers never
+      // leave homepage content invisible.
+      var observer = null;
+      try {
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              activate(entry.target);
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+        }
+      } catch (error) {
+        console.warn('Scroll reveal observer haikupatikana; natumia scroll fallback.', error);
+      }
 
-      revealTargets.forEach(function (el) { observer.observe(el); });
+      function revealVisible() {
+        var limit = window.innerHeight * 0.9;
+        revealTargets.forEach(function (el) {
+          if (el.classList.contains('active')) return;
+          var rect = el.getBoundingClientRect();
+          if (rect.top < limit && rect.bottom > 0) {
+            activate(el);
+            if (observer) observer.unobserve(el);
+          }
+        });
+      }
+
+      revealTargets.forEach(function (el) {
+        if (observer) observer.observe(el);
+      });
+      document.documentElement.classList.add('js-reveal-ready');
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      window.addEventListener('resize', revealVisible, { passive: true });
+      revealVisible();
     })();
 
     // Backdrop & Escape Handlers
