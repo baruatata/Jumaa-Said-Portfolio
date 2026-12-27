@@ -5,8 +5,8 @@ const COOKIE = "master_customer_session";
 const secret = () => process.env.CUSTOMER_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET || "";
 const sign = (value:string) => createHmac("sha256",secret()).update(value).digest("hex");
 export async function createCustomerSession(id:string,email:string){
- const payload = JSON.stringify({id,email,exp:Date.now()+1000*60*60*24*30});
- (await cookies()).set(COOKIE,Buffer.from(payload).toString("base64url")+"."+sign(payload),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:60*60*24*30});
+ const payload = JSON.stringify({id,email,exp:Date.now()+1000*60*60*24*365});
+ (await cookies()).set(COOKIE,Buffer.from(payload).toString("base64url")+"."+sign(payload),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:60*60*24*365});
 }
 export async function clearCustomerSession(){(await cookies()).delete(COOKIE)}
 export async function getCustomer(){
