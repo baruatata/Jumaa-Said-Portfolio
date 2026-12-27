@@ -162,7 +162,7 @@ export default function Trainings() {
           {courses.filter(item => item.content_type === "video").map(item => {
             const itemAccess = access.find(entry => entry.course_id === item.id);
             const itemFree = Number(item.price) === 0;
-            const itemUnlocked = itemFree || itemAccess?.status === "approved";
+            const itemUnlocked = itemFree || lifetimeAccess?.status === "approved" || itemAccess?.status === "approved";
             return <button type="button" key={item.id} className={"training-video-lesson" + (item.id === videoSelected.id ? " active" : "")} onClick={() => {
               if (itemUnlocked) setVideoSelected(item);
               else { setVideoSelected(null); if (!logged) location.href = "/?account=login"; else setSelected(item); }
