@@ -135,8 +135,8 @@
 
     /* Scroll Reveal Animation */
     .reveal {
-      opacity: 0;
-      transform: translateY(24px);
+      opacity: 1;
+      transform: none;
       transition: opacity 0.6s ease, transform 0.6s ease;
     }
     .reveal.active,
@@ -145,10 +145,9 @@
       transform: translateY(0);
     }
     .reveal-item {
-      opacity: 0;
-      transform: translateY(18px);
+      opacity: 1;
+      transform: none;
       transition: opacity 0.65s ease, transform 0.65s cubic-bezier(.2,.7,.2,1);
-      will-change: opacity, transform;
     }
     @media (prefers-reduced-motion: reduce) {
       .reveal, .reveal-item { opacity: 1; transform: none; transition: none; }
@@ -200,6 +199,40 @@
     /* Invert dark monochrome logos in Dark Mode */
     body.dark .logo-invert-dark {
       filter: invert(1) brightness(1.1);
+    }
+  
+    /* Homepage hero typography adapted from the supplied editorial reference */
+    .approach-hero{margin:0 14px 34px;overflow:hidden;background:#151515;color:#f4f4f4;border-radius:16px}
+    .approach-portrait{height:clamp(390px,58vw,650px);width:100%;overflow:hidden;background:#222}
+    .approach-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 28%}
+    .approach-copy{padding:48px clamp(24px,6vw,64px) 58px;max-width:1050px}
+    .approach-label{display:flex;align-items:center;gap:14px;color:#e5e5e5;font-size:14px;font-weight:800;letter-spacing:2px}
+    .approach-label span{width:12px;height:12px;border-radius:50%;background:#2bb3a3;flex:0 0 12px}
+    .approach-copy h1{margin:38px 0 0;font-size:clamp(48px,7vw,82px);line-height:1.04;letter-spacing:-3.8px;font-weight:800;color:#f2f2f2}
+    .approach-period{color:#2bb3a3}
+    .approach-underline{width:112px;height:4px;margin:12px 0 26px 54px;background:#2bb3a3;border-radius:99px;transform:rotate(-4deg)}
+    .approach-copy p{max-width:780px;margin:0;color:#d0d0d0;font-size:clamp(17px,2vw,23px);line-height:1.62}
+    .approach-contact{display:inline-flex;align-items:center;gap:12px;margin-top:26px;color:#2bb3a3;font-size:15px;font-weight:800}
+    .approach-contact span{font-size:21px}
+    @media(max-width:620px){
+      .approach-hero{margin:0 8px 24px;border-radius:12px}
+      .approach-portrait{height:clamp(360px,112vw,520px)}
+      .approach-portrait img{object-position:54% 25%}
+      .approach-copy{padding:30px 22px 38px}
+      .approach-label{font-size:12px;letter-spacing:1.7px}
+      .approach-copy h1{margin-top:30px;font-size:clamp(43px,11.5vw,64px);letter-spacing:-2.4px;line-height:1.08}
+      .approach-underline{margin:9px 0 22px 42px;width:94px}
+      .approach-copy p{font-size:17px;line-height:1.58}
+    }
+</style>
+
+  <style id="homepage-reveal-visibility-fix">
+    /* Keep homepage content visible even if the reveal observer or shared CSS fails. */
+    main section.reveal,
+    main .reveal-item {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
     }
   </style>
 
@@ -276,7 +309,8 @@
         <nav class="flex flex-col gap-1 text-base font-semibold">
           <a href="#top" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Nyumbani</a>
           <a href="#about" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Kuhusu Sisi</a>
-          <a href="#services" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Huduma</a>\n          <a href="/trainings" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Mafunzo</a>
+          <a href="#services" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Huduma</a>
+          <a href="/trainings" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Mafunzo</a>
           <a href="/ai" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Lumbwa Digital AI</a>
           <a href="#stack" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Teknolojia</a>
           <a href="#work" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Miradi</a>
@@ -298,63 +332,24 @@
   </header>
 
   <main class="flex-1 pt-24 sm:pt-28">
-    <!-- HERO SECTION -->
-    <section class="pt-6 sm:pt-10 pb-14 text-center">
-      <div class="max-w-[820px] mx-auto px-5 flex flex-col items-center">
-        <!-- Badge Pill -->
-        <div class="inline-flex items-center gap-3 pl-1.5 pr-5 py-1.5 rounded-full bg-white border border-[#E5E5E5] shadow-sm mb-6">
-          <span class="w-9 h-9 rounded-full bg-[#0A0A0A] flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#DC2626]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </span>
-          <span class="text-xs sm:text-sm font-semibold text-[#0A0A0A]">
-            Kampuni ya Teknolojia na Suluhisho za Kidijitali
-          </span>
-        </div>
-
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] leading-[1.08]">
-          <span class="text-[#DC2626]">Lumbwa Digital</span>
-        </h1>
-
-        <p class="mt-4 text-base sm:text-lg muted max-w-[48ch] font-medium">
-          Kampuni ya Teknolojia na Suluhisho za Kidijitali — Dar es Salaam, Tanzania
-        </p>
-
-        <!-- Rotating Black & Red Starburst Badge -->
-        <a href="#contact" aria-label="Wasiliana na Lumbwa Digital" class="relative mt-7 mb-8 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center group hover:scale-105 transition-transform">
-          <svg viewBox="0 0 100 100" class="w-full h-full spin-slow drop-shadow-md">
-            <path id="starburstPath" fill="#0A0A0A" />
-            <defs>
-              <path id="starCircle" d="M 50, 50 m -31, 0 a 31,31 0 1,1 62,0 a 31,31 0 1,1 -62,0" />
-            </defs>
-            <text fill="#FFFFFF" font-size="7.3" font-weight="700" letter-spacing="1.6" font-family="Plus Jakarta Sans, sans-serif">
-              <textPath href="#starCircle" startOffset="0%">
-                WASILIANA NASI • LUMBWA DIGITAL •
-              </textPath>
-            </text>
-          </svg>
-          <span class="absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#DC2626] text-white flex items-center justify-center shadow-lg group-hover:rotate-45 transition-transform duration-300">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
-            </svg>
-          </span>
-        </a>
-
-        <!-- Portrait Card -->
-        <div class="w-full max-w-[340px] sm:max-w-[390px] mx-auto surface border rounded-[2rem] p-2.5 shadow-xl">
-          <div id="portraitFrame" class="aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-[#F1F1F1] relative">
-            <img
-              id="jumaaPortrait"
-              alt="Mwanzilishi wa Lumbwa Digital"
-              src="/jumaa-said-hero.jpg"
-              class="w-full h-full object-cover object-top transition-opacity duration-500"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
-          </div>
-        </div>
+    <!-- HERO SECTION: editorial image + approach typography -->
+    <section class="approach-hero">
+      <div id="portraitFrame" class="approach-portrait">
+        <img
+          id="jumaaPortrait"
+          alt="Mwanzilishi wa Lumbwa Digital"
+          src="/jumaa-said-hero.jpg"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="approach-copy">
+        <div class="approach-label"><span></span> MBINU YETU</div>
+        <h1>Wazo lako.<br/>Suluhisho letu<span class="approach-period">.</span></h1>
+        <div class="approach-underline"></div>
+        <p>Una wazo, biashara au changamoto inayohitaji teknolojia? Tunatengeneza tovuti, mifumo ya kidijitali na AI Automation zinazorahisisha kazi, kuboresha huduma na kukusaidia kukua.</p>
+        <a href="#contact" class="approach-contact">Tuanze mazungumzo <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
