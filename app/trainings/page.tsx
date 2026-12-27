@@ -18,7 +18,7 @@ function videoEmbed(url: string) {
       const id = u.searchParams.get("v");
       return id ? "https://www.youtube.com/embed/" + id : url;
     }
-    if (u.hostname === "player.vimeo.com") return url;
+    if (u.hostname === "player.vimeo.com" || u.hostname === "stream.mux.com") return url;
     if (u.hostname.endsWith("vimeo.com")) return "https://player.vimeo.com/video/" + u.pathname.split("/").filter(Boolean).pop();
     if (u.hostname.endsWith("mux.com") || u.hostname.endsWith("mux.video")) return url;
     return "";
@@ -115,7 +115,7 @@ export default function Trainings() {
                       <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>Omba kujiunga</button>}
                   </div>}
                 {isExpanded && unlocked && <div className="training-open-content">
-                  {course.content_type === "video" ? <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> :
+                  {course.content_type === "video" ? (new URL(course.video_url).hostname === "stream.mux.com" ? <video className="training-video" src={course.video_url} controls playsInline preload="metadata" /> : <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />) :
                     course.content_type === "pdf" ? <div className="training-pdf-reader"><iframe src={"/api/trainings/" + course.id + "/pdf"} title={course.pdf_file_name || course.title} loading="lazy" /><a href={"/api/trainings/" + course.id + "/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div> :
                     <div className="training-article-content">{course.body}</div>}
                 </div>}
