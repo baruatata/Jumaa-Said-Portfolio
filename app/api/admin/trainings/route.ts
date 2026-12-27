@@ -64,8 +64,8 @@ export async function POST(req: Request) {
   const duration = String(body.duration || "").trim().slice(0,80);
   if (coverImageUrl && !/^https:\/\/.+\.public\.blob\.vercel-storage\.com\//i.test(coverImageUrl)) return NextResponse.json({ error: "Pakia picha ya kozi kutoka kwenye kifaa chako kwanza." }, { status: 400 });
   if (type === "pdf" && !/^https:\/\/.+\.public\.blob\.vercel-storage\.com\//i.test(pdfUrl)) return NextResponse.json({ error: "Pakia PDF kutoka kwenye kifaa chako kwanza." }, { status: 400 });
-  if (type === "video" && videoUrl && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be|player\.vimeo\.com)\//i.test(videoUrl)) {
-    return NextResponse.json({ error: "Tumia URL salama ya YouTube, Vimeo au Mux." }, { status: 400 });
+  if (type === "video" && videoUrl && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be|player\.vimeo\.com|stream\.mux\.com)\//i.test(videoUrl)) {
+    return NextResponse.json({ error: "Tumia URL salama ya YouTube, Vimeo au Mux (stream.mux.com)." }, { status: 400 });
   }
   const { rows } = await db.query(
     `INSERT INTO training_courses(title,description,content_type,body,video_url,pdf_url,pdf_file_name,price,is_published,cover_image_url,lesson_count,duration)
@@ -117,8 +117,8 @@ export async function PATCH(req: Request) {
   if (!id || !title || !Number.isFinite(price) || price < 0) {
     return NextResponse.json({ error: "Taarifa za mafunzo si sahihi." }, { status: 400 });
   }
-  if (type === "video" && videoUrl && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be|player\.vimeo\.com)\//i.test(videoUrl)) {
-    return NextResponse.json({ error: "Tumia URL salama ya YouTube au Vimeo." }, { status: 400 });
+  if (type === "video" && videoUrl && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be|player\.vimeo\.com|stream\.mux\.com)\//i.test(videoUrl)) {
+    return NextResponse.json({ error: "Tumia URL salama ya YouTube, Vimeo au Mux (stream.mux.com)." }, { status: 400 });
   }
   const { rows } = await db.query(
     `UPDATE training_courses
