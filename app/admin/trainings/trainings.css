@@ -36,3 +36,12 @@
 .training-admin-course-info strong{display:block;overflow-wrap:anywhere}
 .training-admin-course-info p{margin:5px 0 0;color:#aab5c5;font-size:12px;line-height:1.5}
 @media(max-width:760px){.training-admin{padding:18px 12px 48px}.training-admin-grid{grid-template-columns:minmax(0,1fr);gap:14px}.training-admin-panel{padding:16px;border-radius:15px}.training-admin h1{margin:18px 0;font-size:30px}.training-admin h2{font-size:18px}.training-admin textarea{min-height:120px}.training-admin button{min-height:46px}.training-admin-course{grid-template-columns:82px minmax(0,1fr);gap:11px}.training-admin-course>img,.training-admin-no-cover{width:82px;height:66px}.training-admin-course>.training-admin-actions{grid-column:1/-1;margin-top:0}.training-admin-two{grid-template-columns:1fr}.training-admin-course-info p{font-size:11px}}
+
+/* Tabs separate course management from payment reviews. */
+.training-admin-tabs{display:flex;gap:8px;margin:18px 0 14px;padding:6px;border:1px solid #273244;border-radius:13px;background:#0b1220}
+.training-admin-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:transparent;color:#cbd5e1;border-color:transparent}
+.training-admin-tabs button.active{background:#b91c1c;color:#fff;border-color:#ef4444}
+.training-admin-tabs button span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#fff;color:#991b1b;font-size:11px}
+.training-admin-grid[data-tab="courses"],.training-admin-grid[data-tab="payments"]{grid-template-columns:minmax(0,1fr)}
+.training-admin-grid[data-tab="courses"]>.training-admin-panel{max-width:100%}
+.training-admin-grid[data-tab="payments"] .training-admin-side{grid-template-columns:minmax(0,1fr);gap:14px}
