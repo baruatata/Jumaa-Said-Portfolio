@@ -1,66 +1,49 @@
-.training-page{min-height:100vh;background:var(--bg,#fff);color:var(--text,#101010);font-family:'Plus Jakarta Sans',Arial,sans-serif;padding:28px 20px 90px}
-.training-wrap{width:min(1080px,100%);margin:0 auto}
-.training-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 30px;border-bottom:1px solid var(--border,#e5e5e5)}
-.training-back{display:inline-flex;align-items:center;gap:8px;color:var(--text,#111);font-size:14px;font-weight:700}
-.training-back:hover{color:var(--accent,#d71920)}
-.training-brand{font-size:14px;letter-spacing:2px;font-weight:800;color:var(--accent,#d71920)}
-.training-intro{padding:54px 0 30px}
-.training-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--accent,#d71920);text-transform:uppercase}
-.training-title{font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-2px;margin:14px 0 12px;font-weight:800;color:var(--text,#101010)}
-.training-description{font-size:17px;line-height:1.7;color:var(--muted,#626262);max-width:650px;margin:0}
-.training-message{margin:18px 0;padding:15px 17px;border:1px solid var(--border,#e5e5e5);border-left:4px solid var(--accent,#d71920);border-radius:10px;background:var(--surface,#f8f8f8);font-size:14px;line-height:1.6}
-.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
-.training-card{min-width:0;border:1px solid var(--border,#e5e5e5);border-radius:16px;padding:24px;background:var(--surface,#f8f8f8);display:flex;flex-direction:column;align-items:flex-start}
-.training-type{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--accent,#d71920)}
-.training-card h2{font-size:22px;line-height:1.25;margin:12px 0 8px;font-weight:800;color:var(--text,#111)}
-.training-card p{font-size:14px;line-height:1.65;color:var(--muted,#626262);margin:0}
-.training-price{font-size:16px;font-weight:800;color:var(--text,#111);margin-top:18px}
-.training-action{margin-top:18px;border:0;border-radius:8px;padding:13px 19px;background:var(--accent,#d71920);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
-.training-action:disabled{opacity:.6;cursor:wait}
-.training-open-content{width:100%;margin-top:20px;color:var(--text,#222);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
-.training-video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#111}
-.training-status{margin-top:17px;font-size:13px;font-weight:700;line-height:1.6}
+.training-page{min-height:100vh;background:var(--bg,#fff);color:var(--text,#101010);font-family:Ubuntu,Arial,sans-serif;padding:24px 20px 90px}
+.training-wrap{width:min(1120px,100%);margin:0 auto}
+.training-intro{padding:132px 0 28px;max-width:760px}
+.training-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--accent,#d71920)}
+.training-title{font-size:clamp(36px,5.5vw,58px);line-height:1.08;letter-spacing:-1.8px;margin:13px 0 12px;font-weight:800;color:var(--text,#101010)}
+.training-description{font-size:16px;line-height:1.7;color:var(--muted,#626262);max-width:680px;margin:0}
+.training-message{margin:18px 0;padding:14px 16px;border:1px solid var(--border,#e5e5e5);border-left:4px solid var(--accent,#d71920);border-radius:9px;background:var(--surface,#f8f8f8);font-size:14px;line-height:1.6}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px;margin-top:20px;align-items:start}
+.training-card{min-width:0;margin:0;padding:0!important;overflow:hidden;border:1px solid var(--border,#e2e2e2);border-radius:12px;background:var(--bg,#fff);display:flex;flex-direction:column;box-shadow:0 4px 18px #00000008}
+.training-cover{width:100%;aspect-ratio:16/9;overflow:hidden;background:#111827;border-bottom:1px solid var(--border,#e5e5e5)}
+.training-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.training-cover-placeholder{height:100%;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:radial-gradient(circle at 75% 20%,#d7192033,transparent 36%),linear-gradient(135deg,#090d16,#202b3b);color:white}
+.training-cover-placeholder span{font-size:10px;font-weight:800;letter-spacing:2px;color:#f87171}
+.training-cover-placeholder strong{font-size:clamp(20px,3vw,30px);line-height:1.15;max-width:90%;overflow-wrap:anywhere}
+.training-card-content{padding:20px 21px 22px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.training-type{font-size:9px;letter-spacing:1.5px;font-weight:800;color:var(--accent,#d71920)}
+.training-card h2{font-size:clamp(21px,2.4vw,27px);line-height:1.2;letter-spacing:-.5px;margin:10px 0 7px;font-weight:800;color:var(--text,#111);overflow-wrap:anywhere}
+.training-course-description{font-size:14px;line-height:1.55;color:var(--muted,#626262);margin:0 0 12px;overflow-wrap:anywhere}
+.training-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted,#555);font-size:14px;line-height:1.5}
+.training-meta i{font-style:normal;color:#9ca3af}
+.training-price-row{width:100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:15px;padding-bottom:15px;border-bottom:1px solid var(--border,#e3e3e3)}
+.training-price-row strong{font-size:23px;line-height:1.2;font-weight:800;color:var(--accent,#d71920)}
+.training-price-row span{font-size:13px;color:var(--muted,#626262)}
+.training-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px}
+.training-action{margin:0;border:0;border-radius:8px;padding:11px 17px;background:var(--accent,#d71920);color:#fff;font-size:14px;font-weight:800;line-height:1.35;cursor:pointer;min-height:44px}
+.training-action:hover{filter:brightness(.92)}
+.training-status{margin:14px 0 0;font-size:13px;font-weight:700;line-height:1.6}
 .training-status.pending{color:#9a6700}.training-status.rejected{color:#c21f30}
-.training-empty{grid-column:1/-1;padding:30px;border:1px dashed var(--border,#d7d7d7);border-radius:14px;color:var(--muted,#666);text-align:center;background:var(--surface,#f8f8f8);line-height:1.7}
+.training-open-content{width:100%;margin-top:18px;padding-top:16px;border-top:1px solid var(--border,#e5e5e5);color:var(--text,#222);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.training-article-content{white-space:pre-wrap;overflow-wrap:anywhere}
+.training-video{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#111}
+.training-pdf-reader{width:100%;border:1px solid #d1d5db;border-radius:10px;overflow:hidden;background:#f3f4f6}
+.training-pdf-reader iframe{display:block;width:100%;height:min(78vh,900px);min-height:500px;border:0;background:#f3f4f6}
+.training-pdf-reader a{display:block;padding:13px 16px;background:#111827;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+.training-empty{grid-column:1/-1;padding:30px;border:1px dashed var(--border,#d7d7d7);border-radius:12px;color:var(--muted,#666);text-align:center;background:var(--surface,#f8f8f8);line-height:1.7}
 .training-loading{padding:24px;color:var(--muted,#666)}
-.training-modal{position:fixed;inset:0;z-index:1000;background:#000a;padding:18px;display:flex;align-items:center;justify-content:center;overflow:auto}
+.training-modal{position:fixed;inset:0;z-index:1100;background:#000a;padding:18px;display:flex;align-items:center;justify-content:center;overflow:auto}
 .training-form{position:relative;width:min(520px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--bg,#fff);color:var(--text,#111);border:1px solid var(--border,#ddd);border-radius:16px;padding:30px}
 .training-form h2{font-size:27px;line-height:1.2;margin:0 42px 8px 0;font-weight:800}
 .training-form>p{font-size:14px;color:var(--muted,#666);line-height:1.6}
-.training-close{position:absolute;right:18px;top:18px;width:38px;height:38px;border:1px solid var(--border,#ddd);border-radius:50%;background:var(--surface,#f8f8f8);color:var(--text,#111);font-size:20px;cursor:pointer}
+.training-close{position:absolute;right:18px;top:18px;width:38px;height:38px;min-width:38px;min-height:38px;border:1px solid var(--border,#ddd);border-radius:50%;background:var(--surface,#f8f8f8);color:var(--text,#111);font-size:20px;cursor:pointer}
 .training-payment-details{white-space:pre-wrap;margin:18px 0;padding:15px;background:var(--surface,#f8f8f8);border:1px solid var(--border,#e5e5e5);border-radius:10px;color:var(--text,#222);font-size:13px;line-height:1.7}
 .training-field{display:block;margin-top:14px;font-size:13px;font-weight:700}
 .training-field input{display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid var(--border,#ddd);border-radius:8px;background:var(--bg,#fff);color:var(--text,#111);font-size:16px;outline:none}
 .training-field input:focus{border-color:var(--accent,#d71920)}
-.training-submit{width:100%;margin-top:20px;border:0;border-radius:8px;padding:15px;background:var(--accent,#d71920);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.training-submit{width:100%;margin-top:20px;border:0;border-radius:8px;padding:15px;background:var(--accent,#d71920);color:#fff;font-weight:800;font-size:14px;cursor:pointer;min-height:48px}
 .training-submit:disabled{opacity:.6;cursor:wait}
-@media(max-width:650px){.training-page{padding:18px 16px 80px}.training-top{padding-bottom:20px}.training-intro{padding:42px 0 22px}.training-title{letter-spacing:-1.4px}.training-description{font-size:15px}.training-grid{grid-template-columns:1fr;gap:13px;margin-top:20px}.training-card{padding:21px}.training-card h2{font-size:20px}.training-form{padding:27px 20px}.training-empty{padding:24px 18px}}
-
-
-/* Shared Lumbwa Digital floating pill header */
-#siteHeader{position:fixed;top:14px;left:0;right:0;z-index:1000;padding:0 16px;pointer-events:none}
-.site-header-inner{width:min(920px,100%);margin:0 auto;position:relative;pointer-events:auto}
-.site-header-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:999px;background:#0A0A0A;border:1px solid #262626;box-shadow:0 20px 35px #0003}
-.site-brand{display:flex;align-items:center;min-width:0;flex-shrink:0;text-decoration:none}
-.site-brand img{display:block;width:104px;height:62px;object-fit:contain}
-.site-wordmark{display:none;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
-.site-wordmark b{color:#DC2626}
-.site-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.site-icon-button,.site-menu-button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:all .2s}
-.site-icon-button{border:1px solid #ffffff40;background:transparent}
-.site-icon-button:hover{border-color:#DC2626;background:#DC262633}
-.site-menu-button{border:0;background:#DC2626}
-.site-menu-button:hover{background:#B91C1C}
-.site-nav-drawer{position:absolute;top:calc(100% + 10px);left:0;right:0;border-radius:24px;background:#0A0A0A;border:1px solid #262626;padding:16px;box-shadow:0 20px 35px #0005;color:white}
-.site-nav-drawer nav{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:700}
-.site-nav-drawer a{display:block;padding:11px 15px;border-radius:15px;color:#fff;text-decoration:none}
-.site-nav-drawer a:hover{background:#ffffff1a;color:#DC2626}
-.site-nav-drawer .site-account-link{margin-top:8px;background:#DC2626;text-align:center;color:white}
-.training-intro{padding-top:130px}
-@media(max-width:650px){#siteHeader{top:10px;padding:0 12px}.site-header-pill{padding:6px 9px}.site-brand img{width:92px;height:54px}.site-header-actions{gap:6px}.site-icon-button,.site-menu-button{width:38px;height:38px}.training-intro{padding-top:112px}}
-
-
-.training-pdf-reader{width:100%;margin-top:16px;border:1px solid #d1d5db;border-radius:14px;overflow:hidden;background:#f3f4f6}
-.training-pdf-reader iframe{display:block;width:100%;height:min(78vh,900px);min-height:560px;border:0;background:#f3f4f6}
-.training-pdf-reader a{display:block;padding:13px 16px;background:#111827;color:#fff;text-align:center;text-decoration:none;font-weight:700}
-@media(max-width:650px){.training-pdf-reader iframe{height:70vh;min-height:480px}}
+@media(max-width:760px){.training-page{padding:18px 15px 80px}.training-intro{padding:112px 0 24px}.training-title{font-size:38px;letter-spacing:-1.2px}.training-description{font-size:15px}.training-grid{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}.training-card-content{padding:17px 17px 19px}.training-card h2{font-size:23px}.training-meta{font-size:13px}.training-price-row strong{font-size:22px}.training-form{padding:27px 20px}.training-pdf-reader iframe{height:70vh;min-height:460px}}
+@media(prefers-reduced-motion:no-preference){.training-card{transition:box-shadow .2s ease,transform .2s ease}.training-card:hover{box-shadow:0 12px 28px #00000012;transform:translateY(-2px)}}
