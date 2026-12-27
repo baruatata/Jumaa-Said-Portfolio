@@ -35,7 +35,8 @@ export async function POST() {
   const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
-    const upstream = await fetch("https://api.systeme.io/api/tags?limit=1", {
+    // Systeme.io requires list limits between 10 and 100.
+    const upstream = await fetch("https://api.systeme.io/api/tags?limit=10", {
       method: "GET",
       headers: {
         "X-API-Key": apiKey,
