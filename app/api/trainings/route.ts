@@ -5,10 +5,14 @@ import { getCustomer } from "@/lib/customer-auth";
 export const runtime = "nodejs";
 
 export async function GET() {
+  await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS cover_image_url TEXT NOT NULL DEFAULT ''");
+  await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS lesson_count INTEGER NOT NULL DEFAULT 1");
+  await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS duration TEXT NOT NULL DEFAULT ''");
   const customer = await getCustomer();
   const { rows } = await db.query(
     `SELECT
        c.id, c.title, c.description, c.content_type, c.price, c.pdf_file_name,
+       c.cover_image_url, c.lesson_count, c.duration,
        CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.body ELSE '' END AS body,
        CASE WHEN c.price = 0 OR e.status = 'approved' THEN c.video_url ELSE '' END AS video_url
      FROM training_courses c

@@ -1,10 +1,187 @@
 "use client";
-import {useEffect,useState} from "react";
+import { useEffect, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import "./trainings.css";
-export default function AdminTrainings(){const [data,S]=useState<any>({courses:[],requests:[],settings:{}}),[draft,D]=useState<any>({title:"",description:"",content_type:"article",body:"",video_url:"",pdf_url:"",pdf_file_name:"",price:0,is_published:false}),[edit,E]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[pdfFile,PF]=useState<File|null>(null);
-async function load(){const r=await fetch("/api/admin/trainings",{cache:"no-store"});if(r.status===401){location.href="/admin";return;}const d=await r.json();S(d);}useEffect(()=>{load()},[]);
-async function save(e:any){e.preventDefault();B(true);M("");try{let payload={...draft};if(draft.content_type==="pdf"){if(pdfFile){if(pdfFile.type!=="application/pdf"||pdfFile.size>25*1024*1024)throw Error("Chagua PDF isiyozidi 25MB.");const signature=await pdfFile.slice(0,5).text();if(signature!=="%PDF-")throw Error("Faili hili si PDF halisi.");M("Inapakia PDF...");const blob=await upload(pdfFile.name,pdfFile,{access:"public",handleUploadUrl:"/api/admin/trainings/pdf-upload"});payload={...payload,pdf_url:blob.url,pdf_file_name:pdfFile.name};}else if(!draft.pdf_url)throw Error("Chagua PDF ya somo kwanza.");}const r=await fetch("/api/admin/trainings",{method:edit?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(edit?{id:edit,data:payload}:payload)});const d=await r.json();if(!r.ok)throw Error(d.error);D({title:"",description:"",content_type:"article",body:"",video_url:"",pdf_url:"",pdf_file_name:"",price:0,is_published:false});E("");PF(null);await load();M("Mafunzo yamehifadhiwa.");}catch(e:any){M(e.message)}finally{B(false)}}
-async function settings(e:any){e.preventDefault();const r=await fetch("/api/admin/trainings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"settings",...data.settings})});M(r.ok?"Maelekezo ya malipo yamehifadhiwa.":"Imeshindikana kuhifadhi.");load();}
-async function review(id:string,status:string){const note=status==="rejected"?(prompt("Andika sababu ya kukataa ombi:")||"").trim():"";if(status==="rejected"&&!note){M("Lazima uandike sababu ya kukataa.");return;}const r=await fetch("/api/admin/trainings",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"review",id,status,admin_note:note})});if(r.ok)load();else{const d=await r.json().catch(()=>({}));M(d.error||"Imeshindikana kubadilisha hali.");}}
-return <main className="training-admin min-h-screen bg-neutral-950 text-white p-4 sm:p-8"><div className="training-admin-inner max-w-5xl mx-auto"><a href="/admin" className="text-red-500">← Dashboard kuu</a><h1 className="text-3xl font-extrabold mt-5">Usimamizi wa Mafunzo</h1>{msg&&<p className="p-3 my-4 bg-neutral-800 rounded-xl">{msg}</p>}<div className="grid md:grid-cols-2 gap-5 mt-6"><form onSubmit={save} className="bg-neutral-900 p-5 rounded-2xl space-y-3"><h2 className="font-bold text-xl">{edit?"Hariri mafunzo":"Ongeza mafunzo"}</h2><input required placeholder="Jina la mafunzo" className="w-full p-3 bg-neutral-800 rounded-xl" value={draft.title} onChange={e=>D({...draft,title:e.target.value})}/><textarea placeholder="Maelezo" className="w-full p-3 bg-neutral-800 rounded-xl" value={draft.description} onChange={e=>D({...draft,description:e.target.value})}/><select className="w-full p-3 bg-neutral-800 rounded-xl" value={draft.content_type} onChange={e=>D({...draft,content_type:e.target.value})}><option value="article">Mafunzo ya kawaida</option><option value="video">Mafunzo ya video</option><option value="pdf">PDF / Kitabu</option></select>{draft.content_type==="video"?<input placeholder="Video URL (YouTube embed URL)" className="w-full p-3 bg-neutral-800 rounded-xl" value={draft.video_url} onChange={e=>D({...draft,video_url:e.target.value})}/>:draft.content_type==="pdf"?<div className="space-y-2"><label className="block text-sm font-bold">Chagua PDF kutoka kwenye simu au kifaa chako<input type="file" accept="application/pdf,.pdf" className="w-full p-3 bg-neutral-800 rounded-xl mt-2" onChange={e=>PF(e.target.files?.[0]||null)}/></label><p className="text-sm text-neutral-400">PDF isiyozidi 25MB. {pdfFile?("Imechaguliwa: "+pdfFile.name):draft.pdf_file_name?("PDF iliyopo: "+draft.pdf_file_name):"Bado hujachagua PDF."}</p></div>:<textarea placeholder="Maudhui ya somo" rows={7} className="w-full p-3 bg-neutral-800 rounded-xl" value={draft.body} onChange={e=>D({...draft,body:e.target.value})}/>}<label className="block text-sm">Bei (weka 0 kwa bure)<input type="number" min="0" className="w-full p-3 bg-neutral-800 rounded-xl mt-1" value={draft.price} onChange={e=>D({...draft,price:e.target.value})}/></label><label className="flex gap-2"><input type="checkbox" checked={!!draft.is_published} onChange={e=>D({...draft,is_published:e.target.checked})}/> Chapisha kwa wateja</label><button className="bg-red-600 rounded-xl p-3 w-full font-bold" disabled={busy}>{busy?"Inahifadhi...":"Hifadhi mafunzo"}</button></form><div className="space-y-4"><form onSubmit={settings} className="bg-neutral-900 p-5 rounded-2xl space-y-3"><h2 className="font-bold text-xl">Maelekezo ya malipo</h2><textarea rows={3} placeholder="Maelekezo kwa mteja" className="w-full p-3 bg-neutral-800 rounded-xl" value={data.settings?.instructions||""} onChange={e=>S({...data,settings:{...data.settings,instructions:e.target.value}})}/><textarea rows={3} placeholder="Namba za simu, benki na majina ya akaunti" className="w-full p-3 bg-neutral-800 rounded-xl" value={data.settings?.payment_details||""} onChange={e=>S({...data,settings:{...data.settings,payment_details:e.target.value}})}/><button className="bg-red-600 rounded-xl p-3 w-full font-bold">Hifadhi maelekezo</button></form><section className="bg-neutral-900 p-5 rounded-2xl"><h2 className="font-bold text-xl mb-3">Maombi ya malipo</h2>{data.requests?.map((x:any)=><article key={x.id} className="border-b border-neutral-700 py-3 text-sm"><b>{x.customer_name} · {x.course_title}</b><p>Transaction: {x.transaction_id}</p><p>{x.payer_name} · {x.payer_phone} · TSh {x.price}</p><p>Hali: {x.status}</p>{x.status==="pending"&&<div className="flex gap-2 mt-2"><button onClick={()=>review(x.id,"approved")} className="bg-green-700 rounded-lg px-3 py-2">Kubali</button><button onClick={()=>review(x.id,"rejected")} className="bg-red-700 rounded-lg px-3 py-2">Kataa</button></div>}</article>)}{!data.requests?.length&&<p className="text-neutral-400">Hakuna maombi bado.</p>}</section></div></div><section className="bg-neutral-900 p-5 rounded-2xl mt-5"><h2 className="font-bold text-xl mb-3">Mafunzo yaliyopo</h2>{data.courses?.map((x:any)=><article key={x.id} className="flex flex-wrap justify-between gap-3 border-b border-neutral-700 py-3"><div><b>{x.title}</b><p className="text-sm text-neutral-400">{x.content_type==="pdf"?"PDF":x.content_type==="video"?"Video":"Kawaida"} · TSh {x.price} · {x.is_published?"Yamechapishwa":"Yamefichwa"}</p></div><div className="flex gap-2"><button onClick={()=>{E(x.id);D({...x});PF(null)}} className="px-3 py-2 bg-neutral-700 rounded-lg">Hariri</button><button onClick={async()=>{if(confirm("Futa mafunzo haya?")){await fetch("/api/admin/trainings",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});load()}}} className="px-3 py-2 bg-red-800 rounded-lg">Futa</button></div></article>)}</section></div></main>}
+
+type Draft = {
+  title: string; description: string; content_type: string; body: string;
+  video_url: string; pdf_url: string; pdf_file_name: string; price: number | string;
+  is_published: boolean; cover_image_url: string; lesson_count: number | string; duration: string;
+};
+const emptyDraft: Draft = {
+  title: "", description: "", content_type: "article", body: "", video_url: "",
+  pdf_url: "", pdf_file_name: "", price: 0, is_published: false,
+  cover_image_url: "", lesson_count: 1, duration: "",
+};
+
+export default function AdminTrainings() {
+  const [data, setData] = useState<any>({ courses: [], requests: [], settings: {} });
+  const [draft, setDraft] = useState<Draft>({ ...emptyDraft });
+  const [edit, setEdit] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+
+  async function load() {
+    const response = await fetch("/api/admin/trainings", { cache: "no-store" });
+    if (response.status === 401) { location.href = "/admin"; return; }
+    const result = await response.json();
+    setData(result);
+  }
+  useEffect(() => { load(); }, []);
+
+  async function save(e: any) {
+    e.preventDefault(); setBusy(true); setMsg("");
+    try {
+      let payload: any = { ...draft };
+      if (coverFile) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(coverFile.type) || coverFile.size > 8 * 1024 * 1024) {
+          throw new Error("Chagua picha ya JPG, PNG au WEBP isiyozidi 8MB.");
+        }
+        setMsg("Inapakia picha ya kozi...");
+        const blob = await upload(coverFile.name, coverFile, { access: "public", handleUploadUrl: "/api/admin/trainings/cover-upload" });
+        payload.cover_image_url = blob.url;
+      }
+      if (draft.content_type === "pdf") {
+        if (pdfFile) {
+          if (pdfFile.type !== "application/pdf" || pdfFile.size > 25 * 1024 * 1024) throw new Error("Chagua PDF isiyozidi 25MB.");
+          if (await pdfFile.slice(0, 5).text() !== "%PDF-") throw new Error("Faili hili si PDF halisi.");
+          setMsg("Inapakia PDF ya somo...");
+          const blob = await upload(pdfFile.name, pdfFile, { access: "public", handleUploadUrl: "/api/admin/trainings/pdf-upload" });
+          payload.pdf_url = blob.url; payload.pdf_file_name = pdfFile.name;
+        } else if (!draft.pdf_url) throw new Error("Chagua PDF ya somo kwanza.");
+      }
+      const response = await fetch("/api/admin/trainings", {
+        method: edit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(edit ? { id: edit, data: payload } : payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Imeshindikana kuhifadhi.");
+      setDraft({ ...emptyDraft }); setEdit(""); setPdfFile(null); setCoverFile(null);
+      await load(); setMsg("Mafunzo yamehifadhiwa.");
+    } catch (error: any) { setMsg(error.message || "Hitilafu imetokea."); }
+    finally { setBusy(false); }
+  }
+
+  async function saveSettings(e: any) {
+    e.preventDefault();
+    const response = await fetch("/api/admin/trainings", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "settings", ...data.settings }),
+    });
+    setMsg(response.ok ? "Maelekezo ya malipo yamehifadhiwa." : "Imeshindikana kuhifadhi maelekezo.");
+    await load();
+  }
+
+  async function review(id: string, status: string) {
+    const note = status === "rejected" ? (prompt("Andika sababu ya kukataa ombi:") || "").trim() : "";
+    if (status === "rejected" && !note) { setMsg("Lazima uandike sababu ya kukataa."); return; }
+    const response = await fetch("/api/admin/trainings", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "review", id, status, admin_note: note }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.ok) {
+      setMsg(status === "approved" ? "Malipo yamekubaliwa. Mfumo umejaribu kusawazisha mwanafunzi na Systeme.io." : "Ombi limekataliwa.");
+      await load();
+    } else setMsg(result.error || "Imeshindikana kubadilisha hali.");
+  }
+
+  return <main className="training-admin">
+    <div className="training-admin-inner">
+      <a href="/admin">← Dashboard kuu</a>
+      <h1>Usimamizi wa Mafunzo</h1>
+      {msg && <p className="training-admin-message" role="status">{msg}</p>}
+
+      <div className="training-admin-grid">
+        <form onSubmit={save} className="training-admin-panel">
+          <h2>{edit ? "Hariri mafunzo" : "Ongeza mafunzo"}</h2>
+          <label>Jina la mafunzo
+            <input required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Mfano: AI Website Development" />
+          </label>
+          <label>Maelezo mafupi
+            <textarea rows={3} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} placeholder="Eleza mwanafunzi atajifunza nini..." />
+          </label>
+          <label>Picha ya jalada la kozi
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setCoverFile(e.target.files?.[0] || null)} />
+          </label>
+          {coverFile && <p className="training-admin-hint">Picha mpya: {coverFile.name}</p>}
+          {!coverFile && draft.cover_image_url && <img className="training-admin-cover-preview" src={draft.cover_image_url} alt="Picha ya jalada la kozi" />}
+          <div className="training-admin-two">
+            <label>Idadi ya masomo
+              <input type="number" min="1" max="500" value={draft.lesson_count} onChange={e => setDraft({ ...draft, lesson_count: e.target.value })} />
+            </label>
+            <label>Muda wa kozi
+              <input value={draft.duration} onChange={e => setDraft({ ...draft, duration: e.target.value })} placeholder="Mfano: Saa 2 dakika 30" />
+            </label>
+          </div>
+          <label>Aina ya mafunzo
+            <select value={draft.content_type} onChange={e => setDraft({ ...draft, content_type: e.target.value })}>
+              <option value="article">Mafunzo ya kawaida</option><option value="video">Mafunzo ya video</option><option value="pdf">PDF / Kitabu</option>
+            </select>
+          </label>
+          {draft.content_type === "video" ? <label>Video URL (YouTube, Vimeo au Mux)
+            <input value={draft.video_url} onChange={e => setDraft({ ...draft, video_url: e.target.value })} placeholder="Bandika video URL" />
+          </label> : draft.content_type === "pdf" ? <label>PDF kutoka kwenye simu/kifaa chako
+            <input type="file" accept="application/pdf,.pdf" onChange={e => setPdfFile(e.target.files?.[0] || null)} />
+            <span className="training-admin-hint">{pdfFile ? "Imechaguliwa: " + pdfFile.name : draft.pdf_file_name ? "PDF iliyopo: " + draft.pdf_file_name : "PDF isiyozidi 25MB."}</span>
+          </label> : <label>Maudhui ya somo
+            <textarea rows={7} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} placeholder="Andika maudhui ya somo..." />
+          </label>}
+          <label>Bei (weka 0 kwa bure)
+            <input type="number" min="0" value={draft.price} onChange={e => setDraft({ ...draft, price: e.target.value })} />
+          </label>
+          <label className="training-admin-check"><input type="checkbox" checked={!!draft.is_published} onChange={e => setDraft({ ...draft, is_published: e.target.checked })} /> Chapisha kwa wateja</label>
+          <button disabled={busy}>{busy ? "Inahifadhi..." : edit ? "Hifadhi mabadiliko" : "Hifadhi mafunzo"}</button>
+          {edit && <button type="button" className="training-admin-secondary" onClick={() => { setEdit(""); setDraft({ ...emptyDraft }); setPdfFile(null); setCoverFile(null); }}>Ghairi kuhariri</button>}
+        </form>
+
+        <div className="training-admin-side">
+          <form onSubmit={saveSettings} className="training-admin-panel">
+            <h2>Maelekezo ya malipo</h2>
+            <label>Maelekezo kwa mteja
+              <textarea rows={3} value={data.settings?.instructions || ""} onChange={e => setData({ ...data, settings: { ...data.settings, instructions: e.target.value } })} />
+            </label>
+            <label>Namba za simu, benki na majina ya akaunti
+              <textarea rows={3} value={data.settings?.payment_details || ""} onChange={e => setData({ ...data, settings: { ...data.settings, payment_details: e.target.value } })} />
+            </label>
+            <button>Hifadhi maelekezo</button>
+          </form>
+          <section className="training-admin-panel">
+            <h2>Maombi ya malipo</h2>
+            {data.requests?.map((item: any) => <article className="training-admin-request" key={item.id}>
+              <strong>{item.customer_name} · {item.course_title}</strong>
+              <p>Transaction: {item.transaction_id}</p>
+              <p>{item.payer_name} · {item.payer_phone} · TSh {Number(item.price).toLocaleString("en-US")}</p>
+              <p>Hali: {item.status}</p>
+              {item.status === "pending" && <div className="training-admin-actions">
+                <button type="button" onClick={() => review(item.id, "approved")}>Kubali malipo</button>
+                <button type="button" className="training-admin-danger" onClick={() => review(item.id, "rejected")}>Kataa ombi</button>
+              </div>}
+            </article>)}
+            {!data.requests?.length && <p className="training-admin-hint">Hakuna maombi bado.</p>}
+          </section>
+        </div>
+      </div>
+
+      <section className="training-admin-panel training-admin-course-list">
+        <h2>Mafunzo yaliyopo</h2>
+        {data.courses?.map((course: any) => <article className="training-admin-course" key={course.id}>
+          {course.cover_image_url ? <img src={course.cover_image_url} alt="" /> : <div className="training-admin-no-cover">Picha haijawekwa</div>}
+          <div className="training-admin-course-info">
+            <strong>{course.title}</strong>
+            <p>{course.lesson_count || 1} masomo · {course.duration || "Muda haujawekwa"} · TSh {Number(course.price).toLocaleString("en-US")}</p>
+            <p>{course.content_type === "pdf" ? "PDF" : course.content_type === "video" ? "Video" : "Kawaida"} · {course.is_published ? "Yamechapishwa" : "Yamefichwa"}</p>
+          </div>
+          <div className="training-admin-actions">
+            <button type="button" className="training-admin-secondary" onClick={() => { setEdit(course.id); setDraft({ ...emptyDraft, ...course }); setPdfFile(null); setCoverFile(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Hariri</button>
+            <button type="button" className="training-admin-danger" onClick={async () => { if (confirm("Futa mafunzo haya?")) { await fetch("/api/admin/trainings", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: course.id }) }); await load(); } }}>Futa</button>
+          </div>
+        </article>)}
+        {!data.courses?.length && <p className="training-admin-hint">Hakuna mafunzo yaliyowekwa.</p>}
+      </section>
+    </div>
+  </main>;
+}
