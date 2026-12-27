@@ -22,6 +22,7 @@ export default function AdminTrainings() {
   const [busy, setBusy] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [activeTab, setActiveTab] = useState<"courses" | "payments">("courses");
 
   async function load() {
     const response = await fetch("/api/admin/trainings", { cache: "no-store" });
@@ -95,8 +96,13 @@ export default function AdminTrainings() {
       <h1>Usimamizi wa Mafunzo</h1>
       {msg && <p className="training-admin-message" role="status">{msg}</p>}
 
-      <div className="training-admin-grid">
-        <form onSubmit={save} className="training-admin-panel">
+      <div className="training-admin-tabs" role="tablist" aria-label="Sehemu za usimamizi wa mafunzo">
+        <button type="button" role="tab" aria-selected={activeTab === "courses"} className={activeTab === "courses" ? "active" : ""} onClick={() => setActiveTab("courses")}>Mafunzo</button>
+        <button type="button" role="tab" aria-selected={activeTab === "payments"} className={activeTab === "payments" ? "active" : ""} onClick={() => setActiveTab("payments")}>Malipo <span>{data.requests?.filter((item: any) => item.status === "pending").length || 0}</span></button>
+      </div>
+
+      <div className="training-admin-grid" data-tab={activeTab}>
+        {activeTab === "courses" && <form onSubmit={save} className="training-admin-panel">
           <h2>{edit ? "Hariri mafunzo" : "Ongeza mafunzo"}</h2>
           <label>Jina la mafunzo
             <input required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Mfano: AI Website Development" />
@@ -136,9 +142,9 @@ export default function AdminTrainings() {
           <label className="training-admin-check"><input type="checkbox" checked={!!draft.is_published} onChange={e => setDraft({ ...draft, is_published: e.target.checked })} /> Chapisha kwa wateja</label>
           <button disabled={busy}>{busy ? "Inahifadhi..." : edit ? "Hifadhi mabadiliko" : "Hifadhi mafunzo"}</button>
           {edit && <button type="button" className="training-admin-secondary" onClick={() => { setEdit(""); setDraft({ ...emptyDraft }); setPdfFile(null); setCoverFile(null); }}>Ghairi kuhariri</button>}
-        </form>
+        </form>}
 
-        <div className="training-admin-side">
+        {activeTab === "payments" && <div className="training-admin-side">
           <form onSubmit={saveSettings} className="training-admin-panel">
             <h2>Maelekezo ya malipo</h2>
             <label>Maelekezo kwa mteja
@@ -163,10 +169,10 @@ export default function AdminTrainings() {
             </article>)}
             {!data.requests?.length && <p className="training-admin-hint">Hakuna maombi bado.</p>}
           </section>
-        </div>
+        </div>}
       </div>
 
-      <section className="training-admin-panel training-admin-course-list">
+      {activeTab === "courses" && <section className="training-admin-panel training-admin-course-list">
         <h2>Mafunzo yaliyopo</h2>
         {data.courses?.map((course: any) => <article className="training-admin-course" key={course.id}>
           {course.cover_image_url ? <img src={course.cover_image_url} alt="" /> : <div className="training-admin-no-cover">Picha haijawekwa</div>}
@@ -181,7 +187,7 @@ export default function AdminTrainings() {
           </div>
         </article>)}
         {!data.courses?.length && <p className="training-admin-hint">Hakuna mafunzo yaliyowekwa.</p>}
-      </section>
+      </section>}
     </div>
   </main>;
 }
