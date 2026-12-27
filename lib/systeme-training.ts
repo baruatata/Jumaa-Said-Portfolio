@@ -39,7 +39,8 @@ export async function syncTrainingContact(input: {
   email?: string | null;
   name?: string | null;
   phone?: string | null;
-  approved: boolean;
+  approved?: boolean;
+  status?: "pending" | "approved" | "rejected";
 }) {
   if (!process.env.SYSTEME_API_KEY) return { status: "not_configured" as const };
   const email = String(input.email || "").trim().toLowerCase();
@@ -65,24 +66,25 @@ export async function syncTrainingContact(input: {
   }
   if (!contact?.id) throw new Error("Systeme.io haikupata au kuunda contact ya mwanafunzi.");
 
+  const status = input.status || (input.approved ? "approved" : "pending");
   const pendingTag = await ensureTag("Lumbwa Digital - Ombi la Mafunzo");
   const approvedTag = await ensureTag("Lumbwa Digital - Mafunzo Yameidhinishwa");
-  if (input.approved) {
-    await request("/contacts/" + contact.id + "/tags", {
-      method: "POST", body: JSON.stringify({ tagId: approvedTag }),
-    });
+  const rejectedTag = await ensureTag("Lumbwa Digital - Ombi Limekataliwa");
+  const selectedTag = status === "approved" ? approvedTag : status === "rejected" ? rejectedTag : pendingTag;
+  await request("/contacts/" + contact.id + "/tags", {
+    method: "POST", body: JSON.stringify({ tagId: selectedTag }),
+  });
+  for (const staleTag of [pendingTag, approvedTag, rejectedTag].filter((tagId) => tagId !== selectedTag)) {
     try {
-      await request("/contacts/" + contact.id + "/tags/" + pendingTag, { method: "DELETE" });
-    } catch {}
-  } else {
-    await request("/contacts/" + contact.id + "/tags", {
-      method: "POST", body: JSON.stringify({ tagId: pendingTag }),
-    });
+      await request("/contacts/" + contact.id + "/tags/" + staleTag, { method: "DELETE" });
+    } catch (error) {
+      console.warn("[systeme.io] Could not remove old training tag:", error);
+    }
   }
   return { status: "synced" as const, contactId: contact.id };
 }
 
-export async function syncEnrollmentById(enrollmentId: string, approved: boolean) {
+export async function syncEnrollmentById(enrollmentId: string, status: "pending" | "approved" | "rejected" | boolean) {
   const { rows } = await db.query(
     `SELECT c.email,c.name,c.phone
      FROM training_enrollments e
@@ -91,5 +93,5 @@ export async function syncEnrollmentById(enrollmentId: string, approved: boolean
     [enrollmentId]
   );
   if (!rows[0]) return { status: "missing" as const };
-  return syncTrainingContact({ ...rows[0], approved });
+  return syncTrainingContact({ ...rows[0], status: typeof status === "boolean" ? (status ? "approved" : "pending") : status });
 }
