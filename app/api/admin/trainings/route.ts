@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import { db } from "@/lib/master-db";
 import { getAdminEmail } from "@/lib/admin-auth";
-import { syncEnrollmentById } from "@/lib/systeme-training";
+import { syncEnrollmentById, syncTrainingContact } from "@/lib/systeme-training";
 
 export const runtime = "nodejs";
 
 async function ensureCourseMetadata() {
+  await db.query("CREATE TABLE IF NOT EXISTS training_lifetime_enrollments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE, transaction_id TEXT NOT NULL, payer_name TEXT NOT NULL, payer_phone TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', admin_note TEXT NOT NULL DEFAULT '', decision_sms_status TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(customer_id))");
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS cover_image_url TEXT NOT NULL DEFAULT ''");
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS lesson_count INTEGER NOT NULL DEFAULT 1");
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS duration TEXT NOT NULL DEFAULT ''");
@@ -50,11 +51,11 @@ export async function GET() {
   const [courses, requests, settings] = await Promise.all([
     db.query("SELECT * FROM training_courses ORDER BY created_at DESC"),
     db.query(
-      `SELECT e.*,c.name AS customer_name,c.email,c.phone,t.title AS course_title,t.price
+      `SELECT e.*,c.name AS customer_name,c.email,c.phone,t.title AS course_title,t.price,'course'::text AS purchase_type
        FROM training_enrollments e
        JOIN customers c ON c.id=e.customer_id
        JOIN training_courses t ON t.id=e.course_id
-       ORDER BY e.created_at DESC`
+       UNION ALL SELECT e.id,e.customer_id,e.transaction_id,e.payer_name,e.payer_phone,e.status,e.admin_note,e.created_at,c.name AS customer_name,c.email,c.phone,'Kifurushi cha Lifetime'::text AS course_title,10000::numeric AS price,'lifetime'::text AS purchase_type FROM training_lifetime_enrollments e JOIN customers c ON c.id=e.customer_id ORDER BY created_at DESC`
     ),
     db.query("SELECT * FROM training_payment_settings WHERE id=1"),
   ]);
