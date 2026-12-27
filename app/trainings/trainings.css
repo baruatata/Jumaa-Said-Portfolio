@@ -15,7 +15,6 @@ body.dark .training-page{--bg:#0A0A0A;--surface:#141414;--surface-alt:#1A1A1A;--
 .training-brand{display:flex;align-items:center;flex-shrink:0;min-width:0;text-decoration:none}
 .training-wordmark{color:#fff;font-size:15px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
 .training-wordmark b{color:#DC2626}
-.training-brand img{display:block;width:104px;height:62px;object-fit:contain}
 .training-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .training-header-icon,.training-header-menu{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
 .training-header-icon{background:transparent;border:1px solid #ffffff40}
@@ -41,7 +40,7 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
 .training-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .training-cover-placeholder{height:100%;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:radial-gradient(circle at 75% 20%,#DC262633,transparent 36%),linear-gradient(135deg,#0A0A0A,#262626);color:#fff}
 .training-cover-placeholder span{font-size:10px;font-weight:800;letter-spacing:2px;color:#DC2626}
-.training-cover-placeholder strong{font-size:clamp(20px,3vw,30px);line-height:1.15;max-width:90%;overflow-wrap:anywhere}
+.training-cover-mark{font-size:clamp(64px,14vw,120px);line-height:.9;font-weight:800;letter-spacing:-.09em;color:#ffffff18;text-align:right;margin-top:auto}
 .training-card-content{padding:20px 21px 22px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .training-type{font-size:9px;letter-spacing:1.5px;font-weight:800;color:var(--accent)}
 .training-card h2{font-size:clamp(21px,2.4vw,27px);line-height:1.22;letter-spacing:-.035em;margin:10px 0 7px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
@@ -51,8 +50,8 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
 .training-price-row{width:100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:15px;padding-bottom:15px;border-bottom:1px solid var(--border)}
 .training-price-row strong{font-size:23px;line-height:1.2;font-weight:800;color:var(--accent)}
 .training-price-row span{font-size:13px;color:var(--muted)}
-.training-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px}
-.training-action{margin:0;border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:#fff;font-size:14px;font-weight:800;line-height:1.35;cursor:pointer;min-height:46px;transition:background .2s}
+.training-card-actions{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;width:100%;min-width:0;padding-top:14px}.training-card-actions .training-action{flex:0 1 auto}
+.training-action{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;min-width:0;max-width:100%;min-height:46px;margin:0;border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:#fff;font-size:14px;font-weight:800;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .2s}
 .training-action:hover{background:var(--accent-dark)}
 .training-status{margin:14px 0 0;font-size:13px;font-weight:700;line-height:1.6}
 .training-status.pending{color:#9a6700}.training-status.rejected{color:#DC2626}
@@ -79,11 +78,10 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
  .training-page{padding:0 15px 80px}
  .training-site-header{top:12px;padding:0 12px}
  .training-header-pill{padding:7px 10px}
- .training-brand img{width:88px;height:54px}
  .training-wordmark{font-size:14px}
  .training-header-actions{gap:7px}
  .training-header-icon,.training-header-menu{width:40px;height:40px;min-width:40px;min-height:40px}
- .training-wrap{padding-top:100px}
+ .training-wrap{padding-top:88px}
  .training-intro{padding:20px 0 24px}
  .training-title{font-size:clamp(33px,9vw,42px);letter-spacing:-.04em}
  .training-description{font-size:15px}
