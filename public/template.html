@@ -226,6 +226,16 @@
     }
 </style>
 
+  <style id="homepage-reveal-visibility-fix">
+    /* Keep homepage content visible even if the reveal observer or shared CSS fails. */
+    main section.reveal,
+    main .reveal-item {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+    }
+  </style>
+
   <style id="site-content-protection">
     html, body, body * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
     input, textarea, select, [contenteditable="true"] { -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; }
