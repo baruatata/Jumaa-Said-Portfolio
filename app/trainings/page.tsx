@@ -32,6 +32,7 @@ export default function Trainings() {
   const [access, setAccess] = useState<Access[]>([]);
   const [settings, setSettings] = useState<any>({});
   const [selected, setSelected] = useState<Course | null>(null);
+  const [videoSelected, setVideoSelected] = useState<Course | null>(null);
   const [expanded, setExpanded] = useState("");
   const [form, setForm] = useState({ transaction_id: "", payer_name: "", payer_phone: "" });
   const [message, setMessage] = useState("");
@@ -110,12 +111,12 @@ export default function Trainings() {
                   {!free && <span>Ufikiaji wa kozi</span>}
                 </div>
 
-                {enrollment?.status === "pending" ? <p className="training-status pending">Ombi limetumwa · linasubiri uthibitisho wa Admin.</p> :
-                  enrollment?.status === "rejected" ? <p className="training-status rejected">Ombi limekataliwa. {enrollment.admin_note || ""}</p> :
-                  <div className="training-card-actions">
-                    {unlocked ? <button className="training-action" onClick={() => setExpanded(isExpanded ? "" : course.id)}>{isExpanded ? "Funga somo" : free ? "Anza kujifunza" : "Fungua mafunzo"}</button> :
-                      <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>Omba kujiunga</button>}
-                  </div>}
+                {enrollment?.status === "pending" && <p className="training-status pending">Ombi limetumwa · linasubiri uthibitisho wa Admin.</p>}
+                {enrollment?.status === "rejected" && <p className="training-status rejected">Ombi limekataliwa. {enrollment.admin_note || ""}</p>}
+                <div className="training-card-actions">
+                  {unlocked ? <button className="training-action" onClick={() => course.content_type === "video" ? setVideoSelected(course) : setExpanded(isExpanded ? "" : course.id)}>{course.content_type === "video" ? "Tazama video" : isExpanded ? "Funga somo" : free ? "Anza kujifunza" : "Fungua mafunzo"}</button> :
+                    <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>{enrollment?.status === "pending" ? "Maelekezo ya malipo" : enrollment?.status === "rejected" ? "Lipa / Tuma tena" : "Lipa na ufungue kozi"}</button>}
+                </div>
                 {isExpanded && unlocked && <div className="training-open-content">
                   {course.content_type === "video" ? (isMuxStream(course.video_url) ? <video className="training-video" src={course.video_url} controls playsInline preload="metadata" /> : <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />) :
                     course.content_type === "pdf" ? <div className="training-pdf-reader"><iframe src={"/api/trainings/" + course.id + "/pdf"} title={course.pdf_file_name || course.title} loading="lazy" /><a href={"/api/trainings/" + course.id + "/pdf"} target="_blank" rel="noreferrer">Fungua PDF kwenye ukurasa mzima</a></div> :
@@ -131,11 +132,42 @@ export default function Trainings() {
     {selected && <div className="training-modal" onClick={e => { if (e.target === e.currentTarget) setSelected(null); }}>
       <form onSubmit={submit} className="training-form">
         <button type="button" className="training-close" aria-label="Funga" onClick={() => setSelected(null)}>×</button>
-        <h2>Ombi la kujiunga</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
+        <span className="training-type">LUMBWA DIGITAL · MALIPO YA MAFUNZO</span>
+        <h2>Lipia kozi ili uifungue</h2><p>{selected.title} · TSh {Number(selected.price).toLocaleString("en-US")}</p>
         <div className="training-payment-details">{[settings.instructions, settings.payment_details].filter(Boolean).join("\n\n") || "Maelekezo ya malipo bado hayajawekwa. Tafadhali wasiliana na Admin."}</div>
+        <p className="training-payment-note">Baada ya kulipa, jaza taarifa hizi. Kozi itafunguliwa baada ya Admin kuthibitisha malipo.</p>
         {(["transaction_id", "payer_name", "payer_phone"] as const).map(key => <label key={key} className="training-field">{key === "transaction_id" ? "Transaction ID" : key === "payer_name" ? "Jina la aliyelipa" : "Namba aliyotumia kulipa"}<input required value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} /></label>)}
-        <button disabled={busy} className="training-submit">{busy ? "Inatuma..." : "Tuma ombi la uthibitisho"}</button>
+        <button disabled={busy} className="training-submit">{busy ? "Inatuma..." : "Nimelipa · Tuma uthibitisho"}</button>
       </form>
+    </div>}
+    {videoSelected && <div className="training-video-modal" role="dialog" aria-modal="true" aria-label={"Somo la video: " + videoSelected.title} onClick={e => { if (e.target === e.currentTarget) setVideoSelected(null); }}>
+      <section className="training-video-dialog">
+        <header className="training-video-modal-head">
+          <div><span className="training-type">MAFUNZO YA VIDEO · LUMBWA DIGITAL</span><h2>{videoSelected.title}</h2></div>
+          <button type="button" className="training-close" aria-label="Funga video" onClick={() => setVideoSelected(null)}>×</button>
+        </header>
+        {videoSelected.description && <p className="training-video-summary">{videoSelected.description}</p>}
+        <div className="training-video-stage">
+          {isMuxStream(videoSelected.video_url) ? <video className="training-video" src={videoSelected.video_url} controls playsInline autoPlay preload="metadata" /> :
+            <iframe className="training-video" src={videoEmbed(videoSelected.video_url) + (videoEmbed(videoSelected.video_url).includes("?") ? "&" : "?") + "autoplay=1"} title={videoSelected.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
+        </div>
+        <div className="training-video-lessons">
+          <h3>Masomo mengine ya video</h3>
+          {courses.filter(item => item.content_type === "video").map(item => {
+            const itemAccess = access.find(entry => entry.course_id === item.id);
+            const itemFree = Number(item.price) === 0;
+            const itemUnlocked = itemFree || itemAccess?.status === "approved";
+            return <button type="button" key={item.id} className={"training-video-lesson" + (item.id === videoSelected.id ? " active" : "")} onClick={() => {
+              if (itemUnlocked) setVideoSelected(item);
+              else { setVideoSelected(null); if (!logged) location.href = "/?account=login"; else setSelected(item); }
+            }}>
+              <span className="training-video-play" aria-hidden="true">▶</span>
+              <span><strong>{item.title}</strong><small>{itemFree ? "Somo la bure" : "TSh " + Number(item.price).toLocaleString("en-US") + (itemUnlocked ? " · Limefunguliwa" : " · Lipa kwanza")}</small></span>
+              {!itemUnlocked && <span className="training-video-lock">LIPA</span>}
+            </button>;
+          })}
+        </div>
+      </section>
     </div>}
   </main>;
 }
