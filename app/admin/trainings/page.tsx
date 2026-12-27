@@ -81,7 +81,7 @@ export default function AdminTrainings() {
     if (status === "rejected" && !note) { setMsg("Lazima uandike sababu ya kukataa."); return; }
     const response = await fetch("/api/admin/trainings", {
       method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "review", id, status, admin_note: note }),
+      body: JSON.stringify({ action: "review", id, status, admin_note: note, purchase_type: data.requests?.find((item: any) => item.id === id)?.purchase_type }),
     });
     const result = await response.json().catch(() => ({}));
     if (response.ok) {
@@ -136,9 +136,7 @@ export default function AdminTrainings() {
           </label> : <label>Maudhui ya somo
             <textarea rows={7} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} placeholder="Andika maudhui ya somo..." />
           </label>}
-          <label>Bei (weka 0 kwa bure)
-            <input type="number" min="0" value={draft.price} onChange={e => setDraft({ ...draft, price: e.target.value })} />
-          </label>
+          <label className="training-admin-check"><input type="checkbox" checked={Number(draft.price) === 0} onChange={e => setDraft({ ...draft, price: e.target.checked ? 0 : 10000 })} /> Mafunzo ya bure (bila tiki yanahitaji kifurushi cha Lifetime)</label>
           <label className="training-admin-check"><input type="checkbox" checked={!!draft.is_published} onChange={e => setDraft({ ...draft, is_published: e.target.checked })} /> Chapisha kwa wateja</label>
           <button disabled={busy}>{busy ? "Inahifadhi..." : edit ? "Hifadhi mabadiliko" : "Hifadhi mafunzo"}</button>
           {edit && <button type="button" className="training-admin-secondary" onClick={() => { setEdit(""); setDraft({ ...emptyDraft }); setPdfFile(null); setCoverFile(null); }}>Ghairi kuhariri</button>}
@@ -160,7 +158,7 @@ export default function AdminTrainings() {
             {data.requests?.map((item: any) => <article className="training-admin-request" key={item.id}>
               <strong>{item.customer_name} · {item.course_title}</strong>
               <p>Transaction: {item.transaction_id}</p>
-              <p>{item.payer_name} · {item.payer_phone} · TSh {Number(item.price).toLocaleString("en-US")}</p>
+              <p>{item.payer_name} · {item.payer_phone} · {item.purchase_type === "lifetime" ? "TSh 10,000" : Number(item.price) === 0 ? "BURE" : "Lifetime"}</p>
               <p>Hali: {item.status}</p>
               {item.status === "pending" && <div className="training-admin-actions">
                 <button type="button" onClick={() => review(item.id, "approved")}>Kubali malipo</button>
@@ -178,7 +176,7 @@ export default function AdminTrainings() {
           {course.cover_image_url ? <img src={course.cover_image_url} alt="" /> : <div className="training-admin-no-cover">Picha haijawekwa</div>}
           <div className="training-admin-course-info">
             <strong>{course.title}</strong>
-            <p>{course.lesson_count || 1} masomo · {course.duration || "Muda haujawekwa"} · TSh {Number(course.price).toLocaleString("en-US")}</p>
+            <p>{course.lesson_count || 1} masomo · {course.duration || "Muda haujawekwa"} · {Number(course.price) === 0 ? "BURE" : "Lifetime · TSh 10,000"}</p>
             <p>{course.content_type === "pdf" ? "PDF" : course.content_type === "video" ? "Video" : "Kawaida"} · {course.is_published ? "Yamechapishwa" : "Yamefichwa"}</p>
           </div>
           <div className="training-admin-actions">
