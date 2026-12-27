@@ -22,7 +22,6 @@ export default function SiteHeader() {
       <div className="training-header-pill">
         <a href="/" className="training-brand" aria-label="Lumbwa Digital">
           <span className="training-wordmark">LUMBWA <b>DIGITAL.</b></span>
-          <img src="/api/training-logo" alt="Lumbwa Digital" onError={e => { e.currentTarget.style.display = "none"; }} />
         </a>
         <div className="training-header-actions">
           <button type="button" onClick={toggleTheme} aria-label="Badili mwanga au giza" className="training-header-icon">
