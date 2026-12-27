@@ -233,23 +233,23 @@
 </style>
 
   <style id="homepage-readable-text-fix">
-    @media (max-width: 620px) {
-      main section .text-sm,
-      main section .muted.text-sm,
-      #faqList > details > p {
-        font-size: 16px !important;
-        line-height: 1.65 !important;
-      }
-      #faqList > details > summary {
-        font-size: 16px !important;
-        line-height: 1.5 !important;
-      }
+    main section .text-sm,
+    main section .muted.text-sm,
+    #faqList > details > p,
+    #faqList .faq-inner {
+      font-size: 16px !important;
+      line-height: 1.65 !important;
     }
-    @media (min-width: 621px) {
-      main section .text-sm,
-      main section .muted.text-sm {
-        font-size: 16px !important;
-        line-height: 1.65 !important;
+    #faqList > details > summary,
+    #faqList .faq-item > button {
+      font-size: 16px !important;
+      line-height: 1.5 !important;
+    }
+    @media (max-width: 620px) {
+      main section .text-xs,
+      main section .muted.text-xs {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
       }
     }
   </style>
@@ -975,39 +975,11 @@
       }).join('');
     })();
 
-    // Render FAQ Accordion
-    (function () {
-      var faqs = [
-        { q: 'Ninaanzaje kufanya mradi?', a: 'Chagua huduma unayohitaji kwenye fomu ya mawasiliano, jaza jina, namba ya simu na maelezo ya mradi wako, kisha tuma ombi. Timu yetu itapitia mahitaji yako na kuwasiliana nawe ili kufafanua kazi, bajeti na hatua zinazofuata. Unaweza pia kuandika moja kwa moja kupitia baruatata@proton.me.' },
-        { q: 'Unatoa huduma zipi?', a: 'Tunatoa utengenezaji wa tovuti na mifumo ya biashara, AI Automation ya kurahisisha kazi zinazojirudia, bidhaa za kidijitali, ubunifu wa picha na ushauri wa teknolojia. Kila huduma hupangwa kulingana na lengo, mahitaji na bajeti ya mteja.' },
-        { q: 'Mradi huchukua muda gani kukamilika?', a: 'Muda hutegemea ukubwa na ugumu wa mradi. Tovuti ya kawaida inaweza kuchukua wiki 1–3, wakati mfumo mkubwa au AI Automation unaweza kuchukua wiki 3–6 au zaidi. Baada ya kujadili mahitaji yako tutakupa makadirio ya muda na hatua za utekelezaji.' },
-        { q: 'Gharama za huduma zinapangwa vipi?', a: 'Bei hutegemea aina ya huduma, vipengele vinavyohitajika, muda wa kazi na kiwango cha ubinafsishaji. Baada ya kupokea ombi lako, tutachunguza mahitaji na kukupa makadirio kabla ya kuanza kazi. Hakuna kazi itakayoanzishwa bila makubaliano.' },
-        { q: 'Je, naweza kuomba marekebisho baada ya kazi kukamilika?', a: 'Ndiyo. Marekebisho yanayohusiana na makubaliano ya awali hushughulikiwa kulingana na wigo wa mradi. Mabadiliko mapya au vipengele vya ziada vinaweza kuhitaji makubaliano na gharama tofauti.' },
-        { q: 'Nitalipaje huduma?', a: 'Njia na ratiba ya malipo vitafafanuliwa wakati wa makubaliano ya mradi. Utapokea maelekezo ya malipo pamoja na kiasi kinachotakiwa kabla ya kulipa.' },
-        { q: 'Je, mnatoa mafunzo kwa wateja?', a: 'Ndiyo. Tembelea sehemu ya Mafunzo kwenye menu kupata mafunzo ya kawaida na ya video. Baadhi ni bure na mengine yanahitaji malipo; mafunzo ya kulipia hufunguliwa baada ya Admin kuthibitisha malipo.' },
-        { q: 'Nawezaje kuwasiliana na Lumbwa Digital?', a: 'Unaweza kutumia fomu ya mawasiliano kwenye tovuti au kutuma barua pepe kwa baruatata@proton.me. Tafadhali eleza huduma unayohitaji na namna bora ya kukupata ili timu iweze kukusaidia.' },
-        { q: 'Je, naweza kuona maendeleo ya kazi yangu?', a: 'Ndiyo. Baada ya kuwasiliana na timu na kukubaliana kuhusu mradi, utapewa taarifa za hatua za kazi na mawasiliano ya kufuatilia maendeleo.' },
-        { q: 'Je, tovuti au mfumo utakaojengwa utakuwa wangu?', a: 'Ndiyo. Umiliki wa kazi, akaunti na taarifa za mradi utaelezwa kwenye makubaliano ya huduma kabla ya kazi kuanza.' },
-        { q: 'Je, mnaweza kusaidia baada ya mfumo kuzinduliwa?', a: 'Ndiyo. Tunaweza kupanga huduma ya matengenezo, marekebisho na msaada wa kiufundi kulingana na mahitaji na makubaliano ya mradi.' }
-      ];
-
-      document.getElementById('faqList').innerHTML = faqs.map(function (f) {
-        return (
-          '<div class="faq-item surface border rounded-2xl overflow-hidden" data-open="false">' +
-            '<button type="button" onclick="window.toggleFaq(this)" class="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-bold text-base cursor-pointer">' +
-              '<span>' + f.q + '</span>' +
-              '<span class="faq-plus text-2xl font-light text-[#DC2626] leading-none shrink-0">+</span>' +
-            '</button>' +
-            '<div class="faq-content">' +
-              '<div class="faq-inner px-6 pb-5 text-sm muted leading-relaxed">' + f.a + '</div>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join('');
-    })();
-
+    // FAQ content is authored in the HTML as a no-JavaScript fallback.
+    // Keep that published content intact; do not replace it during page startup.
     window.toggleFaq = function (btn) {
       var item = btn.closest('.faq-item');
+      if (!item) return;
       var open = item.getAttribute('data-open') === 'true';
       item.setAttribute('data-open', String(!open));
     };
@@ -1017,48 +989,82 @@
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
       document.querySelectorAll('main section:not(:first-child)').forEach(function (section) {
-        var items = section.querySelectorAll('h2, h3, p, article, .surface');
-        items.forEach(function (el, index) {
+        section.querySelectorAll('h2, h3, p, article, .surface').forEach(function (el, index) {
           if (el.closest('.faq-content')) return;
           el.classList.add('reveal-item');
           el.style.transitionDelay = (Math.min(index % 5, 4) * 70) + 'ms';
           revealTargets.push(el);
         });
       });
+      revealTargets = Array.from(new Set(revealTargets));
 
-      if (reduceMotion || !('IntersectionObserver' in window)) {
-        revealTargets.forEach(function (el) { el.classList.add('active'); });
+      function runCounters(target) {
+        target.querySelectorAll('.count-up').forEach(function (el) {
+          if (el.dataset.done) return;
+          el.dataset.done = '1';
+          var value = parseInt(el.dataset.target, 10);
+          var suffix = el.dataset.suffix || '';
+          if (!Number.isFinite(value)) return;
+          var current = 0;
+          var step = Math.max(1, Math.ceil(value / 30));
+          var timer = window.setInterval(function () {
+            current += step;
+            if (current >= value) {
+              el.textContent = value + suffix;
+              window.clearInterval(timer);
+            } else {
+              el.textContent = current + suffix;
+            }
+          }, 30);
+        });
+      }
+
+      function activate(el) {
+        if (!el.classList.contains('active')) el.classList.add('active');
+        runCounters(el);
+      }
+
+      if (reduceMotion) {
+        revealTargets.forEach(activate);
         return;
       }
 
-      document.documentElement.classList.add('js-reveal-ready');
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('active');
-          var counters = entry.target.querySelectorAll('.count-up');
-          counters.forEach(function (el) {
-            if (el.dataset.done) return;
-            el.dataset.done = '1';
-            var target = parseInt(el.dataset.target, 10);
-            var suffix = el.dataset.suffix || '';
-            var current = 0;
-            var step = Math.max(1, Math.ceil(target / 30));
-            var timer = setInterval(function () {
-              current += step;
-              if (current >= target) {
-                el.textContent = target + suffix;
-                clearInterval(timer);
-              } else {
-                el.textContent = current + suffix;
-              }
-            }, 30);
-          });
-          observer.unobserve(entry.target);
-        });
-      }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+      // Prepare the observer before hiding anything, so unsupported browsers never
+      // leave homepage content invisible.
+      var observer = null;
+      try {
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              activate(entry.target);
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+        }
+      } catch (error) {
+        console.warn('Scroll reveal observer haikupatikana; natumia scroll fallback.', error);
+      }
 
-      revealTargets.forEach(function (el) { observer.observe(el); });
+      function revealVisible() {
+        var limit = window.innerHeight * 0.9;
+        revealTargets.forEach(function (el) {
+          if (el.classList.contains('active')) return;
+          var rect = el.getBoundingClientRect();
+          if (rect.top < limit && rect.bottom > 0) {
+            activate(el);
+            if (observer) observer.unobserve(el);
+          }
+        });
+      }
+
+      revealTargets.forEach(function (el) {
+        if (observer) observer.observe(el);
+      });
+      document.documentElement.classList.add('js-reveal-ready');
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      window.addEventListener('resize', revealVisible, { passive: true });
+      revealVisible();
     })();
 
     // Backdrop & Escape Handlers
