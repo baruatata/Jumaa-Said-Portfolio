@@ -10,7 +10,7 @@ type Draft = {
 };
 const emptyDraft: Draft = {
   title: "", description: "", content_type: "article", body: "", video_url: "",
-  pdf_url: "", pdf_file_name: "", price: 0, is_published: false,
+  pdf_url: "", pdf_file_name: "", price: 10000, is_published: false,
   cover_image_url: "", lesson_count: 1, duration: "",
 };
 
