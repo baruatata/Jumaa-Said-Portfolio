@@ -136,7 +136,7 @@ export async function PATCH(req: Request) {
     if (!isLifetime && body.status === "approved") {
       try {
         const details = await db.query(
-          `SELECT e.pdf_email_sent_at,c.email,c.name,t.id AS course_id,t.title,t.content_type,t.pdf_url
+          `SELECT e.pdf_email_sent_at,e.customer_id,c.email,c.name,t.id AS course_id,t.title,t.content_type,t.pdf_url
            FROM training_enrollments e JOIN customers c ON c.id=e.customer_id
            JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1`,
           [body.id]
@@ -145,7 +145,7 @@ export async function PATCH(req: Request) {
         if (enrollment?.content_type === "pdf" && enrollment.pdf_url && enrollment.email) {
           if (enrollment.pdf_email_sent_at) customerEmail = "already_sent";
           else {
-            const sent = await sendTrainingPdfEmail({ to: enrollment.email, customerName: enrollment.name, courseId: enrollment.course_id, courseTitle: enrollment.title });
+            const sent = await sendTrainingPdfEmail({ to: enrollment.email, customerName: enrollment.name, courseId: enrollment.course_id, customerId: enrollment.customer_id, courseTitle: enrollment.title });
             customerEmail = sent.status;
             if (sent.status === "sent") await db.query("UPDATE training_enrollments SET pdf_email_sent_at=NOW() WHERE id=$1 AND pdf_email_sent_at IS NULL", [body.id]);
           }
