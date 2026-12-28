@@ -1027,7 +1027,8 @@
         var a = (Math.PI * i) / points - Math.PI / 2;
         d += (i === 0 ? 'M ' : ' L ') + (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
       }
-      pathEl.setAttribute('d', d + ' Z');
+      // The decorative starburst is optional; never let its absence stop the rest of the homepage scripts.
+      if (pathEl) pathEl.setAttribute('d', d + ' Z');
     })();
 
     // Render Infinite Marquee with clear bold partner names
