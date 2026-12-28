@@ -443,6 +443,19 @@
     }
   </style>
 
+<style id="lumbwa-hero-white-text">.approach-copy,.approach-copy .approach-label,.approach-copy h1,.approach-copy h1 span,.approach-copy p,.approach-copy p span,.approach-copy .approach-contact{color:#fff!important}</style>
+  <style id="hero-white-text-fix">
+    /* Change only hero typography colours; preserve its layout and animation. */
+    .approach-copy .approach-label,
+    .approach-copy h1,
+    .approach-copy .approach-period,
+    .approach-copy p,
+    .approach-copy .approach-static-phrases,
+    .approach-copy .approach-contact {
+      color: #fff !important;
+    }
+  </style>
+
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -1588,6 +1601,7 @@
           var previousItems = track.dataset.itemCount;
           if (previousItems === String(items.length) && track.dataset.rendered === 'true') {
             section.classList.remove('hidden');
+            section.classList.add('active');
             return;
           }
           track.dataset.itemCount = String(items.length);
@@ -1626,6 +1640,7 @@
           showSlide(0);
           startAutoSlide();
           section.classList.remove('hidden');
+            section.classList.add('active');
         })
         .catch(function (error) {
           console.error('Imeshindikana kupakia matangazo:', error);

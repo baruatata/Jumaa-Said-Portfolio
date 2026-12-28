@@ -10,20 +10,23 @@ export function verifyCredentials(email: string, password: string) {
   return a.length === b.length && p.length === q.length && timingSafeEqual(a,b) && timingSafeEqual(p,q);
 }
 export async function createAdminSession() {
-  const payload = `${process.env.ADMIN_EMAIL!.trim().toLowerCase()}:${Date.now()+8*60*60*1000}`;
+  const payload = `${process.env.ADMIN_EMAIL!.trim().toLowerCase()}:${Date.now()+365*24*60*60*1000}`;
   const jar = await cookies();
-  jar.set(COOKIE, `${Buffer.from(payload).toString("base64url")}.${sign(payload)}`, { httpOnly:true, secure:process.env.NODE_ENV==="production", sameSite:"lax", path:"/", maxAge:8*60*60 });
+  jar.set(COOKIE, `${Buffer.from(payload).toString("base64url")}.${sign(payload)}`, { httpOnly:true, secure:process.env.NODE_ENV==="production", sameSite:"lax", path:"/", maxAge:365*24*60*60 });
 }
 export async function clearAdminSession() { (await cookies()).delete(COOKIE); }
 export async function getAdminEmail(): Promise<string|null> {
   if (!credentialsReady()) return null;
   const token=(await cookies()).get(COOKIE)?.value; if(!token) return null;
   const [encoded,mac]=token.split("."); if(!encoded||!mac) return null;
-  try { const payload=Buffer.from(encoded,"base64url").toString(); const expected=sign(payload);
+  try {
+    const payload=Buffer.from(encoded,"base64url").toString(), expected=sign(payload);
     const x=Buffer.from(mac), y=Buffer.from(expected);
     if(x.length!==y.length||!timingSafeEqual(x,y)) return null;
     const [email,expiry]=payload.split(":");
     if(email!==process.env.ADMIN_EMAIL!.trim().toLowerCase()||Number(expiry)<Date.now()) return null;
+    // Extend the admin session during use; it ends when the admin explicitly logs out.
+    await createAdminSession();
     return email;
   } catch { return null; }
 }
