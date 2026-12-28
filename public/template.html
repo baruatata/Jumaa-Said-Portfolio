@@ -994,6 +994,11 @@
               <label for="regPass" class="block text-xs font-bold mb-1.5">Nenosiri</label>
               <input id="regPass" type="password" minlength="8" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
             </div>
+            <div id="registerOtpWrap" class="hidden">
+              <label for="regOtp" class="block text-xs font-bold mb-1.5">OTP ya SMS</label>
+              <input id="regOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Ingiza tarakimu 6" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              <p class="text-xs muted mt-2">Namba ya uthibitisho imetumwa kwa SMS. Itatumika ndani ya dakika 5.</p>
+            </div>
             <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white text-sm font-extrabold hover:bg-[#B91C1C] transition-all cursor-pointer">
               Jisajili
             </button>
@@ -1409,35 +1414,55 @@
       }
     });
 
+    var registrationOtpSent = false;
     document.getElementById('registerForm').addEventListener('submit', async function (event) {
       event.preventDefault();
       var form = this;
       var status = document.getElementById('accountStatus');
       var button = form.querySelector('button[type="submit"]');
+      var otpInput = document.getElementById('regOtp');
+      var otpWrap = document.getElementById('registerOtpWrap');
+      var action = registrationOtpSent ? 'verify-register-otp' : 'request-register-otp';
       button.disabled = true;
-      button.textContent = 'Inasajili...';
+      button.textContent = registrationOtpSent ? 'Inathibitisha...' : 'Inatuma OTP...';
       try {
+        var payload = {
+          action: action,
+          name: document.getElementById('regName').value,
+          phone: document.getElementById('regPhone').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value
+        };
+        if (registrationOtpSent) payload.otp = otpInput.value.replace(/\\D/g, '').slice(0, 6);
         var response = await fetch('/api/customer/auth', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'register',
-            name: document.getElementById('regName').value,
-            phone: document.getElementById('regPhone').value,
-            email: document.getElementById('regEmail').value,
-            password: document.getElementById('regPass').value
-          })
+          body: JSON.stringify(payload)
         });
         var data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Imeshindikana kufungua akaunti.');
+        if (!response.ok) throw new Error(data.error || 'Imeshindikana kuendelea na usajili.');
+        if (!registrationOtpSent && data.otpRequired) {
+          registrationOtpSent = true;
+          otpWrap.classList.remove('hidden');
+          otpInput.required = true;
+          document.getElementById('regName').readOnly = true;
+          document.getElementById('regPhone').readOnly = true;
+          document.getElementById('regEmail').readOnly = true;
+          document.getElementById('regPass').readOnly = true;
+          showStatus(status, data.message || 'OTP imetumwa. Ingiza tarakimu 6 kuthibitisha usajili.', false);
+          button.textContent = 'Thibitisha OTP';
+          otpInput.focus();
+          return;
+        }
         window.customerAuthenticated = true;
-        showStatus(status, 'Akaunti imefunguliwa. Tunakupeleka kwenye dashibodi...', false);
+        showStatus(status, 'Akaunti imethibitishwa. Tunakupeleka kwenye dashibodi...', false);
         setTimeout(function () { window.location.href = '/customer'; }, 650);
       } catch (error) {
         showStatus(status, error.message || 'Imeshindikana kujisajili. Jaribu tena.', true);
       } finally {
         button.disabled = false;
-        button.textContent = 'Jisajili';
+        if (registrationOtpSent) button.textContent = 'Thibitisha OTP';
+        else button.textContent = 'Tuma OTP kwa SMS';
       }
     });
 
