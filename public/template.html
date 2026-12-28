@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumbwa Digital — Suluhisho za Teknolojia na Ubunifu wa Kidijitali</title>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com" defer></script>
   <!-- Start fetching the existing hero asset as early as possible. -->
-  <link rel="preload" as="image" href="/jumaa-said-hero.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="/_next/image?url=%2Fjumaa-said-hero.jpg&w=1400&q=75" fetchpriority="high" />
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 
   <style>
     /* Strict White, Red & Black Color System */
@@ -775,7 +776,7 @@
           <!-- Project 01 -->
           <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
             <img
-              src="/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39"
+              src="/_next/image?url=%2Fapi%2Fmedia%2Fc5d761eb-6bc9-44eb-ac22-a836a7cefc39&w=800&q=75"
               alt="Maarifabooks"
               onerror="this.style.display='none'"
               loading="lazy"
@@ -801,7 +802,7 @@
           <!-- Project 02 -->
           <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
             <img
-              src="/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4"
+              src="/_next/image?url=%2Fapi%2Fmedia%2F8e5a6f7c-fa64-4d06-a743-8696b05e50a4&w=800&q=75"
               alt="Lumbwadigital ai"
               onerror="this.style.display='none'"
               loading="lazy"
@@ -1131,7 +1132,7 @@
     window.openProjectModal = function (idx) {
       var p = projects[idx];
       if (!p) return;
-      document.getElementById('modalProjImg').src = p.img;
+      setOptimizedImageSource(document.getElementById('modalProjImg'), p.img, 1200, 75);
       document.getElementById('modalProjImg').alt = p.title;
       document.getElementById('modalProjCode').textContent = p.code;
       document.getElementById('modalProjTitle').textContent = p.title;
@@ -1501,6 +1502,43 @@
 
     // Published Admin Dashboard updates: refresh projects and home imagery on load,
     // when the visitor returns to the tab, and periodically while the page stays open.
+
+    // Serve resized modern image variants via Vercel. Keep original Admin uploads intact.
+    function optimizedImageUrl(value, width, quality) {
+      var raw = String(value || '').trim();
+      if (!raw || raw.indexOf('data:') === 0 || raw.indexOf('blob:') === 0) return raw;
+      try {
+        var parsed = new URL(raw, window.location.origin);
+        var sameOrigin = parsed.origin === window.location.origin;
+        var vercelBlob = parsed.protocol === 'https:' &&
+          (parsed.hostname === 'public.blob.vercel-storage.com' ||
+           parsed.hostname.endsWith('.public.blob.vercel-storage.com'));
+        if (!sameOrigin && !vercelBlob) return raw;
+        if (sameOrigin && parsed.pathname.indexOf('/_next/image') === 0) return raw;
+        var source = sameOrigin ? parsed.pathname + parsed.search : parsed.href;
+        return '/_next/image?url=' + encodeURIComponent(source) +
+          '&w=' + String(width || 960) + '&q=' + String(quality || 75);
+      } catch (error) {
+        return raw;
+      }
+    }
+
+    function setOptimizedImageSource(image, value, width, quality) {
+      if (!image || !value) return;
+      var original = String(value);
+      var optimized = optimizedImageUrl(original, width, quality);
+      image.dataset.originalSrc = original;
+      image.onerror = function () {
+        if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) {
+          this.onerror = null;
+          this.src = this.dataset.originalSrc;
+        } else {
+          this.style.display = 'none';
+        }
+      };
+      image.src = optimized;
+    }
+
     function escapeHtml(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
@@ -1524,7 +1562,17 @@
           resolve();
         };
         portrait.onerror = function () { reject(new Error('Picha haijapakia: ' + url)); };
-        portrait.src = url;
+        var optimizedUrl = optimizedImageUrl(url, 1400, 75);
+        portrait.dataset.originalSrc = url;
+        portrait.onerror = function () {
+          if (optimizedUrl !== url && portrait.dataset.optimizedFallback !== '1') {
+            portrait.dataset.optimizedFallback = '1';
+            portrait.src = url;
+            return;
+          }
+          reject(new Error('Picha haijapakia: ' + url));
+        };
+        portrait.src = optimizedUrl;
       });
     }
 
@@ -1606,7 +1654,7 @@
           projects = nextProjects;
           projectsGrid.innerHTML = nextProjects.map(function (project, index) {
             var image = project.img
-              ? '<img src="' + escapeHtml(project.img) + '" alt="' + escapeHtml(project.title) + '" loading="lazy" decoding="async" class="w-full h-56 object-cover bg-[#F1F1F1]" onerror="this.style.display=\'none\'" />'
+              ? '<img src="' + escapeHtml(optimizedImageUrl(project.img, 800, 75)) + '" data-original-src="' + escapeHtml(project.img) + '" alt="' + escapeHtml(project.title) + '" width="800" height="448" loading="lazy" decoding="async" class="w-full h-56 object-cover bg-[#F1F1F1]" onerror="if(this.dataset.originalSrc){this.onerror=null;this.src=this.dataset.originalSrc}else{this.style.display=\'none\'}" />'
               : '<div class="w-full h-56 bg-[#0A0A0A] text-white flex items-center justify-center font-extrabold">LUMBWA DIGITAL.</div>';
             return '<article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">' +
               image + '<div class="p-6 flex flex-col flex-1 gap-3"><span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">' + escapeHtml(project.code) + '</span>' +
@@ -1623,7 +1671,7 @@
       var item = window.publicAnnouncements && window.publicAnnouncements[index];
       if (!item) return;
       var image = document.getElementById('announcementModalImage');
-      image.src = item.image_url || '';
+      setOptimizedImageSource(image, item.image_url || '', 1200, 75);
       image.alt = item.title || 'Tangazo';
       image.classList.toggle('hidden', !item.image_url);
       document.getElementById('announcementModalTitle').textContent = item.title || 'Tangazo';
@@ -1663,7 +1711,7 @@
           window.publicAnnouncements = items;
           track.innerHTML = items.map(function (item, index) {
             var image = item.image_url
-              ? '<button type="button" class="announcement-image-trigger" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo: ' + escapeHtml(item.title || 'Tangazo') + '"><img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.title || 'Tangazo') + '" width="600" height="300" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" /></button>'
+              ? '<button type="button" class="announcement-image-trigger" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo: ' + escapeHtml(item.title || 'Tangazo') + '"><img src="' + escapeHtml(optimizedImageUrl(item.image_url, 800, 75)) + '" data-original-src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.title || 'Tangazo') + '" width="600" height="300" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" onerror="if(this.dataset.originalSrc){this.onerror=null;this.src=this.dataset.originalSrc}" /></button>'
               : '<button type="button" class="announcement-image-trigger announcement-image flex items-center justify-center text-[#DC2626] font-extrabold text-sm" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo">LUMBWA DIGITAL.</button>';
             return '<article class="announcement-slide"><div class="announcement-card surface border rounded-2xl">' +
               image + '<div class="announcement-copy"><h3 class="font-extrabold text-base sm:text-lg leading-tight mb-1">' +
