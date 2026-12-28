@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { db } from "@/lib/master-db";
 import { getAdminEmail } from "@/lib/admin-auth";
 import { syncEnrollmentById, syncTrainingContact } from "@/lib/systeme-training";
+import { sendTrainingPdfEmail } from "@/lib/gmail-training";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,7 @@ async function ensureCourseMetadata() {
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS lesson_count INTEGER NOT NULL DEFAULT 1");
   await db.query("ALTER TABLE training_courses ADD COLUMN IF NOT EXISTS duration TEXT NOT NULL DEFAULT ''");
   await db.query("ALTER TABLE training_enrollments ADD COLUMN IF NOT EXISTS decision_sms_status TEXT NOT NULL DEFAULT ''");
+  await db.query("ALTER TABLE training_enrollments ADD COLUMN IF NOT EXISTS pdf_email_sent_at TIMESTAMPTZ");
 }
 
 function normalizePhone(value: unknown) {
@@ -130,6 +132,27 @@ export async function PATCH(req: Request) {
       console.error("[systeme.io] Training decision sync failed:", error);
     }
 
+    let customerEmail = "not_sent";
+    if (!isLifetime && body.status === "approved") {
+      try {
+        const details = await db.query(
+          `SELECT e.pdf_email_sent_at,c.email,c.name,t.id AS course_id,t.title,t.content_type,t.pdf_url
+           FROM training_enrollments e JOIN customers c ON c.id=e.customer_id
+           JOIN training_courses t ON t.id=e.course_id WHERE e.id=$1 LIMIT 1`,
+          [body.id]
+        );
+        const enrollment = details.rows[0];
+        if (enrollment?.content_type === "pdf" && enrollment.pdf_url && enrollment.email) {
+          if (enrollment.pdf_email_sent_at) customerEmail = "already_sent";
+          else {
+            const sent = await sendTrainingPdfEmail({ to: enrollment.email, customerName: enrollment.name, courseId: enrollment.course_id, courseTitle: enrollment.title });
+            customerEmail = sent.status;
+            if (sent.status === "sent") await db.query("UPDATE training_enrollments SET pdf_email_sent_at=NOW() WHERE id=$1 AND pdf_email_sent_at IS NULL", [body.id]);
+          }
+        } else customerEmail = "not_applicable";
+      } catch (error) { customerEmail = "failed"; console.error("[training] PDF email delivery failed:", error); }
+    }
+
     let customerSms = "not_sent";
     try {
       const details = await db.query(
@@ -154,7 +177,7 @@ export async function PATCH(req: Request) {
       console.error("[training] Customer decision SMS failed:", error);
     }
 
-    return NextResponse.json({ item: rows[0], systeme_sync: systemeSync, customer_sms: customerSms });
+    return NextResponse.json({ item: rows[0], systeme_sync: systemeSync, customer_sms: customerSms, customer_email: customerEmail });
   }
 
   const id = String(body.id || "");
