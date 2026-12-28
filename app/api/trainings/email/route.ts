@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 function validEmail(value: unknown) {
   const email = String(value ?? "").trim().toLowerCase();
-  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) && email.length <= 254 ? email : "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254 ? email : "";
 }
 
 export async function POST(request: Request) {
