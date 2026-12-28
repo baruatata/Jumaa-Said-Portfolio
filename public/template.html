@@ -422,36 +422,24 @@
 
   <style id="hero-typewriter-effect">
     .approach-hero-paragraph {
-      min-height: 4.9em;
+      min-height: 8.5em;
     }
     .approach-hero-static,
     .approach-typewriter-line {
       display: block;
     }
-    .approach-typewriter-line {
-      min-height: 1.62em;
+    .approach-static-phrases {
       color: var(--accent);
       font-weight: 700;
+      line-height: 1.62;
     }
-    .approach-typewriter-cursor {
-      display: inline-block;
-      width: 2px;
-      height: .95em;
-      margin-left: 3px;
-      vertical-align: -.08em;
-      background: var(--accent);
-      animation: approachCursorBlink .8s steps(2, start) infinite;
-    }
-    @keyframes approachCursorBlink {
-      to { visibility: hidden; }
+    .approach-static-phrases span {
+      display: block;
     }
     @media (max-width: 620px) {
       .approach-hero-paragraph {
-        min-height: 9.5em;
+        min-height: 11.5em;
       }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .approach-typewriter-cursor { animation: none; opacity: 0; }
     }
   </style>
 
@@ -562,7 +550,7 @@
         <div class="approach-label"><span></span> MBINU YETU</div>
         <h1>Wazo lako.<br/>Suluhisho letu<span class="approach-period">.</span></h1>
         <div class="approach-underline"></div>
-        <p class="approach-hero-paragraph" aria-label="Una wazo, biashara au changamoto inayohitaji teknolojia?"><span class="approach-hero-static">Una wazo, biashara au changamoto inayohitaji teknolojia?</span><span class="approach-typewriter-line"><span id="approachTypewriter" aria-hidden="true">Tunatengeneza tovuti za kisasa.</span><span class="approach-typewriter-cursor" aria-hidden="true"></span></span></p>
+        <p class="approach-hero-paragraph" aria-label="Una wazo, biashara au changamoto inayohitaji teknolojia?"><span class="approach-hero-static">Una wazo, biashara au changamoto inayohitaji teknolojia?</span><span class="approach-typewriter-line approach-static-phrases"><span>Tunatengeneza tovuti za kisasa.</span><span>Tunajenga mifumo ya kidijitali.</span><span>Tunaunganisha AI Automation.</span><span>Tunaboresha huduma na kukuza biashara yako.</span></span></p>
         <a href="#contact" class="approach-contact">Tuanze mazungumzo <span aria-hidden="true">↗</span></a>
       </div>
     </section>
@@ -1768,36 +1756,6 @@
   </script>
 
 
-  <script id="hero-typewriter-effect-init">
-    (function () {
-      var output = document.getElementById('approachTypewriter');
-      if (!output) return;
-
-      var phrases = [
-        'Tunatengeneza tovuti za kisasa.',
-        'Tunajenga mifumo ya kidijitali.',
-        'Tunaunganisha AI Automation.',
-        'Tunaboresha huduma na kukuza biashara yako.'
-      ];
-
-      var phraseIndex = 0;
-      var timer = null;
-
-      // Kila sentensi inaonekana yote kwa pamoja; hakuna uandishi wa herufi moja moja.
-      function showNextPhrase() {
-        phraseIndex = (phraseIndex + 1) % phrases.length;
-        output.textContent = phrases[phraseIndex];
-        timer = window.setTimeout(showNextPhrase, 3000);
-      }
-
-      output.textContent = phrases[0];
-      timer = window.setTimeout(showNextPhrase, 3000);
-
-      window.addEventListener('pagehide', function () {
-        if (timer) window.clearTimeout(timer);
-      }, { once: true });
-    })();
-  </script>
 
 </body>
 </html>
