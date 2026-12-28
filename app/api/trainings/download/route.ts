@@ -18,8 +18,9 @@ function validToken(token: string) {
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (typeof data.courseId !== "string" || !/^[0-9a-f-]{36}$/i.test(data.courseId)) return null;
+    if (typeof data.customerId !== "string" || !/^[0-9a-f-]{36}$/i.test(data.customerId)) return null;
     if (!Number.isInteger(data.expiresAt) || data.expiresAt < Math.floor(Date.now() / 1000)) return null;
-    return data as { courseId: string; expiresAt: number };
+    return data as { courseId: string; customerId: string; expiresAt: number };
   } catch {
     return null;
   }
@@ -31,6 +32,8 @@ export async function GET(request: Request) {
 
   const { rows } = await db.query("SELECT pdf_url,pdf_file_name FROM training_courses WHERE id=$1 AND is_published=true AND content_type='pdf' LIMIT 1", [data.courseId]);
   const course = rows[0];
+  const access = await db.query("SELECT 1 FROM training_enrollments WHERE course_id=$1 AND customer_id=$2 AND status='approved' LIMIT 1", [data.courseId, data.customerId]);
+  if (!access.rows[0]) return NextResponse.json({ error: "Ruhusa ya PDF haipo tena." }, { status: 403 });
   if (!course?.pdf_url) return new NextResponse("PDF haipatikani.", { status: 404 });
 
   let url: URL;
