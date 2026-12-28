@@ -1780,48 +1780,18 @@
         'Tunaboresha huduma na kukuza biashara yako.'
       ];
 
-      var reduceMotion = window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduceMotion) {
-        output.textContent = phrases[0];
-        return;
-      }
-
       var phraseIndex = 0;
-      var characterIndex = Array.from(phrases[0]).length;
-      var deleting = false;
       var timer = null;
 
-      function typeNext() {
-        var chars = Array.from(phrases[phraseIndex]);
-        if (!deleting) {
-          characterIndex = Math.min(characterIndex + 1, chars.length);
-          output.textContent = chars.slice(0, characterIndex).join('');
-          if (characterIndex >= chars.length) {
-            deleting = true;
-            timer = window.setTimeout(typeNext, 1800);
-          } else {
-            timer = window.setTimeout(typeNext, 50);
-          }
-          return;
-        }
-
-        characterIndex = Math.max(0, characterIndex - 1);
-        output.textContent = chars.slice(0, characterIndex).join('');
-        if (characterIndex <= 0) {
-          deleting = false;
-          phraseIndex = (phraseIndex + 1) % phrases.length;
-          timer = window.setTimeout(typeNext, 250);
-        } else {
-          timer = window.setTimeout(typeNext, 30);
-        }
+      // Kila sentensi inaonekana yote kwa pamoja; hakuna uandishi wa herufi moja moja.
+      function showNextPhrase() {
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        output.textContent = phrases[phraseIndex];
+        timer = window.setTimeout(showNextPhrase, 3000);
       }
 
-      // Begin with the first phrase fully visible, then continue the requested loop.
-      timer = window.setTimeout(function () {
-        deleting = true;
-        typeNext();
-      }, 1800);
+      output.textContent = phrases[0];
+      timer = window.setTimeout(showNextPhrase, 3000);
 
       window.addEventListener('pagehide', function () {
         if (timer) window.clearTimeout(timer);
