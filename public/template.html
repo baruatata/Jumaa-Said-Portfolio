@@ -1589,6 +1589,7 @@
           var previousItems = track.dataset.itemCount;
           if (previousItems === String(items.length) && track.dataset.rendered === 'true') {
             section.classList.remove('hidden');
+            section.classList.add('active');
             return;
           }
           track.dataset.itemCount = String(items.length);
@@ -1627,6 +1628,7 @@
           showSlide(0);
           startAutoSlide();
           section.classList.remove('hidden');
+            section.classList.add('active');
         })
         .catch(function (error) {
           console.error('Imeshindikana kupakia matangazo:', error);
