@@ -16,8 +16,11 @@ export async function getCustomer(){
  try{
   const payload=Buffer.from(encoded,"base64url").toString(),expected=sign(payload),a=Buffer.from(mac),b=Buffer.from(expected);
   if(a.length!==b.length||!timingSafeEqual(a,b))return null;
-  const data=JSON.parse(payload);if(data.exp<Date.now())return null;
+  const data=JSON.parse(payload);if(!data.exp||data.exp<Date.now())return null;
   const {rows}=await db.query("SELECT id,name,email,phone,created_at FROM customers WHERE id=$1",[data.id]);
-  return rows[0]||null;
+  if(!rows[0])return null;
+  // Refresh the persistent cookie whenever an authenticated customer uses the system.
+  await createCustomerSession(rows[0].id,rows[0].email);
+  return rows[0];
  }catch{return null}
 }
