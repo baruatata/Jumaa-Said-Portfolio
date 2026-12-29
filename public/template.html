@@ -477,6 +477,85 @@
     }
   </style>
 
+  <style id="lumbwa-project-scroll-card-stack">
+    /* Scroll Card Stack — confined to the public Projects section. */
+    #work #projectsGrid {
+      display: block;
+      position: relative;
+      width: min(100%, 940px);
+      margin: 0 auto;
+      padding: 0 0 12vh;
+      isolation: isolate;
+    }
+    #work #projectsGrid > article {
+      position: sticky;
+      top: calc(104px + (var(--stack-index, 0) * 13px));
+      z-index: calc(10 + var(--stack-order, 0));
+      width: 100%;
+      min-width: 0;
+      margin: 0 auto 28px;
+      border-radius: 26px;
+      overflow: hidden;
+      transform: scale(calc(1 - (var(--stack-index, 0) * .022)));
+      transform-origin: top center;
+      box-shadow: 0 18px 48px rgba(0,0,0,.09);
+      background: var(--surface);
+      transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease;
+      will-change: transform;
+    }
+    #work #projectsGrid > article:last-child { margin-bottom: 0; }
+    #work #projectsGrid > article > img,
+    #work #projectsGrid > article > div:first-of-type {
+      width: 100%;
+      height: clamp(230px, 31vw, 360px);
+      object-fit: cover;
+    }
+    #work #projectsGrid > article > div:first-of-type {
+      min-height: 230px;
+    }
+    #work #projectsGrid > article > div.p-6 {
+      padding: clamp(22px, 3.5vw, 38px);
+      gap: 14px;
+    }
+    #work #projectsGrid > article h3 {
+      font-size: clamp(25px, 3vw, 36px);
+      line-height: 1.12;
+    }
+    #work #projectsGrid > article p {
+      font-size: clamp(15px, 1.45vw, 17px);
+      line-height: 1.7;
+      max-width: 760px;
+    }
+    #work #projectsGrid > article button {
+      min-height: 46px;
+      padding: 12px 22px;
+      font-size: 13px;
+    }
+    @media (max-width: 767px) {
+      #work #projectsGrid { padding-bottom: 8vh; }
+      #work #projectsGrid > article {
+        top: calc(82px + (var(--stack-index, 0) * 9px));
+        margin-bottom: 18px;
+        border-radius: 20px;
+        transform: scale(calc(1 - (var(--stack-index, 0) * .018)));
+        box-shadow: 0 14px 36px rgba(0,0,0,.10);
+      }
+      #work #projectsGrid > article > img,
+      #work #projectsGrid > article > div:first-of-type {
+        height: clamp(190px, 58vw, 270px);
+        min-height: 190px;
+      }
+      #work #projectsGrid > article > div.p-6 { padding: 21px; gap: 11px; }
+      #work #projectsGrid > article h3 { font-size: clamp(23px, 7vw, 29px); }
+      #work #projectsGrid > article p { font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #work #projectsGrid > article {
+        transition: none;
+        will-change: auto;
+      }
+    }
+  </style>
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -1608,7 +1687,7 @@
             var image = project.img
               ? '<img src="' + escapeHtml(project.img) + '" alt="' + escapeHtml(project.title) + '" loading="lazy" decoding="async" class="w-full h-56 object-cover bg-[#F1F1F1]" onerror="this.style.display=\'none\'" />'
               : '<div class="w-full h-56 bg-[#0A0A0A] text-white flex items-center justify-center font-extrabold">LUMBWA DIGITAL.</div>';
-            return '<article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">' +
+            return '<article style="--stack-index:' + Math.min(index, 4) + ';--stack-order:' + index + '" class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">' +
               image + '<div class="p-6 flex flex-col flex-1 gap-3"><span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">' + escapeHtml(project.code) + '</span>' +
               '<h3 class="text-2xl font-bold tracking-tight">' + escapeHtml(project.title) + '</h3><p class="text-sm muted leading-relaxed">' + escapeHtml(project.desc) + '</p>' +
               '<button type="button" onclick="window.openProjectModal(' + index + ')" class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer">Tazama mradi →</button></div></article>';
