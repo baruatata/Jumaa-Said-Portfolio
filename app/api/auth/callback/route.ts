@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       signal: AbortSignal.timeout(15000),
     });
     const data = await exchange.json() as { ok?: boolean; customer?: { id?: string; phone?: string; name?: string } };
-    if (!exchange.ok || !data.ok || !data.customer?.id || !data.customer.phone || !data.customer.name) return fail(request, "sso_exchange_failed");
+    if (!exchange.ok || !data.ok || !data.customer?.id || !data.customer.phone) return fail(request, "sso_exchange_failed");
 
     const aiId = data.customer.id;
     const aiPhone = toE164(data.customer.phone);
