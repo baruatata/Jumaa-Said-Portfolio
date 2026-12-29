@@ -9,10 +9,27 @@ function base64url(value: string | Buffer) {
   return Buffer.from(value).toString("base64url");
 }
 
+function getMuxPrivateKey() {
+  const configured = process.env.MUX_PRIVATE_KEY?.trim();
+  if (!configured) throw new Error("Mux signing is not configured.");
+
+  // Mux provides the signing key as a base64-encoded PEM. Some deployments
+  // store the decoded PEM (sometimes with escaped newlines) instead.
+  const normalized = configured.replace(/\\n/g, "\n");
+  if (normalized.includes("-----BEGIN")) return normalized;
+
+  const decoded = Buffer.from(normalized, "base64").toString("utf8").trim();
+  if (decoded.includes("-----BEGIN") && decoded.includes("PRIVATE KEY-----")) {
+    return decoded.replace(/\\n/g, "\n");
+  }
+
+  throw new Error("Mux private key is not a supported PEM or base64-encoded PEM.");
+}
+
 function createMuxPlaybackToken(playbackId: string) {
   const keyId = process.env.MUX_SIGNING_KEY_ID;
-  const privateKey = process.env.MUX_PRIVATE_KEY?.replace(/\\n/g, "\n");
-  if (!keyId || !privateKey) throw new Error("Mux signing is not configured.");
+  const privateKey = getMuxPrivateKey();
+  if (!keyId) throw new Error("Mux signing is not configured.");
 
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: keyId }));
