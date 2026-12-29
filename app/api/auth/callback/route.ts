@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 
     // Establish the AI session before redirecting back to /ai. This avoids
     // the first page load waiting on a second cross-project session handshake.
-    const sessionResponse = await fetch(base.replace(/\\/+$/, "") + "/api/sso/master-session", {
+    const sessionResponse = await fetch(base.replace(/\/+$/, "") + "/api/sso/master-session", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
