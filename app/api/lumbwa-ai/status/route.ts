@@ -51,7 +51,7 @@ export async function GET() {
     const data = await upstream.json() as { ok?: boolean; token?: string; maxAge?: number };
     if (!upstream.ok || !data.ok || !data.token || !Number.isSafeInteger(data.maxAge) ||
         data.maxAge! < 60 || data.maxAge! > 60 * 60 * 24 * 365 * 10 ||
-        !/^[0-9a-f-]{36}\.permanent\.[A-Za-z0-9_-]+$/i.test(data.token)) {
+        !/^[0-9a-f-]{36}\.\d{10,12}\.[A-Za-z0-9_-]+$/i.test(data.token)) {
       return NextResponse.json({ error: "Imeshindikana kuunganisha akaunti ya AI." }, { status: 502 });
     }
 
