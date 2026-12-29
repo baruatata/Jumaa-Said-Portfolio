@@ -629,8 +629,8 @@
         <h1>Wazo lako.<br/>Suluhisho letu<span class="approach-period">.</span></h1>
         <div class="approach-underline"></div>
         <p class="approach-hero-paragraph" aria-label="Una wazo, biashara au changamoto inayohitaji teknolojia?"><span class="approach-hero-static">Una wazo, biashara au changamoto inayohitaji teknolojia?</span><span class="approach-typewriter-line approach-static-phrases"><span>Tunatengeneza tovuti za kisasa.</span><span>Tunajenga mifumo ya kidijitali.</span><span>Tunaunganisha AI Automation.</span><span>Tunaboresha huduma na kukuza biashara yako.</span></span></p>
-        <button type="button" onclick="window.openContactModal()" class="approach-contact" aria-haspopup="dialog" aria-controls="contactModal">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 9.5c.5 2 2 3.5 4 4"/></svg>
+        <button type="button" onclick="window.openContactModal()" class="approach-contact inline-flex items-center gap-3 rounded-full bg-[#DC2626] px-6 py-3.5 text-white shadow-lg shadow-red-950/30 hover:bg-[#B91C1C] transition-all" aria-haspopup="dialog" aria-controls="contactModal">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 9.5h7M8.5 13h4"/></svg>
           <span>Tuanze mazungumzo</span>
         </button>
       </div>
@@ -828,17 +828,12 @@
     </section>
 
     <!-- 05 — WASILIANA NASI -->
-    <section id="contact" class="border-b themed-border py-16 sm:py-20 reveal bg-gradient-to-br from-[#171010] via-[#100d0d] to-[#210b0b] text-white border-t border-[#DC2626]/30">
+    <section id="contact" class="border-b themed-border py-16 sm:py-20 reveal">
       <div class="max-w-[1080px] mx-auto px-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div class="lg:col-span-5">
             <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">05 — WASILIANA NASI</p>
-            <div class="flex items-center gap-3">
-              <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#DC2626]/40 bg-[#DC2626]/15 text-[#F87171]" aria-hidden="true">
-                <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
-              </span>
-              <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Tuanze mazungumzo.</h2>
-            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Tuanze mazungumzo.</h2>
             <p class="mt-4 text-base muted leading-relaxed">
               Una mradi au wazo la biashara? Timu yetu iko tayari kusikiliza na kujadili namna tunavyoweza kusaidia.
             </p>
@@ -846,7 +841,7 @@
             <div class="mt-6 surface border rounded-2xl p-5 flex items-center justify-between gap-3">
               <div>
                 <p class="text-[11px] font-extrabold uppercase tracking-widest muted">Wasiliana nasi kwa barua pepe</p>
-                <p class="font-bold text-base mt-0.5 break-all">baruatata@proton.me</p>
+                <a href="mailto:baruatata@proton.me" class="font-bold text-base mt-0.5 break-all text-white underline-offset-4 hover:underline">baruatata@proton.me</a>
               </div>
               <button
                 type="button"
