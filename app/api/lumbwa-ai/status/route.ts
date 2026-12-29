@@ -4,6 +4,15 @@ import { getCustomer } from "@/lib/customer-auth";
 
 export const runtime = "nodejs";
 
+function toE164(value: string): string | null {
+  const digits = value.replace(/\D/g, "");
+  if (/^\+[1-9]\d{7,14}$/.test(value)) return value;
+  if (/^255\d{9}$/.test(digits)) return "+" + digits;
+  if (/^0\d{9}$/.test(digits)) return "+255" + digits.slice(1);
+  if (/^\d{9}$/.test(digits)) return "+255" + digits;
+  return null;
+}
+
 export async function GET() {
   try {
     const customer = await getCustomer();
@@ -13,9 +22,9 @@ export async function GET() {
       });
     }
 
-    const phone = typeof customer.phone === "string" ? customer.phone.trim() : "";
+    const phone = typeof customer.phone === "string" ? toE164(customer.phone.trim()) : null;
     const name = typeof customer.name === "string" ? customer.name.trim().slice(0, 120) : "";
-    if (!phone || !name) {
+    if (!phone || name.length < 2) {
       return NextResponse.json({
         authenticated: true,
         linked: false,
