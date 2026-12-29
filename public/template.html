@@ -556,6 +556,58 @@
       }
     }
   </style>
+  <style id="lumbwa-hero-scroll-text-reveal">
+    /* Scroll-triggered text reveal for Hero copy only. */
+    .approach-copy .approach-label,
+    .approach-copy h1,
+    .approach-copy .approach-underline,
+    .approach-copy .approach-hero-paragraph {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition: clip-path .82s cubic-bezier(.2,.75,.2,1),
+                  opacity .55s ease,
+                  transform .82s cubic-bezier(.2,.75,.2,1);
+    }
+    .approach-copy.ld-hero-revealed .approach-label,
+    .approach-copy.ld-hero-revealed h1,
+    .approach-copy.ld-hero-revealed .approach-underline,
+    .approach-copy.ld-hero-revealed .approach-hero-paragraph {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+      transform: translate3d(0,0,0);
+    }
+    .approach-copy.ld-hero-revealed h1 { transition-delay: .10s; }
+    .approach-copy.ld-hero-revealed .approach-underline { transition-delay: .22s; }
+    .approach-copy.ld-hero-revealed .approach-hero-paragraph { transition-delay: .30s; }
+    /* Keep the project photographs fully visible in the stacked cards. */
+    #work #projectsGrid > article > img {
+      display: block;
+      width: 100%;
+      height: clamp(230px, 31vw, 360px);
+      min-height: 230px;
+      object-fit: cover;
+      object-position: center;
+      opacity: 1;
+    }
+    @media (max-width: 767px) {
+      #work #projectsGrid > article > img {
+        height: clamp(190px, 58vw, 270px);
+        min-height: 190px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .approach-copy .approach-label,
+      .approach-copy h1,
+      .approach-copy .approach-underline,
+      .approach-copy .approach-hero-paragraph {
+        clip-path: none;
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -854,7 +906,7 @@
           <!-- Project 01 -->
           <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
             <img
-              src="/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39"
+              src="https://jumaasaidi.vercel.app/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39"
               alt="Maarifabooks"
               onerror="this.style.display='none'"
               loading="lazy"
@@ -880,7 +932,7 @@
           <!-- Project 02 -->
           <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
             <img
-              src="/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4"
+              src="https://jumaasaidi.vercel.app/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4"
               alt="Lumbwadigital ai"
               onerror="this.style.display='none'"
               loading="lazy"
@@ -1962,5 +2014,25 @@
     })();
   </script>
 
+  <script id="lumbwa-hero-scroll-text-reveal-init">
+    (function () {
+      var copy = document.querySelector(".approach-copy");
+      if (!copy) return;
+      var reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduceMotion || !("IntersectionObserver" in window)) {
+        copy.classList.add("ld-hero-revealed");
+        return;
+      }
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          copy.classList.add("ld-hero-revealed");
+          observer.unobserve(copy);
+        });
+      }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+      observer.observe(copy);
+    })();
+  </script>
 </body>
 </html>
