@@ -159,6 +159,7 @@ export default function LumbwaAIPage() {
       await startSso();
     } catch (e) {
       setError(e instanceof Error ? e.message : readableError(e, "Imeshindikana kuthibitisha OTP."));
+      setReady(true);
       setBusy(false);
     }
   }
