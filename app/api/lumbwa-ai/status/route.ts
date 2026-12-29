@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCustomer } from "@/lib/customer-auth";
 
@@ -35,8 +34,7 @@ export async function GET() {
 
     const base = process.env.LUMBWA_AI_BASE_URL;
     const sharedSecret = process.env.MASTER_SSO_SHARED_SECRET;
-    const sessionSecret = process.env.LUMBWA_AI_SESSION_SECRET;
-    if (!base || !sharedSecret || sharedSecret.length < 32 || !sessionSecret || sessionSecret.length < 32) {
+    if (!base || !sharedSecret || sharedSecret.length < 32) {
       return NextResponse.json({ error: "Mipangilio ya muunganisho wa AI haijakamilika." }, { status: 503 });
     }
 
@@ -50,24 +48,24 @@ export async function GET() {
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
     });
-    const data = await upstream.json() as { ok?: boolean; customerId?: string; error?: string };
-    if (!upstream.ok || !data.ok || !data.customerId || !/^[0-9a-f-]{36}$/i.test(data.customerId)) {
+    const data = await upstream.json() as { ok?: boolean; token?: string; maxAge?: number };
+    if (!upstream.ok || !data.ok || !data.token || !Number.isSafeInteger(data.maxAge) ||
+        data.maxAge! < 60 || data.maxAge! > 60 * 60 * 24 * 365 * 10 ||
+        !/^[0-9a-f-]{36}\.permanent\.[A-Za-z0-9_-]+$/i.test(data.token)) {
       return NextResponse.json({ error: "Imeshindikana kuunganisha akaunti ya AI." }, { status: 502 });
     }
 
-    const payload = data.customerId + ".permanent";
-    const signature = createHmac("sha256", sessionSecret).update(payload).digest("base64url");
     const response = NextResponse.json({
       authenticated: true,
       linked: true,
       name: customer.name,
     }, { headers: { "Cache-Control": "no-store" } });
-    response.cookies.set("lumbwa_ai_session", payload + "." + signature, {
+    response.cookies.set("lumbwa_ai_session", data.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 365 * 10,
+      maxAge: data.maxAge,
     });
     return response;
   } catch (error) {
