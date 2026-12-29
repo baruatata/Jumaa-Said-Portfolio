@@ -1117,6 +1117,10 @@
 
     window.openAccountModal = function (tab) {
       window.closeMenu();
+      if (window.customerAuthenticated) {
+        window.location.href = '/customer';
+        return;
+      }
       window.switchAuthTab(tab || 'login');
       document.getElementById('accountModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
