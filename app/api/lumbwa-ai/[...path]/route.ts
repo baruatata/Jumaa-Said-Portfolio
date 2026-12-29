@@ -19,7 +19,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     return NextResponse.json({ error: "Njia hii ya AI hairuhusiwi." }, { status: 404 });
   }
   const base = process.env.LUMBWA_AI_BASE_URL;
-  if (!base) return NextResponse.json({ error: "Lumbwa AI Preview haijaunganishwa." }, { status: 503 });
+  if (!base) return NextResponse.json({ error: "Lumbwa Digital AI haijaunganishwa kwenye Production." }, { status: 503 });
 
   try {
     const headers = new Headers();

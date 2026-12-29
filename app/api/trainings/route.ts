@@ -15,7 +15,8 @@ export async function GET() {
        c.id, c.title, c.description, c.content_type, c.price, c.pdf_file_name,
        c.cover_image_url, c.lesson_count, c.duration,
        CASE WHEN c.price = 0 OR e.status = 'approved' OR le.status = 'approved' THEN c.body ELSE '' END AS body,
-       CASE WHEN c.price = 0 OR e.status = 'approved' OR le.status = 'approved' THEN c.video_url ELSE '' END AS video_url
+       CASE WHEN c.price = 0 THEN c.video_url ELSE '' END AS video_url,
+       COALESCE(c.video_url LIKE 'https://stream.mux.com/%', false) AS mux_video
      FROM training_courses c
      LEFT JOIN training_enrollments e
        ON e.course_id = c.id AND e.customer_id = $1
