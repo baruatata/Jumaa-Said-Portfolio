@@ -68,8 +68,35 @@ export async function GET(request: NextRequest) {
     );
     if (!linked.rows.length) return fail(request, "phone_mismatch");
 
+    // Establish the AI session before redirecting back to /ai. This avoids
+    // the first page load waiting on a second cross-project session handshake.
+    const sessionResponse = await fetch(base.replace(/\\/+$/, "") + "/api/sso/master-session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sharedSecret,
+        ...(process.env.LUMBWA_AI_PREVIEW_BYPASS ? { "x-vercel-protection-bypass": process.env.LUMBWA_AI_PREVIEW_BYPASS } : {}),
+      },
+      body: JSON.stringify({ phone: aiPhone, customerId: aiId }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    const sessionData = await sessionResponse.json() as { ok?: boolean; token?: string; maxAge?: number };
+    if (!sessionResponse.ok || !sessionData.ok || !sessionData.token ||
+        !Number.isSafeInteger(sessionData.maxAge) || sessionData.maxAge! < 60 ||
+        sessionData.maxAge! > 60 * 60 * 24 * 30) {
+      return fail(request, "ai_session_restore_failed");
+    }
+
     const response = NextResponse.redirect(new URL("/ai", request.url));
     response.cookies.set("lumbwa_sso_state", "", { path: "/api/auth/callback", maxAge: 0 });
+    response.cookies.set("lumbwa_ai_session", sessionData.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: sessionData.maxAge,
+    });
     return response;
   } catch (error) {
     console.error("Master SSO callback failed:", error instanceof Error ? error.name : "UnknownError");
