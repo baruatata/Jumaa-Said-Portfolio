@@ -37,7 +37,7 @@ export async function GET() {
     }
     const upstream = await fetch(base.replace(/\/+$/, "") + "/api/sso/master-session", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + sharedSecret },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + sharedSecret, ...(process.env.LUMBWA_AI_PREVIEW_BYPASS ? { "x-vercel-protection-bypass": process.env.LUMBWA_AI_PREVIEW_BYPASS } : {}) },
       body: JSON.stringify({ phone, customerId: aiCustomerId }),
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
