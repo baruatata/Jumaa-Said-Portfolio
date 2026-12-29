@@ -477,6 +477,21 @@
     }
   </style>
 
+
+  <style id="hero-scroll-text-reveal">
+    /* Scroll-linked text reveal inspired by the supplied Framer helper. */
+    .approach-copy .ld-text-reveal-word {
+      display: inline-block;
+      opacity: var(--ld-word-progress, 0);
+      transform: translate3d(0, calc((1 - var(--ld-word-progress, 0)) * 18px), 0);
+      clip-path: inset(0 0 calc((1 - var(--ld-word-progress, 0)) * 100%) 0);
+      will-change: opacity, transform, clip-path;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .approach-copy .ld-text-reveal-word { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+    }
+  </style>
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
@@ -1587,8 +1602,9 @@
           var items = Array.isArray(data.items) ? data.items : [];
           updateHomepageCounters(items.length);
           if (!projectsGrid) return;
+          // Preserve the existing featured project cards (including their saved media URLs)
+          // when the admin API has no published records; do not blank the homepage gallery.
           if (!items.length) {
-            projectsGrid.innerHTML = '<p class="muted text-sm">Miradi mipya itaonekana hapa itakapochapishwa na admin.</p>';
             return;
           }
 
@@ -1883,5 +1899,56 @@
     })();
   </script>
 
+
+  <script id="hero-scroll-text-reveal-init">
+    (function () {
+      var copy = document.querySelector('.approach-copy');
+      if (!copy || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var targets = Array.prototype.slice.call(copy.querySelectorAll('.approach-label, h1, .approach-hero-paragraph'));
+      var words = [];
+      function wrapText(node) {
+        if (node.nodeType === 3) {
+          var value = node.nodeValue || '';
+          if (!value.trim()) return;
+          var fragment = document.createDocumentFragment();
+          value.split(/(\\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\\s+$/.test(part)) fragment.appendChild(document.createTextNode(part));
+            else {
+              var span = document.createElement('span');
+              span.className = 'ld-text-reveal-word';
+              span.textContent = part;
+              fragment.appendChild(span);
+              words.push(span);
+            }
+          });
+          node.parentNode.replaceChild(fragment, node);
+          return;
+        }
+        if (node.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(node.tagName)) return;
+        Array.prototype.slice.call(node.childNodes).forEach(wrapText);
+      }
+      targets.forEach(wrapText);
+      if (!words.length) return;
+      var frame = 0;
+      function clamp(value) { return Math.max(0, Math.min(1, value)); }
+      function update() {
+        frame = 0;
+        var rect = copy.getBoundingClientRect();
+        var distance = rect.height + window.innerHeight * 0.45;
+        var progress = clamp((window.innerHeight - rect.top) / Math.max(1, distance));
+        var count = words.length;
+        words.forEach(function (word, index) {
+          var start = (index / count) * 0.82;
+          var amount = clamp((progress - start) / 0.18);
+          word.style.setProperty('--ld-word-progress', amount.toFixed(3));
+        });
+      }
+      function schedule() { if (!frame) frame = window.requestAnimationFrame(update); }
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      update();
+    })();
+  </script>
 </body>
 </html>
