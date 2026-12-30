@@ -1,9 +1,9 @@
 // Services Carousel (Huduma Zetu)
 const services = [
-  { tags: ["Next.js", "Dashboard", "UI/UX"], title: "Tovuti & Mifumo ya Biashara", desc: "Tunatengeneza tovuti za kisasa, mifumo ya booking, CRM na dashboards zinazowasaidia wateja wako kukufikia na kununua kwa urahisi.", badge: "Tujenge Pamoja", img: "/jumaa-said-hero.jpg" },
-  { tags: ["AI Agents", "WhatsApp", "Automation"], title: "AI Automation Workflows", desc: "Tunaunganisha mifumo ya AI inayojibu wateja kiotomatiki, inapunguza kazi za kujirudia, na kuongeza kasi ya mauzo masaa 24/7.", badge: "AI Powered", img: "https://placehold.co/700x520/111111/FF6A00?text=AI+Automation" },
-  { tags: ["eBooks", "Storefronts", "Subscriptions"], title: "Bidhaa za Kidijitali", desc: "Tunaunda majukwaa ya kuuza eBooks, kozi, au huduma za usajili (subscriptions) kama Maarifabooks na Lumbwadigital AI.", badge: "Digital Growth", img: "https://placehold.co/700x520/0D3B66/FFFFFF?text=Maarifabooks" },
-  { tags: ["TikTok", "Reels", "Brand Identity"], title: "Brand Identity & Video Fupi", desc: "Ubunifu wa nembo, mabango, na video fupi za matangazo zinazovutia wateja kwenye mitandao ya kijamii.", badge: "Creator First", img: "https://placehold.co/700x520/FF6A00/FFFFFF?text=Brand+%26+Video" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", desc: "Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.", badge: "Digital Solutions", img: "/jumaa-said-hero.jpg" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", desc: "Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.", badge: "AI Powered", img: "/ai-automation.svg" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", desc: "Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.", badge: "Digital Growth", img: "/canva-logo.svg" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", desc: "Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.", badge: "Creative Studio", img: "/jumaa-said-hero.jpg" }
 ];
 let svcIndex = 0;
 function renderService() {
@@ -22,31 +22,15 @@ document.getElementById("svcCta").addEventListener("click", () => { openModal(se
 renderService();
 
 // Dark 3D Peek Carousel (Biashara Tunazofanya Nazo Kazi)
-const brands = [
-  { name: "Magimba Hair Oil", sub: "Kampeni ya video fupi & UGC", badge: "Urembo", img: "https://placehold.co/500x650/3E2723/FFD54F?text=Magimba+Oil" },
-  { name: "Hassy Makhtouf", sub: "Mfumo wa oda za chakula & vitambaa", badge: "Zanzibar", img: "https://placehold.co/500x650/9A3412/FFF7ED?text=Hassy+Makhtouf" },
-  { name: "Cemihayo Closet", sub: "Duka la nguo & ununuzi wa mtandaoni", badge: "Mitindo", img: "https://placehold.co/500x650/1E293B/F8FAFC?text=Cemihayo+Closet" },
-  { name: "Maarifabooks", sub: "Jukwaa la eBooks & Hazina ya Prompt", badge: "Elimu", img: "https://placehold.co/500x650/0F766E/ECFDF5?text=Maarifabooks" },
-  { name: "Lumbwadigital AI", sub: "Jukwaa la kutengeneza picha kwa AI", badge: "SaaS", img: "https://placehold.co/500x650/4C1D95/F5F3FF?text=Lumbwa+AI" }
-];
+let brands = [];
 let peekIndex = 0;
 const peekTrack = document.getElementById("peekTrack");
 const peekDots = document.getElementById("peekDots");
-brands.forEach((b, i) => {
-  const card = document.createElement("div");
-  card.className = "peek-card";
-  card.innerHTML = `<img src="${b.img}" alt="${b.name}" /><div class="peek-overlay"><div><h3>${b.name}</h3><p>${b.sub}</p></div><span class="peek-badge">${b.badge}</span></div>`;
-  card.addEventListener("click", () => { peekIndex = i; updatePeek(); });
-  peekTrack.appendChild(card);
-  const dot = document.createElement("button");
-  dot.className = "peek-dot"; dot.setAttribute("aria-label", b.name);
-  dot.addEventListener("click", () => { peekIndex = i; updatePeek(); });
-  peekDots.appendChild(dot);
-});
 function updatePeek() {
   const cards = peekTrack.querySelectorAll(".peek-card");
   const dots = peekDots.querySelectorAll(".peek-dot");
   const n = brands.length;
+  if (!n) return;
   cards.forEach((c, i) => {
     let d = i - peekIndex;
     if (d > n / 2) d -= n;
@@ -57,9 +41,95 @@ function updatePeek() {
   });
   dots.forEach((dot, i) => dot.classList.toggle("active", i === peekIndex));
 }
-document.getElementById("peekPrev").addEventListener("click", () => { peekIndex = (peekIndex - 1 + brands.length) % brands.length; updatePeek(); });
-document.getElementById("peekNext").addEventListener("click", () => { peekIndex = (peekIndex + 1) % brands.length; updatePeek(); });
-updatePeek();
+function renderProjects(items) {
+  brands = (items || []).filter(item => item && item.title);
+  peekTrack.innerHTML = "";
+  peekDots.innerHTML = "";
+  if (!brands.length) {
+    peekTrack.innerHTML = '<p class="live-empty">Hakuna miradi iliyochapishwa kwa sasa.</p>';
+    return;
+  }
+  brands.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "peek-card";
+    const img = document.createElement("img");
+    img.src = item.image_url || "/jumaa-said-hero.jpg";
+    img.alt = item.title;
+    img.loading = "lazy";
+    const overlay = document.createElement("div");
+    overlay.className = "peek-overlay";
+    const copy = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+    const desc = document.createElement("p");
+    desc.textContent = item.description || item.category || "Mradi wa Lumbwa Digital";
+    copy.append(title, desc);
+    const badge = document.createElement("span");
+    badge.className = "peek-badge";
+    badge.textContent = item.category || "Mradi";
+    overlay.append(copy, badge);
+    card.append(img, overlay);
+    card.addEventListener("click", () => { peekIndex = i; updatePeek(); });
+    peekTrack.appendChild(card);
+    const dot = document.createElement("button");
+    dot.className = "peek-dot";
+    dot.setAttribute("aria-label", item.title);
+    dot.addEventListener("click", () => { peekIndex = i; updatePeek(); });
+    peekDots.appendChild(dot);
+  });
+  peekIndex = 0;
+  updatePeek();
+}
+document.getElementById("peekPrev").addEventListener("click", () => {
+  if (!brands.length) return;
+  peekIndex = (peekIndex - 1 + brands.length) % brands.length;
+  updatePeek();
+});
+document.getElementById("peekNext").addEventListener("click", () => {
+  if (!brands.length) return;
+  peekIndex = (peekIndex + 1) % brands.length;
+  updatePeek();
+});
+function renderAnnouncements(items) {
+  const root = document.getElementById("liveAnnouncements");
+  if (!root) return;
+  root.innerHTML = "";
+  if (!items || !items.length) {
+    root.innerHTML = '<p class="live-empty">Hakuna tangazo jipya kwa sasa.</p>';
+    return;
+  }
+  items.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "live-announcement-card";
+    const img = document.createElement("img");
+    img.src = item.image_url || "/jumaa-said-hero.jpg";
+    img.alt = item.title || "Tangazo la Lumbwa Digital";
+    img.loading = "lazy";
+    const copy = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = item.title || "Tangazo";
+    const body = document.createElement("p");
+    body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
+    copy.append(title, body);
+    card.append(img, copy);
+    root.appendChild(card);
+  });
+}
+async function loadProductionData() {
+  try {
+    const response = await fetch("/api/preview-data", { cache: "no-store" });
+    if (!response.ok) throw new Error("Production data endpoint returned " + response.status);
+    const data = await response.json();
+    renderProjects(data.projects);
+    renderAnnouncements(data.announcements);
+  } catch (error) {
+    console.error("Could not load live production data:", error);
+    const root = document.getElementById("liveAnnouncements");
+    if (root) root.innerHTML = '<p class="live-empty">Taarifa za production hazijapatikana kwa sasa.</p>';
+    peekTrack.innerHTML = '<p class="live-empty">Miradi ya production haijapatikana kwa sasa.</p>';
+  }
+}
+loadProductionData();
 
 // Modal Logic
 const modal = document.getElementById("contactModal");
