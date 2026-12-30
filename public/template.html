@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumbwa Digital — Suluhisho za Teknolojia na Ubunifu wa Kidijitali</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Start fetching the existing hero asset as early as possible. -->
+  <link rel="preload" as="image" href="/jumaa-said-hero.jpg" fetchpriority="high" />
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Strict White, Red & Black Color System */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8F8F8;
+      --surface-alt: #F3F3F3;
+      --text: #0A0A0A;
+      --muted: #525252;
+      --border: #E5E5E5;
+      --accent: #DC2626;
+      --accent-dark: #B91C1C;
+      --pill: #0A0A0A;
+    }
+
+    body.dark {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --surface-alt: #1A1A1A;
+      --text: #FFFFFF;
+      --muted: #A3A3A3;
+      --border: #262626;
+      --accent: #DC2626;
+      --accent-dark: #B91C1C;
+      --pill: #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface {
+      background-color: var(--surface);
+      border-color: var(--border);
+    }
+
+    .surface-alt {
+      background-color: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .themed-border {
+      border-color: var(--border);
+    }
+
+    /* Prevent SVG icons from intercepting button clicks */
+    button svg {
+      pointer-events: none;
+    }
+
+    /* Floating Pill Header */
+    #siteHeader {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    #siteHeader > div {
+      pointer-events: auto;
+    }
+
+    #navDrawer {
+      z-index: 999;
+    }
+
+    #accountModal,
+    #projectModal,
+    #announcementModal {
+      z-index: 2000;
+    }
+    #announcementModal { z-index: 2100; }
+    .announcement-image-trigger { display:block; width:100%; height:100%; padding:0; border:0; cursor:pointer; text-align:left; background:transparent; }
+    .announcement-image-trigger:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+    #announcementModalImage { display:block; width:100%; max-height: min(62vh, 620px); object-fit:contain; background:#080808; }
+    @media (prefers-reduced-motion: no-preference) { #announcementModal .announcement-modal-panel { animation: announcementModalIn .18s ease-out; } }
+    @keyframes announcementModalIn { from { opacity:0; transform:translateY(10px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+    /* Rotating Starburst Badge */
+    .spin-slow {
+      animation: spinSlow 16s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Infinite Marquee Ticker */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeMove 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.active,
+    .reveal-item.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-item {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(.2,.7,.2,1);
+    }
+    /* Animate only after the observer is ready; keep content visible if JS fails. */
+    html.js-reveal-ready .reveal:not(.active),
+    html.js-reveal-ready .reveal-item:not(.active) {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .reveal-item { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Autoplay image accordion for published announcements */
+    #publicAnnouncements { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    #announcementsSlider { max-width: 1080px; margin: 0 auto; }
+    #announcementsViewport { overflow: hidden; border-radius: 1.1rem; }
+    #announcementsTrack { display:flex; gap:10px; min-height:300px; }
+    .announcement-slide { position:relative; flex:1 1 0; min-width:0; height:300px; overflow:hidden; border-radius:1rem; cursor:pointer; transition:flex-grow .75s cubic-bezier(.2,.8,.2,1), opacity .45s ease, transform .45s ease; isolation:isolate; }
+    .announcement-slide.is-active { flex-grow:5; }
+    .announcement-image-trigger { position:absolute; inset:0; display:block; width:100%; height:100%; padding:0; border:0; cursor:pointer; text-align:left; background:#111; }
+    .announcement-image { display:block; width:100%; height:100%; object-fit:cover; background:var(--surface-alt); transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+    .announcement-slide.is-active .announcement-image { transform:scale(1.035); }
+    .announcement-slide::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.04) 20%,rgba(0,0,0,.82) 100%); opacity:.82; transition:opacity .45s ease; }
+    .announcement-slide.is-active::after { opacity:1; }
+    .announcement-copy { position:absolute; z-index:2; left:0; right:0; bottom:0; padding:22px; color:#fff; opacity:0; transform:translateY(14px); transition:opacity .4s ease .12s,transform .5s ease .12s; pointer-events:none; }
+    .announcement-slide.is-active .announcement-copy { opacity:1; transform:translateY(0); }
+    .announcement-copy h3 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:clamp(17px,2vw,24px); line-height:1.2; }
+    .announcement-copy p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; color:rgba(255,255,255,.86); font-size:14px; line-height:1.5; }
+    .announcement-index { position:absolute; z-index:2; top:16px; left:16px; color:#fff; font-size:12px; font-weight:800; letter-spacing:.12em; opacity:.9; }
+    .announcement-controls button { min-width:34px; min-height:34px; }
+    @media(max-width:620px) {
+      #announcementsTrack { min-height:245px; gap:6px; }
+      .announcement-slide { height:245px; }
+      .announcement-slide.is-active { flex-grow:5; }
+      .announcement-copy { padding:14px; }
+      .announcement-copy h3 { font-size:16px; }
+      .announcement-copy p { font-size:12px; -webkit-line-clamp:3; }
+      .announcement-index { top:10px; left:10px; font-size:10px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .announcement-slide,.announcement-image,.announcement-copy { transition:none!important; }
+    }
+
+    /* FAQ Accordion */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+    .faq-plus {
+      transition: transform 0.28s ease;
+    }
+    .faq-item[data-open="true"] .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    /* Invert dark monochrome logos in Dark Mode */
+    body.dark .logo-invert-dark {
+      filter: invert(1) brightness(1.1);
+    }
+  
+    /* Homepage hero typography adapted from the supplied editorial reference */
+    .approach-hero{margin:0 14px 34px;overflow:hidden;background:#151515;color:#f4f4f4;border-radius:16px}
+    .approach-portrait{height:clamp(390px,58vw,650px);width:100%;overflow:hidden;background:#222}
+    .approach-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 28%}
+    .approach-copy{padding:48px clamp(24px,6vw,64px) 58px;max-width:1050px}
+    .approach-label{display:flex;align-items:center;gap:14px;color:#e5e5e5;font-size:14px;font-weight:800;letter-spacing:2px}
+    .approach-label span{width:12px;height:12px;border-radius:50%;background:#2bb3a3;flex:0 0 12px}
+    .approach-copy h1{margin:38px 0 0;font-size:clamp(48px,7vw,82px);line-height:1.04;letter-spacing:-3.8px;font-weight:800;color:#f2f2f2}
+    .approach-period{color:#2bb3a3}
+    .approach-underline{width:112px;height:4px;margin:12px 0 26px 54px;background:#2bb3a3;border-radius:99px;transform:rotate(-4deg)}
+    .approach-copy p{max-width:780px;margin:0;color:#d0d0d0;font-size:clamp(17px,2vw,23px);line-height:1.62}
+    .approach-contact{display:inline-flex;align-items:center;gap:12px;margin-top:26px;padding:0;border:0;background:transparent;color:#2bb3a3;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    .approach-contact span{font-size:15px}
+    @media(max-width:620px){
+      .approach-hero{margin:0 8px 24px;border-radius:12px}
+      .approach-portrait{height:clamp(360px,112vw,520px)}
+      .approach-portrait img{object-position:54% 25%}
+      .approach-copy{padding:30px 22px 38px}
+      .approach-label{font-size:12px;letter-spacing:1.7px}
+      .approach-copy h1{margin-top:30px;font-size:clamp(43px,11.5vw,64px);letter-spacing:-2.4px;line-height:1.08}
+      .approach-underline{margin:9px 0 22px 42px;width:94px}
+      .approach-copy p{font-size:17px;line-height:1.58}
+    }
+</style>
+
+  <style id="homepage-readable-text-fix">
+    main section .text-sm,
+    main section .muted.text-sm,
+    #faqList > details > p,
+    #faqList .faq-inner {
+      font-size: 16px !important;
+      line-height: 1.65 !important;
+    }
+    #faqList > details > summary,
+    #faqList .faq-item > button {
+      font-size: 16px !important;
+      line-height: 1.5 !important;
+    }
+    @media (max-width: 620px) {
+      main section .text-xs,
+      main section .muted.text-xs {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+      }
+    }
+  </style>
+  <style id="site-content-protection">
+    html, body, body * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
+    input, textarea, select, [contenteditable="true"] { -webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important; }
+    img, picture, svg { -webkit-user-drag:none !important; user-drag:none !important; }
+  </style>
+
+  <style id="subtle-modern-micro-interactions">
+    /* Lightweight motion: compositor-friendly transforms and opacity only. */
+    @keyframes ldHeroRise {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes ldHeroImageIn {
+      0% { opacity: 0; filter: blur(12px); transform: scale(1.12) translate3d(0, 18px, 0); }
+      65% { opacity: 1; filter: blur(0); }
+      100% { opacity: 1; filter: blur(0); transform: scale(1) translate3d(0, 0, 0); }
+    }
+    @keyframes ldHeroLightSweep {
+      0% { opacity: 0; transform: translate3d(-125%, 0, 0) skewX(-14deg); }
+      18% { opacity: .8; }
+      100% { opacity: 0; transform: translate3d(125%, 0, 0) skewX(-14deg); }
+    }
+    .approach-portrait { position: relative; isolation: isolate; }
+    .approach-portrait img {
+      animation: ldHeroImageIn 1.15s cubic-bezier(.16,1,.3,1) .08s both;
+      will-change: opacity, transform, filter;
+    }
+    .approach-portrait::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 34%, rgba(255,255,255,.22) 49%, transparent 64%);
+      animation: ldHeroLightSweep 1.25s cubic-bezier(.2,.7,.2,1) .38s both;
+      will-change: transform, opacity;
+    }
+    .hero-below-reveal .marquee-track > .marquee-partner {
+      transition: opacity .7s ease, transform .8s cubic-bezier(.16,1,.3,1);
+    }
+    html.js-reveal-ready .hero-below-reveal:not(.active) .marquee-track > .marquee-partner {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(.96);
+    }
+    .hero-below-reveal.active .marquee-track > .marquee-partner {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .hero-below-reveal.active .marquee-track > .marquee-partner:nth-child(3) { transition-delay: .10s; }
+    .hero-below-reveal.active .marquee-track > .marquee-partner:nth-child(5) { transition-delay: .20s; }
+    .hero-below-reveal.active .marquee-track > .marquee-partner:nth-child(7) { transition-delay: .30s; }
+    .hero-below-reveal.active .marquee-track > .marquee-partner:nth-child(9) { transition-delay: .40s; }
+    .hero-below-reveal.active .marquee-track > .marquee-partner:nth-child(11) { transition-delay: .50s; }
+    @media (prefers-reduced-motion: reduce) {
+      .approach-portrait img, .approach-portrait::after {
+        animation: none !important;
+        filter: none !important;
+        transform: none !important;
+      }
+      .hero-below-reveal .marquee-track > .marquee-partner {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+    .approach-copy > .approach-label,
+    .approach-copy > h1,
+    .approach-copy > .approach-underline,
+    .approach-copy > p,
+    .approach-copy > .approach-contact {
+      opacity: 0;
+      animation: ldHeroRise .5s ease-out both;
+    }
+    .approach-copy > .approach-label { animation-delay: .08s; }
+    .approach-copy > h1 { animation-delay: .16s; }
+    .approach-copy > .approach-underline { animation-delay: .23s; }
+    .approach-copy > p { animation-delay: .30s; }
+    .approach-copy > .approach-contact { animation-delay: .38s; }
+
+    @media (hover: hover) and (pointer: fine) {
+      #services article,
+      #techGrid > div,
+      #projectsGrid article {
+        transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+      }
+      #services article:hover,
+      #techGrid > div:hover,
+      #projectsGrid article:hover {
+        transform: translate3d(0, -6px, 0);
+        border-color: var(--accent);
+        box-shadow: 0 12px 28px rgba(0,0,0,.08);
+      }
+      #projectsGrid article img {
+        transition: transform .45s cubic-bezier(.2,.7,.2,1);
+        transform-origin: center;
+      }
+      #projectsGrid article:hover img { transform: scale(1.05); }
+      #projectsGrid article button svg,
+      #projectsGrid article button .arrow,
+      #projectsGrid article button {
+        transition: transform .25s ease, background-color .25s ease;
+      }
+      #projectsGrid article button:hover { transform: translateX(4px); }
+      #techGrid > div:hover { transition-duration: .3s; }
+    }
+
+    main button,
+    main a.rounded-full,
+    #siteHeader button {
+      transition: transform .2s ease, background-color .25s ease, border-color .25s ease, color .25s ease;
+    }
+    main button:active,
+    main a.rounded-full:active,
+    #siteHeader button:active {
+      transform: scale(.98);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      main button:hover,
+      main a.rounded-full:hover,
+      #siteHeader button:hover { transform: scale(1.02); }
+    }
+
+    /* Smooth FAQ open/close without changing the authored question content. */
+    #faqList details.faq-item > .faq-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .3s ease, opacity .25s ease;
+    }
+    #faqList details.faq-item[open] > .faq-answer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    #faqList details.faq-item > .faq-answer > .faq-answer-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+    #faqList details.faq-item > summary { cursor: pointer; }
+    #faqList details.faq-item > summary::marker { color: var(--accent); }
+
+    #copyFeedback { transition: opacity .2s ease, color .2s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .approach-portrait img,
+      .approach-copy > *,
+      #faqList details.faq-item > .faq-answer {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      #services article,
+      #techGrid > div,
+      #projectsGrid article,
+      #projectsGrid article img,
+      main button,
+      main a.rounded-full,
+      #siteHeader button { transition: none !important; }
+    }
+    @media (max-width: 767px) {
+      #services article,
+      #techGrid > div,
+      #projectsGrid article { transform: none; }
+      #projectsGrid article:hover img { transform: none; }
+    }
+  </style>
+
+
+  <style id="hero-typewriter-effect">
+    .approach-hero-paragraph {
+      min-height: 8.5em;
+    }
+    .approach-hero-static,
+    .approach-typewriter-line {
+      display: block;
+    }
+    .approach-static-phrases {
+      color: var(--accent);
+      font-weight: 700;
+      line-height: 1.62;
+    }
+    .approach-static-phrases span {
+      display: block;
+    }
+    @media (max-width: 620px) {
+      .approach-hero-paragraph {
+        min-height: 11.5em;
+      }
+    }
+  </style>
+
+<style id="lumbwa-hero-white-text">.approach-copy,.approach-copy .approach-label,.approach-copy h1,.approach-copy h1 span,.approach-copy p,.approach-copy p span,.approach-copy .approach-contact{color:#fff!important}</style>
+  <style id="hero-white-text-fix">
+    /* Change only hero typography colours; preserve its layout and animation. */
+    .approach-copy .approach-label,
+    .approach-copy h1,
+    .approach-copy .approach-period,
+    .approach-copy p,
+    .approach-copy .approach-static-phrases,
+    .approach-copy .approach-contact {
+      color: #fff !important;
+    }
+  </style>
+
+
+<style id="hero-regular-weight-only">
+  /* User-requested change: remove bold from Hero text only. */
+  .approach-copy,
+  .approach-copy * {
+    font-weight: 400 !important;
+  }
+</style>
+
+  <style id="contact-modal-styles">
+    #contactModal { overscroll-behavior: contain; }
+    #contactModal:not(.hidden) { display: flex; }
+    #contactModal form { width: 100%; }
+    #contactModal input, #contactModal select, #contactModal textarea { font-size: 16px; }
+    @media (max-width: 520px) {
+      #contactModal { padding: 10px; }
+      #contactModal > div.relative { max-height: 94dvh; border-radius: 22px; }
+      #contactModal form { padding: 16px; }
+    }
+  </style>
+
+
+  <style id="hero-scroll-text-reveal">
+    /* Scroll-linked text reveal inspired by the supplied Framer helper. */
+    .approach-copy .ld-text-reveal-word {
+      display: inline-block;
+      opacity: var(--ld-word-progress, 0);
+      transform: translate3d(0, calc((1 - var(--ld-word-progress, 0)) * 18px), 0);
+      clip-path: inset(0 0 calc((1 - var(--ld-word-progress, 0)) * 100%) 0);
+      will-change: opacity, transform, clip-path;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .approach-copy .ld-text-reveal-word { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+    }
+  </style>
+<style id="lumbwa-projects-fan-carousel">
+/* Fan-card carousel: centered portrait cards with partial neighboring cards. */
+#work{background:#050505!important;color:#fff!important;border-color:#242424!important;overflow:hidden}
+#work .muted{color:#c5c5c5!important}
+#work h2{color:#fff!important}
+#work .projects-fan-carousel{position:relative;width:100%;min-height:620px;display:block;overflow:hidden;perspective:1500px}
+#work #projectsGrid.projects-fan-track{position:relative;width:100%;height:610px;display:block;transform-style:preserve-3d}
+#work #projectsGrid.projects-fan-track>article{position:absolute;left:50%;top:50%;width:min(340px,76vw);height:570px;margin:0;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:30px;background:#151515;color:#fff;transform-origin:50% 55%;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s ease,filter .5s ease;box-shadow:0 28px 70px rgba(0,0,0,.55);will-change:transform;overflow:hidden}
+#work #projectsGrid.projects-fan-track>article>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;flex:none}
+#work #projectsGrid.projects-fan-track>article>div:first-of-type{position:absolute;inset:0;top:auto;width:100%;height:auto;min-height:45%;padding:105px 22px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.58) 35%,rgba(0,0,0,.94) 100%);color:#fff}
+#work #projectsGrid.projects-fan-track>article h3{font-size:24px;line-height:1.2;color:#fff}
+#work #projectsGrid.projects-fan-track>article p{font-size:14px;line-height:1.65;color:#e4e4e4}
+#work #projectsGrid.projects-fan-track>article span{color:#ff7777}
+#work #projectsGrid.projects-fan-track>article button{background:#dc2626;color:#fff}
+#work #projectsGrid.projects-fan-track>article.is-fan-active{border-color:#dc2626;box-shadow:0 32px 80px rgba(0,0,0,.65)}
+#work .projects-fan-controls{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:8px}
+#work .projects-fan-controls button{width:48px;height:48px;border:1px solid #555;border-radius:50%;background:#171717;color:#fff;font-size:23px;display:grid;place-items:center;transition:background .2s,color .2s,border-color .2s}
+#work .projects-fan-controls button:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+#work #projectsFanCounter{font-size:12px;font-weight:800;letter-spacing:.14em;color:#c8c8c8;font-variant-numeric:tabular-nums}
+@media(max-width:620px){
+ #work .projects-fan-carousel{min-height:570px;margin:0 -20px;width:calc(100% + 40px)}
+ #work #projectsGrid.projects-fan-track{height:560px}
+ #work #projectsGrid.projects-fan-track>article{width:min(310px,74vw);height:530px;border-radius:28px}
+ #work #projectsGrid.projects-fan-track>article>div:first-of-type{padding:95px 19px 22px}
+ #work #projectsGrid.projects-fan-track>article h3{font-size:22px}
+ #work #projectsGrid.projects-fan-track>article p{font-size:13px}
+ #work .projects-fan-controls{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){#work #projectsGrid.projects-fan-track>article{transition:none}}
+</style>
+<style id="lumbwa-testimonials-commissure">
+#testimonials{overflow:hidden}#testimonials .testimonial-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 2px 18px;scrollbar-width:none}#testimonials .testimonial-track::-webkit-scrollbar{display:none}#testimonials .testimonial-card{flex:0 0 min(340px,86vw);min-height:330px;scroll-snap-align:center;overflow:hidden;border:1px solid var(--border);border-radius:24px;background:var(--surface);transition:transform .55s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}#testimonials .testimonial-card:hover{transform:translateY(-7px);border-color:var(--accent);box-shadow:0 18px 42px rgba(0,0,0,.12)}#testimonials .testimonial-top{display:flex;align-items:center;gap:13px;padding:20px 20px 12px}#testimonials .testimonial-avatar{width:58px;height:58px;border-radius:18px;object-fit:cover;object-position:center 28%;border:2px solid rgba(220,38,38,.45);background:var(--surface-alt);flex:0 0 58px}#testimonials .testimonial-quote{padding:8px 20px 22px;font-size:15px;line-height:1.75;color:var(--text)}#testimonials .testimonial-mark{color:var(--accent);font-size:42px;line-height:.8;font-weight:800}#testimonials .testimonial-controls{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px}#testimonials .testimonial-controls button{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text)}#testimonials .testimonial-controls button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}#testimonials .testimonial-note{display:inline-flex;align-items:center;border:1px solid rgba(220,38,38,.28);color:var(--accent);background:rgba(220,38,38,.06);border-radius:999px;padding:7px 11px;font-size:11px;font-weight:800;letter-spacing:.04em}@media(max-width:620px){#testimonials .testimonial-card{flex-basis:84vw;min-height:340px}#testimonials .testimonial-top{padding:17px 16px 10px}#testimonials .testimonial-quote{padding:8px 16px 20px;font-size:14px}}@media(prefers-reduced-motion:reduce){#testimonials .testimonial-track{scroll-behavior:auto}#testimonials .testimonial-card{transition:none}}
+</style>
+
+<style id="lumbwa-zip-design-system">
+:root{--bg:#F4F4F2;--surface:#FFFFFF;--surface-alt:#ECECE8;--text:#111111;--muted:#5C5C57;--border:rgba(17,17,17,.10);--accent:#FF6A00;--accent-dark:#D95700;--pill:#111111;--ld-lime:#94F500}
+body{font-family:'Plus Jakarta Sans',sans-serif;background-color:var(--bg);background-image:linear-gradient(to right,rgba(17,17,17,.028) 1px,transparent 1px),linear-gradient(to bottom,rgba(17,17,17,.028) 1px,transparent 1px);background-size:48px 48px;color:var(--text)}
+body.dark{--bg:#101010;--surface:#191919;--surface-alt:#222;--text:#f5f5f5;--muted:#aaa;--border:rgba(255,255,255,.12);--accent:#FF6A00;--accent-dark:#D95700;--pill:#191919}
+.surface{background:var(--surface)!important;border-color:var(--border)!important}.muted{color:var(--muted)!important}.themed-border{border-color:var(--border)!important}
+#siteHeader{top:14px;padding:0 4.5%;}#siteHeader>.max-w-\[920px\]{max-width:1140px}
+#siteHeader>.max-w-\[920px\]>.flex{background:rgba(255,255,255,.9)!important;color:#111!important;border:1px solid rgba(17,17,17,.1)!important;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.06)!important;padding:10px 14px 10px 22px!important}
+body.dark #siteHeader>.max-w-\[920px\]>.flex{background:rgba(24,24,24,.9)!important;color:#fff!important;border-color:rgba(255,255,255,.12)!important}
+#siteHeader .jumaa-wordmark{color:var(--text)!important;font-size:17px!important}#siteHeader .jumaa-wordmark span{color:var(--accent)!important}
+#siteHeader button{transition:transform .2s ease,background .2s ease}#siteHeader button:hover{transform:translateY(-1px)}
+.approach-hero{width:min(1140px,92%);margin:0 auto 38px;display:flex;flex-direction:column-reverse;align-items:center;overflow:visible;background:transparent;color:var(--text);border-radius:0}
+.approach-copy{width:100%;max-width:850px;padding:52px 20px 38px;text-align:center}
+.approach-label{justify-content:center;color:var(--muted);font-size:13px;letter-spacing:.14em}
+.approach-label span{background:var(--accent);width:9px;height:9px;flex-basis:9px}
+.approach-copy h1{margin:26px 0 0;color:var(--text);font-size:clamp(48px,7.2vw,86px);line-height:1.04;letter-spacing:-.055em;font-weight:800}
+.approach-period{color:var(--accent)}
+.approach-underline{width:94px;height:5px;margin:15px auto 24px;background:var(--accent);border-radius:99px;transform:rotate(-4deg)}
+.approach-copy p{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(16px,2vw,20px);line-height:1.65}
+.approach-contact{margin-top:24px!important;background:linear-gradient(135deg,#FF6A00,#FF8C1A)!important;color:#fff!important;border-radius:999px!important;padding:13px 22px!important;box-shadow:0 14px 30px rgba(255,106,0,.2)!important}
+.approach-contact:hover{background:#111!important;color:#fff!important}
+.approach-portrait{width:min(560px,100%);height:auto;aspect-ratio:1.34;margin:0 auto;border-radius:34px;overflow:hidden;background:#171717;box-shadow:0 24px 60px rgba(0,0,0,.12);border:1px solid var(--border)}
+.approach-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.hero-below-reveal{background:#0a0a0a!important;border-color:#222!important}.marquee-track{color:#fff}
+#publicAnnouncements{background:var(--bg)}
+#about,#services,#stack,#testimonials,#contact,#faq{background:transparent}
+#about .surface{border-radius:28px!important;padding:26px!important}
+#about .text-\[\#DC2626\],#services .text-\[\#DC2626\],#stack .text-\[\#DC2626\],#testimonials .text-\[\#DC2626\]{color:var(--accent)!important}
+#services .grid{gap:18px!important}
+#services article{border-radius:28px!important;padding:28px!important;background:var(--surface)!important;box-shadow:0 12px 34px rgba(0,0,0,.035);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+#services article:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(0,0,0,.08)}
+#services article h3{font-size:clamp(20px,2.2vw,25px)!important}
+#services article p{font-size:15px!important;line-height:1.7!important}
+#stack #techGrid>article,#stack #techGrid>div{border-radius:20px!important}
+#work{background:#0a0a0a;color:#fff;border:0!important;border-radius:40px;margin:24px 12px;padding:70px 0 64px!important;overflow:hidden}
+#work>.max-w-\[1080px\]{max-width:1140px}
+#work .mb-10{text-align:center;margin-bottom:30px!important}
+#work .mb-10 p{color:var(--ld-lime)!important;letter-spacing:.14em}
+#work h2{color:#fff!important;font-size:clamp(32px,4.2vw,52px)!important}
+#projectsCarousel{position:relative;min-height:455px;perspective:1200px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px 0 0}
+#projectsGrid.projects-fan-track{position:relative;width:100%;height:420px;display:block;transform-style:preserve-3d}
+#projectsGrid.projects-fan-track>article{position:absolute;left:50%;top:50%;width:min(330px,76vw);height:390px;margin:0;display:block;background:#181818!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:28px!important;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.38);transform-origin:50% 100%;transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .4s ease,filter .4s ease;will-change:transform}
+#projectsGrid.projects-fan-track>article>img{position:absolute;inset:0;width:100%;height:100%!important;object-fit:cover;background:#171717;z-index:0}
+#projectsGrid.projects-fan-track>article::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.16) 10%,rgba(0,0,0,.08) 36%,rgba(0,0,0,.88) 100%)}
+#projectsGrid.projects-fan-track>article>div{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:22px!important;display:flex;flex-direction:column;gap:10px;min-height:210px;color:#fff!important;background:transparent!important}
+#projectsGrid.projects-fan-track>article>div span{color:var(--ld-lime)!important;font-size:11px!important;letter-spacing:.14em}
+#projectsGrid.projects-fan-track>article>div h3{color:#fff!important;font-size:24px!important;line-height:1.15}
+#projectsGrid.projects-fan-track>article>div p{color:rgba(255,255,255,.82)!important;font-size:14px!important;line-height:1.55!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#projectsGrid.projects-fan-track>article>div button{margin-top:4px!important;align-self:flex-start!important;background:#fff!important;color:#111!important;border-radius:999px!important;padding:10px 17px!important;font-size:12px!important}
+#projectsGrid.projects-fan-track>article>div button:hover{background:var(--accent)!important;color:#fff!important}
+#projectsGrid.projects-fan-track>article.is-fan-active{border-color:var(--ld-lime)!important;box-shadow:0 30px 75px rgba(0,0,0,.5)}
+.projects-fan-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
+.projects-fan-controls button{width:46px;height:46px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:transparent;color:#fff;font-size:23px;display:grid;place-items:center;transition:background .2s,color .2s,border-color .2s}
+.projects-fan-controls button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+#projectsFanCounter{font-size:12px;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+#testimonials .testimonial-card{border-radius:28px!important;background:var(--surface)!important}
+#contact .surface{border-radius:28px!important}
+#faqList .faq-item{border-radius:20px!important;background:var(--surface)!important}
+footer{background:#0a0a0a!important;border-color:#222!important}
+@media(max-width:620px){
+ .approach-hero{width:94%;margin-bottom:24px}.approach-copy{padding:34px 8px 28px}.approach-copy h1{font-size:clamp(43px,11.5vw,62px);letter-spacing:-.05em}.approach-copy p{font-size:16px}.approach-portrait{aspect-ratio:1.12;border-radius:26px}
+ #work{margin:14px 0;border-radius:28px;padding:52px 0 46px!important}
+ #projectsCarousel{min-height:430px;margin:0 -8px;padding:0 4px}
+ #projectsGrid.projects-fan-track{height:395px}
+ #projectsGrid.projects-fan-track>article{width:min(310px,78vw);height:370px;border-radius:25px!important}
+ #projectsGrid.projects-fan-track>article>div{padding:18px!important;min-height:205px}
+ #projectsGrid.projects-fan-track>article>div h3{font-size:22px!important}
+ #projectsGrid.projects-fan-track>article>div p{font-size:13px!important}
+ #projectsFanPrev,#projectsFanNext{width:42px;height:42px}
+ #siteHeader{padding:0 10px}
+ #siteHeader>.max-w-\[920px\]>.flex{padding:9px 10px 9px 16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #projectsGrid.projects-fan-track>article,#services article{transition:none!important}
+}
+</style>
+</head>
+<body id="top" class="min-h-screen flex flex-col">
+
+  <div id="contactModal" class="fixed inset-0 z-[3000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" aria-hidden="true">
+    <button type="button" class="absolute inset-0 bg-black/75 backdrop-blur-sm cursor-default" aria-label="Funga fomu" onclick="window.closeContactModal()"></button>
+    <div class="relative z-10 w-full max-w-[650px] max-h-[92vh] overflow-y-auto rounded-3xl bg-[var(--bg)] border themed-border shadow-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b themed-border bg-[var(--bg)]">
+        <div><p class="text-[11px] uppercase tracking-widest font-extrabold text-[#DC2626]">LUMBWA DIGITAL</p><h2 id="contactModalTitle" class="text-xl sm:text-2xl font-extrabold mt-1">Tuanze mazungumzo</h2></div>
+        <button id="contactModalClose" type="button" onclick="window.closeContactModal()" class="w-10 h-10 rounded-full surface border themed-border flex items-center justify-center text-xl" aria-label="Funga fomu">&times;</button>
+      </div>
+      <div class="p-4 sm:p-6"><form id="contactForm" class="surface border rounded-3xl p-6 sm:p-8 space-y-4">
+              <div>
+                <label for="cName" class="block text-xs font-bold mb-1.5">Jina lako</label>
+                <input id="cName" name="name" type="text" required placeholder="Jina lako kamili" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="cEmail" class="block text-xs font-bold mb-1.5">Barua pepe</label>
+                <input id="cEmail" name="email" type="email" required placeholder="mfano@email.com" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="cPhone" class="block text-xs font-bold mb-1.5">Namba ya simu</label>
+                <input id="cPhone" name="phone" type="tel" required placeholder="+255..." class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="cService" class="block text-xs font-bold mb-1.5">Huduma unayohitaji</label>
+                <select id="cService" name="service" required class="w-full min-w-full block box-border px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" style="width:100%;min-width:100%">
+                  <option value="">Chagua huduma</option>
+                  <option>Utengenezaji wa Tovuti</option>
+                  <option>AI Automation</option>
+                  <option>Bidhaa za Kidijitali</option>
+                  <option>Ubunifu wa Picha</option>
+                  <option>Ushauri wa Teknolojia</option>
+                </select>
+              </div>
+              <div>
+                <label for="cMsg" class="block text-xs font-bold mb-1.5">Ujumbe wako</label>
+                <textarea id="cMsg" name="message" rows="4" required placeholder="Eleza kuhusu mradi au wazo lako..." class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white font-extrabold text-sm hover:bg-[#B91C1C] transition-all cursor-pointer">
+                Panga mazungumzo →
+              </button>
+              <p id="contactStatus" class="hidden text-sm font-semibold text-center text-[#DC2626] pt-1"></p>
+            </form></div>
+    </div>
+  </div>
+
+
+  <!-- FLOATING PILL HEADER -->
+  <header id="siteHeader">
+    <div class="max-w-[920px] mx-auto relative">
+      <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-full bg-[#0A0A0A] border border-[#262626] shadow-2xl">
+        <!-- Brand Logo -->
+        <a href="#top" onclick="window.closeMenu()" class="flex items-center shrink-0" aria-label="Lumbwa Digital">
+          <span class="jumaa-wordmark text-white font-extrabold tracking-tight text-sm sm:text-base whitespace-nowrap" aria-hidden="true">LUMBWA <span class="text-[#DC2626]">DIGITAL.</span></span><img src="data:image/jpeg;base64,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" alt="Lumbwa Digital" onerror="this.style.display='none'; this.previousElementSibling.style.display='inline-block'" onload="this.previousElementSibling.style.display='none'" style="display:block;width:104px;height:62px;object-fit:contain" />
+        </a>
+
+        <!-- Header Action Buttons -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 1. Light / Dark Mode Toggle -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            onclick="window.toggleTheme()"
+            aria-label="Badili mwanga au giza"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 text-white flex items-center justify-center hover:border-[#DC2626] hover:bg-[#DC2626]/20 transition-colors cursor-pointer"
+          >
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+          </button>
+
+          <!-- 2. Account Icon Button -->
+          <button
+            id="headerAccountBtn"
+            type="button"
+            onclick="window.openAccountModal('login')"
+            aria-label="Fungua Akaunti"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 text-white flex items-center justify-center hover:border-[#DC2626] hover:bg-[#DC2626]/20 transition-colors cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </button>
+
+          <!-- 3. Red Hamburger Menu Button -->
+          <button
+            id="menuToggleBtn"
+            type="button"
+            onclick="window.toggleMenu()"
+            aria-label="Fungua menyu"
+            aria-expanded="false"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#DC2626] text-white flex items-center justify-center hover:bg-[#B91C1C] active:scale-95 transition-all cursor-pointer"
+          >
+            <svg id="menuOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            <svg id="menuCloseIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION DRAWER -->
+      <div id="navDrawer" class="hidden absolute left-0 right-0 mt-2.5 rounded-3xl bg-[#0A0A0A] border border-[#262626] p-4 shadow-2xl text-white">
+        <nav class="flex flex-col gap-1 text-base font-semibold">
+          <a href="#top" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Nyumbani</a>
+          <a href="#about" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Kuhusu Sisi</a>
+          <a href="#services" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Huduma</a>
+          <a href="/trainings" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Mafunzo</a>
+          <a href="/ai" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Lumbwa Digital AI</a>
+          <a href="#stack" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Teknolojia</a>
+          <a href="#work" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Miradi</a>
+          <a href="#contact" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Wasiliana</a>
+          <a href="#faq" onclick="window.closeMenu()" class="px-4 py-2.5 rounded-2xl hover:bg-white/10 hover:text-[#DC2626] transition-colors">Maswali (FAQ)</a>
+          <button
+            type="button"
+            onclick="window.closeMenu(); window.openAccountModal('login');"
+            class="w-full mt-2 px-4 py-3 rounded-2xl bg-[#DC2626] text-white font-extrabold hover:bg-[#B91C1C] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            Akaunti
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 pt-24 sm:pt-28">
+    <!-- HERO SECTION: editorial image + approach typography -->
+    <section class="approach-hero">
+      <div id="portraitFrame" class="approach-portrait">
+        <img
+          id="jumaaPortrait"
+          alt="Mwanzilishi wa Lumbwa Digital"
+          src="/jumaa-said-hero.jpg"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="approach-copy">
+        <div class="approach-label"><span></span> MBINU YETU</div>
+        <h1>Wazo lako.<br/>Suluhisho letu<span class="approach-period">.</span></h1>
+        <div class="approach-underline"></div>
+        <p class="approach-hero-paragraph" aria-label="Una wazo, biashara au changamoto inayohitaji teknolojia?"><span class="approach-hero-static">Una wazo, biashara au changamoto inayohitaji teknolojia?</span><span class="approach-typewriter-line approach-static-phrases"><span>Tunatengeneza tovuti za kisasa.</span><span>Tunajenga mifumo ya kidijitali.</span><span>Tunaunganisha AI Automation.</span><span>Tunaboresha huduma na kukuza biashara yako.</span></span></p>
+        <button type="button" onclick="window.openContactModal()" class="approach-contact inline-flex items-center gap-3 rounded-full bg-[#DC2626] px-6 py-3.5 text-white shadow-lg shadow-red-950/30 hover:bg-[#B91C1C] transition-all" aria-haspopup="dialog" aria-controls="contactModal">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 9.5h7M8.5 13h4"/></svg>
+          <span>Tuanze mazungumzo</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- INFINITE MARQUEE TICKER -->
+    <div class="hero-below-reveal reveal bg-[#0A0A0A] py-4 overflow-hidden border-y border-[#262626]">
+      <div id="marqueeTrack" class="marquee-track items-center"></div>
+    </div>
+
+    <!-- MATANGAZO YALIYOCHAPISHWA NA ADMIN -->
+    <section id="publicAnnouncements" class="hidden border-b themed-border py-5 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#DC2626]">MATANGAZO &amp; TAARIFA</p>
+          </div>
+          <span id="announcementCounter" class="text-[10px] font-bold muted"></span>
+        </div>
+        <div id="announcementsSlider">
+          <div id="announcementsViewport">
+            <div id="announcementsTrack"></div>
+          </div>
+          <div class="announcement-controls flex items-center justify-between mt-2">
+            <div id="announcementDots" class="flex items-center gap-1.5" aria-label="Chagua tangazo"></div>
+            <div class="flex items-center gap-2">
+              <button id="announcementPrev" type="button" aria-label="Tangazo lililopita" class="w-9 h-9 rounded-full border themed-border flex items-center justify-center hover:border-[#DC2626] transition-colors">‹</button>
+              <button id="announcementNext" type="button" aria-label="Tangazo linalofuata" class="w-9 h-9 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center hover:bg-[#DC2626] transition-colors">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 — KUHUSU SISI -->
+    <section id="about" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-7">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-3">01 — KUHUSU SISI</p>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+              Teknolojia inakutana na fikra bunifu.
+            </h2>
+            <p class="mt-6 text-base sm:text-lg muted leading-relaxed">
+              <strong class="font-extrabold text-[#DC2626]">Lumbwa Digital</strong> ni kampuni ya teknolojia inayosaidia watu na biashara kutatua changamoto kupitia suluhisho za kidijitali. Tunaunganisha ubunifu, programu na teknolojia za kisasa kujenga mifumo na bidhaa zenye matumizi halisi.
+            </p>
+            <div class="mt-8">
+              <a href="#contact" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#DC2626] text-white text-sm font-bold hover:bg-[#B91C1C] transition-all shadow-md">
+                Mawasiliano →
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div class="surface border rounded-2xl p-6">
+              <strong class="block text-3xl sm:text-4xl font-extrabold text-[#DC2626] count-up" data-target="15" data-suffix="+">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Teknolojia</span>
+            </div>
+            <div class="surface border rounded-2xl p-6">
+              <strong id="projectsLiveCount" class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="2" data-suffix="+">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Miradi Live</span>
+            </div>
+            <div class="surface border rounded-2xl p-6">
+              <strong id="servicesLiveCount" class="block text-3xl sm:text-4xl font-extrabold count-up" data-target="4" data-suffix="">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Huduma Kuu</span>
+            </div>
+            <div class="surface border rounded-2xl p-6">
+              <strong class="block text-3xl sm:text-4xl font-extrabold text-[#DC2626] count-up" data-target="100" data-suffix="%">0</strong>
+              <span class="text-sm muted font-medium mt-1 block">Ubunifu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 — HUDUMA ZETU -->
+    <section id="services" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="mb-10">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">02 — HUDUMA ZETU</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Huduma kwa mahitaji ya sasa na yajayo.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">01</span>
+            <h3 class="text-xl font-bold tracking-tight">Utengenezaji wa Tovuti</h3>
+            <p class="text-sm muted leading-relaxed">
+              Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.
+            </p>
+          </article>
+
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">02</span>
+            <h3 class="text-xl font-bold tracking-tight">Uendeshaji wa AI</h3>
+            <p class="text-sm muted leading-relaxed">
+              Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.
+            </p>
+          </article>
+
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">03</span>
+            <h3 class="text-xl font-bold tracking-tight">Bidhaa za Kidijitali</h3>
+            <p class="text-sm muted leading-relaxed">
+              Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.
+            </p>
+          </article>
+
+          <article class="surface border rounded-2xl p-7 flex flex-col gap-3 hover:border-[#DC2626] hover:-translate-y-1 transition-all">
+            <span class="text-sm font-extrabold text-[#DC2626]">04</span>
+            <h3 class="text-xl font-bold tracking-tight">Ubunifu wa Picha</h3>
+            <p class="text-sm muted leading-relaxed">
+              Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 — TEKNOLOJIA TUNAZOTUMIA -->
+    <section id="stack" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="mb-8">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">03 — TEKNOLOJIA TUNAZOTUMIA</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Zana tunazotumia kujenga suluhisho.</h2>
+        </div>
+
+        <div id="techGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 04 — MIRADI TUNAYOJIVUNIA -->
+    <section id="work" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="mb-10">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">04 — MIRADI YETU</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Miradi tunayojivunia.</h2>
+        </div>
+
+        <div id="projectsCarousel" class="projects-fan-carousel"><div id="projectsGrid" class="projects-fan-track">
+          <!-- Project 01 -->
+          <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
+            <img
+              src="/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39"
+              alt="Maarifabooks"
+              onerror="this.style.display='none'"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-56 object-cover"
+            />
+            <div class="p-6 flex flex-col flex-1 gap-3">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">01 · Project</span>
+              <h3 class="text-2xl font-bold tracking-tight">Maarifabooks</h3>
+              <p class="text-sm muted leading-relaxed">
+                Jukwaa la kidijitali la vitabu linalorahisisha upatikanaji na usomaji wa maarifa mtandaoni.
+              </p>
+              <button
+                type="button"
+                onclick="window.openProjectModal(0)"
+                class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer"
+              >
+                Tazama mradi →
+              </button>
+            </div>
+          </article>
+
+          <!-- Project 02 -->
+          <article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">
+            <img
+              src="/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4"
+              alt="Lumbwadigital ai"
+              onerror="this.style.display='none'"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-56 object-cover"
+            />
+            <div class="p-6 flex flex-col flex-1 gap-3">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">02 · Project</span>
+              <h3 class="text-2xl font-bold tracking-tight">Lumbwadigital ai</h3>
+              <p class="text-sm muted leading-relaxed">
+                Ni mradi kutengeneza picha online.
+              </p>
+              <button
+                type="button"
+                onclick="window.openProjectModal(1)"
+                class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer"
+              >
+                Tazama mradi →
+              </button>
+            </div>
+          </article>
+        </div></div><div class="projects-fan-controls" aria-label="Udhibiti wa miradi"><button type="button" id="projectsFanPrev" aria-label="Mradi uliopita">←</button><span id="projectsFanCounter" aria-live="polite">01 / 02</span><button type="button" id="projectsFanNext" aria-label="Mradi unaofuata">→</button></div>
+      </div>
+    </section>
+
+<!-- 05 — KWA NINI LUMBWA DIGITAL -->
+<section id="testimonials" class="border-b themed-border py-16 sm:py-20 reveal"><div class="max-w-[1080px] mx-auto px-5">
+<div class="mb-8"><p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">05 — THAMANI TUNAYOILETA</p><h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Kwa nini uchague Lumbwa Digital?</h2><p class="mt-3 text-base muted leading-relaxed max-w-2xl">Tunachanganya ubunifu na teknolojia ili kusaidia biashara na watu binafsi kufanya kazi kwa ufanisi zaidi.</p></div>
+<div id="testimonialsTrack" class="testimonial-track" aria-label="Faida za huduma za Lumbwa Digital">
+<article class="testimonial-card"><div class="testimonial-top"><div class="testimonial-avatar grid place-items-center text-2xl" aria-hidden="true">✦</div><div><h3 class="font-extrabold text-base">Suluhisho za kisasa</h3><p class="muted text-sm">Teknolojia inayofanya kazi</p></div></div><div class="px-5"><span class="testimonial-mark" aria-hidden="true">01</span></div><p class="testimonial-quote">Tunatengeneza tovuti, mifumo na zana za kidijitali zinazorahisisha huduma, kuboresha uzoefu wa wateja na kuipa biashara yako mwonekano wa kitaalamu.</p></article>
+<article class="testimonial-card"><div class="testimonial-top"><div class="testimonial-avatar grid place-items-center text-2xl" aria-hidden="true">◎</div><div><h3 class="font-extrabold text-base">Uendeshaji wenye ufanisi</h3><p class="muted text-sm">Automation na mifumo janja</p></div></div><div class="px-5"><span class="testimonial-mark" aria-hidden="true">02</span></div><p class="testimonial-quote">Tunatumia AI na automation kupunguza kazi zinazojirudia, kuokoa muda na kusaidia biashara kusimamia shughuli zake kwa mpangilio.</p></article>
+<article class="testimonial-card"><div class="testimonial-top"><div class="testimonial-avatar grid place-items-center text-2xl" aria-hidden="true">↗</div><div><h3 class="font-extrabold text-base">Ubunifu unaolenga ukuaji</h3><p class="muted text-sm">Suluhisho kulingana na mahitaji</p></div></div><div class="px-5"><span class="testimonial-mark" aria-hidden="true">03</span></div><p class="testimonial-quote">Kila mradi huanza kwa kuelewa lengo lako. Tunajenga suluhisho linaloendana na mahitaji ya sasa na kukupa nafasi ya kukua kadri biashara inavyoendelea.</p></article>
+</div><div class="testimonial-controls"><button type="button" id="testimonialPrev" aria-label="Kipengele kilichopita">←</button><span id="testimonialCounter" class="muted text-xs font-bold" aria-live="polite">01 / 03</span><button type="button" id="testimonialNext" aria-label="Kipengele kinachofuata">→</button></div>
+</div></section>
+    <!-- 06 — WASILIANA NASI -->
+    <section id="contact" class="border-b themed-border py-16 sm:py-20 reveal">
+      <div class="max-w-[1080px] mx-auto px-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">06 — WASILIANA NASI</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Tuanze mazungumzo.</h2>
+            <p class="mt-4 text-base muted leading-relaxed">
+              Una mradi au wazo la biashara? Timu yetu iko tayari kusikiliza na kujadili namna tunavyoweza kusaidia.
+            </p>
+
+            <div class="mt-6 surface border rounded-2xl p-5 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-widest muted">Wasiliana nasi kwa barua pepe</p>
+                <a href="mailto:baruatata@proton.me" class="font-bold text-base mt-0.5 break-all text-white underline-offset-4 hover:underline">baruatata@proton.me</a>
+              </div>
+              <button
+                type="button"
+                onclick="window.copyEmail()"
+                class="px-4 py-2 rounded-full bg-[#DC2626] text-white text-xs font-extrabold hover:bg-[#B91C1C] transition-all shrink-0 cursor-pointer"
+              >
+                Nakili
+              </button>
+            </div>
+            <p id="copyFeedback" class="hidden mt-2 text-xs font-bold text-[#DC2626]">Barua pepe imenakiliwa!</p>
+            <a href="https://wa.me/255717001506?text=Habari%20Lumbwa%20Digital%2C%20ningependa%20kuwasiliana%20nanyi." target="_blank" rel="noopener noreferrer" aria-label="Wasiliana nasi WhatsApp kwa +255717001506" class="mt-4 inline-flex items-center gap-3 rounded-2xl border themed-border px-5 py-4 hover:border-[#25D366] transition-colors">
+              <span class="w-11 h-11 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.15 1.6 5.96L.05 24l6.26-1.64a11.9 11.9 0 0 0 5.76 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.49-8.42ZM12.08 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.98.99-3.63-.24-.37a9.85 9.85 0 0 1-1.52-5.26c0-5.46 4.45-9.91 9.91-9.91a9.84 9.84 0 0 1 7.01 2.91 9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.91-9.92 9.91Zm5.44-7.42c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.5 1.69.64.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+              </span>
+              <span class="text-left">
+                <span class="block text-[11px] font-extrabold uppercase tracking-widest muted">WhatsApp</span>
+                <span class="block font-extrabold text-base">+255717001506</span>
+                <span class="block text-xs muted">Bonyeza hapa ututumie ujumbe</span>
+              </span>
+            </a>
+            <p class="mt-5 text-sm font-semibold muted">📍 Dar es Salaam, Tanzania</p>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="surface border rounded-3xl p-6 sm:p-8 flex flex-col justify-center min-h-[260px]">
+              <div class="w-12 h-12 rounded-2xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center mb-4" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 9.5c.5 2 2 3.5 4 4"/></svg>
+              </div>
+              <h3 class="text-xl font-extrabold tracking-tight">Tunaweza kuanza hapa.</h3>
+              <p class="muted text-sm leading-relaxed mt-2">Fungua fomu ya mazungumzo ili utuambie kuhusu wazo, mradi au huduma unayohitaji.</p>
+              <button type="button" onclick="window.openContactModal()" class="mt-6 inline-flex items-center justify-center gap-2 self-start px-6 py-3 rounded-full bg-[#DC2626] text-white text-sm font-extrabold hover:bg-[#B91C1C] transition-all">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+                Fungua fomu ya mazungumzo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 — MASWALI YA MARA KWA MARA -->
+    <section id="faq" class="py-16 sm:py-20 reveal">
+      <div class="max-w-[820px] mx-auto px-5">
+        <div class="mb-10 text-center">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626] mb-2">06 — MASWALI YA MARA KWA MARA</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Maswali yanayoulizwa mara kwa mara.</h2>
+        </div>
+
+        <div id="faqList" class="space-y-3">
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Ninaanzaje kufanya mradi?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Chagua huduma unayohitaji kwenye fomu ya mawasiliano, jaza jina, namba ya simu na maelezo ya mradi wako, kisha tuma ombi. Timu yetu itapitia mahitaji yako na kuwasiliana nawe ili kufafanua kazi, bajeti na hatua zinazofuata. Unaweza pia kuandika moja kwa moja kupitia baruatata@proton.me.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Unatoa huduma zipi?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Tunatoa utengenezaji wa tovuti na mifumo ya biashara, AI Automation ya kurahisisha kazi zinazojirudia, bidhaa za kidijitali, ubunifu wa picha na ushauri wa teknolojia. Kila huduma hupangwa kulingana na lengo, mahitaji na bajeti ya mteja.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Mradi huchukua muda gani kukamilika?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Muda hutegemea ukubwa na ugumu wa mradi. Tovuti ya kawaida inaweza kuchukua wiki 1–3, wakati mfumo mkubwa au AI Automation unaweza kuchukua wiki 3–6 au zaidi. Baada ya kujadili mahitaji yako tutakupa makadirio ya muda na hatua za utekelezaji.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Gharama za huduma zinapangwa vipi?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Bei hutegemea aina ya huduma, vipengele vinavyohitajika, muda wa kazi na kiwango cha ubinafsishaji. Baada ya kupokea ombi lako, tutachunguza mahitaji na kukupa makadirio kabla ya kuanza kazi. Hakuna kazi itakayoanzishwa bila makubaliano.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, naweza kuomba marekebisho baada ya kazi kukamilika?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Marekebisho yanayohusiana na makubaliano ya awali hushughulikiwa kulingana na wigo wa mradi. Mabadiliko mapya au vipengele vya ziada vinaweza kuhitaji makubaliano na gharama tofauti.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Nitalipaje huduma?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Njia na ratiba ya malipo vitafafanuliwa wakati wa makubaliano ya mradi. Utapokea maelekezo ya malipo pamoja na kiasi kinachotakiwa kabla ya kulipa.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, mnatoa mafunzo kwa wateja?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Tembelea sehemu ya Mafunzo kwenye menu kupata mafunzo ya kawaida na ya video. Baadhi ni bure na mengine yanahitaji malipo; mafunzo ya kulipia hufunguliwa baada ya Admin kuthibitisha malipo.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Nawezaje kuwasiliana na Lumbwa Digital?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Unaweza kutumia fomu ya mawasiliano kwenye tovuti au kutuma barua pepe kwa baruatata@proton.me. Tafadhali eleza huduma unayohitaji na namna bora ya kukupata ili timu iweze kukusaidia.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, naweza kuona maendeleo ya kazi yangu?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Baada ya kuwasiliana na timu na kukubaliana kuhusu mradi, utapewa taarifa za hatua za kazi na mawasiliano ya kufuatilia maendeleo.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, tovuti au mfumo utakaojengwa utakuwa wangu?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Umiliki wa kazi, akaunti na taarifa za mradi utaelezwa kwenye makubaliano ya huduma kabla ya kazi kuanza.</p></details>
+<details class="faq-item surface border rounded-2xl overflow-hidden"><summary class="px-6 py-4 text-left font-bold text-base">Je, mnaweza kusaidia baada ya mfumo kuzinduliwa?</summary><p class="px-6 pb-5 text-base muted leading-relaxed">Ndiyo. Tunaweza kupanga huduma ya matengenezo, marekebisho na msaada wa kiufundi kulingana na mahitaji na makubaliano ya mradi.</p></details>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#0A0A0A] text-white border-t border-[#262626] py-10 text-sm">
+    <div class="max-w-[1080px] mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="font-extrabold text-lg tracking-tight uppercase">
+          LUMBWA DIGITAL<span class="text-[#DC2626]">.</span>
+        </p>
+        <p class="mt-0.5 text-neutral-400">© 2026 · Lumbwa Digital</p>
+      </div>
+      <a href="#top" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#141414] border border-white/15 font-bold hover:border-[#DC2626] hover:text-[#DC2626] transition-all">
+        Rudi juu ↑
+      </a>
+    </div>
+  </footer>
+
+  <!-- ACCOUNT MODAL -->
+  <div id="accountModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="surface border rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b themed-border">
+        <span class="font-extrabold text-base tracking-tight uppercase">
+          LUMBWA<span class="text-[#DC2626]">DIGITAL.</span>
+        </span>
+        <button
+          type="button"
+          onclick="window.closeAccountModal()"
+          class="text-sm font-bold muted hover:text-[#DC2626] transition-colors cursor-pointer"
+        >
+          ← Website
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <!-- Login View -->
+        <div id="loginView">
+          <div class="w-11 h-11 rounded-2xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </div>
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#DC2626]">LUMBWA DIGITAL · TIMU YA TEKNOLOJIA</p>
+          <h3 class="text-3xl font-extrabold tracking-tight mt-1.5">Karibu tena</h3>
+          <p class="text-sm muted mt-1.5 mb-6">Ingia kuona huduma na maombi yako.</p>
+
+          <form id="loginForm" class="space-y-4">
+            <div>
+              <label for="loginEmail" class="block text-xs font-bold mb-1.5">Barua pepe</label>
+              <input id="loginEmail" type="email" required placeholder="mfano@email.com" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="loginPass" class="block text-xs font-bold mb-1.5">Nenosiri</label>
+              <input id="loginPass" type="password" minlength="8" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white text-sm font-extrabold hover:bg-[#B91C1C] transition-all cursor-pointer">
+              Ingia
+            </button>
+          </form>
+
+          <p class="text-center text-sm muted mt-6">
+            Huna akaunti?
+            <button type="button" onclick="window.switchAuthTab('register')" class="font-bold text-[#DC2626] hover:underline ml-1 cursor-pointer">Jisajili</button>
+          </p>
+        </div>
+
+        <!-- Register View -->
+        <div id="registerView" class="hidden">
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#DC2626]">LUMBWA DIGITAL · TIMU YA TEKNOLOJIA</p>
+          <h3 class="text-3xl font-extrabold tracking-tight mt-1.5">Fungua akaunti</h3>
+          <p class="text-sm muted mt-1.5 mb-6">Jisajili ili uweze kuomba huduma na kufuatilia maendeleo.</p>
+
+          <form id="registerForm" class="space-y-4">
+            <div>
+              <label for="regName" class="block text-xs font-bold mb-1.5">Jina kamili</label>
+              <input id="regName" type="text" required placeholder="Jina lako kamili" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="regPhone" class="block text-xs font-bold mb-1.5">Namba ya simu</label>
+              <input id="regPhone" type="tel" required placeholder="+255..." class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="regEmail" class="block text-xs font-bold mb-1.5">Barua pepe</label>
+              <input id="regEmail" type="email" required placeholder="mfano@email.com" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div>
+              <label for="regPass" class="block text-xs font-bold mb-1.5">Nenosiri</label>
+              <input id="regPass" type="password" minlength="8" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+            </div>
+            <div id="registerOtpWrap" class="hidden">
+              <label for="regOtp" class="block text-xs font-bold mb-1.5">OTP ya SMS</label>
+              <input id="regOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Ingiza tarakimu 6" class="w-full px-4 py-3.5 rounded-2xl border themed-border bg-transparent text-sm focus:outline-none focus:border-[#DC2626]" />
+              <p class="text-xs muted mt-2">Namba ya uthibitisho imetumwa kwa SMS. Itatumika ndani ya dakika 5.</p>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#DC2626] text-white text-sm font-extrabold hover:bg-[#B91C1C] transition-all cursor-pointer">
+              Jisajili
+            </button>
+          </form>
+
+          <p class="text-center text-sm muted mt-6">
+            Una akaunti?
+            <button type="button" onclick="window.switchAuthTab('login')" class="font-bold text-[#DC2626] hover:underline ml-1 cursor-pointer">Ingia</button>
+          </p>
+        </div>
+
+        <div id="accountStatus" class="hidden mt-5 p-3.5 rounded-2xl bg-[#DC2626]/10 border border-[#DC2626]/30 text-sm font-semibold text-center text-[#DC2626]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENT DETAIL MODAL -->
+  <div id="announcementModal" class="hidden fixed inset-0 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="announcementModalTitle">
+    <div class="announcement-modal-panel surface border rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto relative" onclick="event.stopPropagation()">
+      <button id="announcementModalClose" type="button" onclick="window.closeAnnouncementModal()" aria-label="Funga tangazo" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-black/75 text-white text-2xl leading-none flex items-center justify-center hover:bg-[#DC2626] transition-colors">×</button>
+      <img id="announcementModalImage" src="" alt="" />
+      <div class="p-5 sm:p-7">
+        <h3 id="announcementModalTitle" class="text-xl sm:text-2xl font-extrabold leading-tight"></h3>
+        <p id="announcementModalBody" class="muted text-sm sm:text-base leading-relaxed mt-3 whitespace-pre-wrap"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div id="projectModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="surface border rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl my-auto" onclick="event.stopPropagation()">
+      <img id="modalProjImg" src="" alt="" class="w-full h-52 object-cover" />
+      <div class="p-6 sm:p-7">
+        <p id="modalProjCode" class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]"></p>
+        <h3 id="modalProjTitle" class="text-2xl font-extrabold mt-1"></h3>
+        <p id="modalProjDesc" class="text-sm muted leading-relaxed mt-3"></p>
+        <div id="modalProjTags" class="flex flex-wrap gap-2 mt-4"></div>
+        <button
+          type="button"
+          onclick="window.closeProjectModal()"
+          class="mt-6 w-full py-3 rounded-2xl bg-[#0A0A0A] text-white text-sm font-bold hover:bg-[#DC2626] transition-all cursor-pointer"
+        >
+          Funga
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme Toggle
+    window.toggleTheme = function () {
+      var isDark = document.body.classList.toggle('dark');
+      document.getElementById('sunIcon').classList.toggle('hidden', isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', !isDark);
+    };
+
+    // Navigation Drawer
+    window.toggleMenu = function () {
+      var drawer = document.getElementById('navDrawer');
+      var isOpening = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isOpening);
+      document.getElementById('menuToggleBtn').setAttribute('aria-expanded', String(isOpening));
+      document.getElementById('menuOpenIcon').classList.toggle('hidden', isOpening);
+      document.getElementById('menuCloseIcon').classList.toggle('hidden', !isOpening);
+    };
+
+    window.closeMenu = function () {
+      document.getElementById('navDrawer').classList.add('hidden');
+      document.getElementById('menuToggleBtn').setAttribute('aria-expanded', 'false');
+      document.getElementById('menuOpenIcon').classList.remove('hidden');
+      document.getElementById('menuCloseIcon').classList.add('hidden');
+    };
+
+    // Account Modal
+    window.switchAuthTab = function (tab) {
+      var isLogin = tab === 'login';
+      document.getElementById('loginView').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerView').classList.toggle('hidden', isLogin);
+      document.getElementById('accountStatus').classList.add('hidden');
+    };
+
+    window.openAccountModal = function (tab) {
+      window.closeMenu();
+      if (window.customerAuthenticated) {
+        window.location.href = '/customer';
+        return;
+      }
+      window.switchAuthTab(tab || 'login');
+      document.getElementById('accountModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    // Open the existing account modal when arriving from the training page.
+    (function () {
+      function openRequestedAccountModal() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('account') === 'login') {
+          window.openAccountModal('login');
+          params.delete('account');
+          var query = params.toString();
+          history.replaceState({}, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', openRequestedAccountModal, { once: true });
+      } else {
+        openRequestedAccountModal();
+      }
+    })();
+
+    window.closeAccountModal = function () {
+      document.getElementById('accountModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    // Project Detail Modal
+    var projects = [
+      {
+        code: '01 · Project',
+        title: 'Maarifabooks',
+        desc: 'Maarifabooks ni jukwaa la kidijitali la vitabu linalorahisisha upatikanaji na usomaji wa maarifa mtandaoni kwa kasi na urahisi kwenye simu na kompyuta.',
+        img: '/api/media/c5d761eb-6bc9-44eb-ac22-a836a7cefc39',
+        tags: ['Web Platform', 'Next.js', 'Digital Product']
+      },
+      {
+        code: '02 · Project',
+        title: 'Lumbwadigital ai',
+        desc: 'Ni mradi kutengeneza picha online. Zana ya kisasa ya AI inayowawezesha watumiaji na biashara kuunda picha za ubora wa juu moja kwa moja mtandaoni.',
+        img: '/api/media/8e5a6f7c-fa64-4d06-a743-8696b05e50a4',
+        tags: ['AI Automation', 'Image Generation', 'Web App']
+      }
+    ];
+
+    window.openProjectModal = function (idx) {
+      var p = projects[idx];
+      if (!p) return;
+      document.getElementById('modalProjImg').src = p.img;
+      document.getElementById('modalProjImg').alt = p.title;
+      document.getElementById('modalProjCode').textContent = p.code;
+      document.getElementById('modalProjTitle').textContent = p.title;
+      document.getElementById('modalProjDesc').textContent = p.desc;
+      document.getElementById('modalProjTags').innerHTML = p.tags.map(function (t) {
+        return '<span class="px-3 py-1 rounded-full text-xs font-bold border themed-border">' + t + '</span>';
+      }).join('');
+      document.getElementById('projectModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeProjectModal = function () {
+      document.getElementById('projectModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    // Copy Email
+    window.copyEmail = function () {
+      var el = document.createElement('textarea');
+      el.value = 'baruatata@proton.me';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      var fb = document.getElementById('copyFeedback');
+      fb.classList.remove('hidden');
+      setTimeout(function () { fb.classList.add('hidden'); }, 2200);
+    };
+
+    // Build Starburst Path
+    (function () {
+      var pathEl = document.getElementById('starburstPath');
+      var cx = 50, cy = 50, outerR = 49, innerR = 42, points = 32, d = '';
+      for (var i = 0; i < points * 2; i++) {
+        var r = i % 2 === 0 ? outerR : innerR;
+        var a = (Math.PI * i) / points - Math.PI / 2;
+        d += (i === 0 ? 'M ' : ' L ') + (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+      }
+      // The decorative starburst is optional; never let its absence stop the rest of the homepage scripts.
+      if (pathEl) pathEl.setAttribute('d', d + ' Z');
+    })();
+
+    // Render Infinite Marquee with clear bold partner names
+    (function () {
+      var partners = ['Finahost Web Solution', 'Mixx by Yas', 'Azam Pesa'];
+      var track = document.getElementById('marqueeTrack');
+      track.innerHTML = partners.concat(partners).map(function (name) {
+        return '<span class="marquee-partner mx-7 flex h-14 shrink-0 items-center justify-center whitespace-nowrap text-white font-extrabold text-xl sm:text-2xl tracking-wide">' + name + '</span>' +
+          '<span class="mx-2 text-[#DC2626] text-xl font-bold">•</span>';
+      }).join('');
+    })();
+
+    // Render 15 Technologies with Real Official Logos
+    (function () {
+      var neonSvg =
+        '<svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="3" y="3" width="30" height="30" rx="8" fill="#0E2A22"/>' +
+          '<path d="M10.5 25.5V10.5H15.2L21.5 19.6V10.5H25.5V25.5H20.8L14.5 16.4V25.5H10.5Z" fill="#00E599"/>' +
+        '</svg>';
+      var restSvg =
+        '<svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(220,38,38,0.12)"/>' +
+          '<path d="M14 11C12.2 11 11.5 12 11.5 13.8V15.7C11.5 16.9 10.6 17.7 9.5 18C10.6 18.3 11.5 19.1 11.5 20.3V22.2C11.5 24 12.2 25 14 25" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M22 11C23.8 11 24.5 12 24.5 13.8V15.7C24.5 16.9 25.4 17.7 26.5 18C25.4 18.3 24.5 19.1 24.5 20.3V22.2C24.5 24 23.8 25 22 25" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>';
+      var aiSvg =
+        '<svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(220,38,38,0.12)"/>' +
+          '<path d="M18 7.5L20.3 14.2L27 16.5L20.3 18.8L18 25.5L15.7 18.8L9 16.5L15.7 14.2L18 7.5Z" fill="#DC2626"/>' +
+          '<circle cx="26" cy="10" r="2" fill="#DC2626"/>' +
+        '</svg>';
+
+      var items = [
+        { name: 'Next.js', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg', invert: true },
+        { name: 'React', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+        { name: 'TypeScript', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+        { name: 'JavaScript', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
+        { name: 'Node.js', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+        { name: 'Python', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg' },
+        { name: 'PostgreSQL', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+        { name: 'Neon', svg: neonSvg },
+        { name: 'Supabase', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg' },
+        { name: 'Vercel', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg', invert: true },
+        { name: 'GitHub', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg', invert: true },
+        { name: 'Figma', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg' },
+        { name: 'Canva', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg' },
+        { name: 'REST APIs', svg: restSvg },
+        { name: 'AI Automation', svg: aiSvg }
+      ];
+
+      document.getElementById('techGrid').innerHTML = items.map(function (t) {
+        var logo = t.svg
+          ? t.svg
+          : '<img src="' + t.img + '" alt="' + t.name + ' logo" loading="lazy" class="w-9 h-9 object-contain' + (t.invert ? ' logo-invert-dark' : '') + '" />';
+        return (
+          '<div class="surface border rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-3 text-center hover:border-[#DC2626] hover:-translate-y-1 transition-all">' +
+            '<div class="w-10 h-10 flex items-center justify-center">' + logo + '</div>' +
+            '<span class="text-xs sm:text-sm font-bold leading-tight">' + t.name + '</span>' +
+          '</div>'
+        );
+      }).join('');
+    })();
+
+    // FAQ content is authored in the HTML as a no-JavaScript fallback.
+    // Keep that published content intact; do not replace it during page startup.
+    window.toggleFaq = function (btn) {
+      var item = btn.closest('.faq-item');
+      if (!item) return;
+      var open = item.getAttribute('data-open') === 'true';
+      item.setAttribute('data-open', String(!open));
+    };
+
+    // Scroll Reveal & Count-up Stats
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+      document.querySelectorAll('main section:not(:first-child)').forEach(function (section) {
+        section.querySelectorAll('h2, h3, p, article, .surface').forEach(function (el, index) {
+          if (el.closest('.faq-content')) return;
+          el.classList.add('reveal-item');
+          el.style.transitionDelay = (Math.min(index % 5, 4) * 70) + 'ms';
+          revealTargets.push(el);
+        });
+      });
+      revealTargets = Array.from(new Set(revealTargets));
+
+      function runCounters(target) {
+        target.querySelectorAll('.count-up').forEach(function (el) {
+          if (el.dataset.done) return;
+          el.dataset.done = '1';
+          var value = parseInt(el.dataset.target, 10);
+          var suffix = el.dataset.suffix || '';
+          if (!Number.isFinite(value)) return;
+          var current = 0;
+          var step = Math.max(1, Math.ceil(value / 30));
+          var timer = window.setInterval(function () {
+            current += step;
+            if (current >= value) {
+              el.textContent = value + suffix;
+              window.clearInterval(timer);
+            } else {
+              el.textContent = current + suffix;
+            }
+          }, 30);
+        });
+      }
+
+      function activate(el) {
+        if (!el.classList.contains('active')) el.classList.add('active');
+        runCounters(el);
+      }
+
+      if (reduceMotion) {
+        revealTargets.forEach(activate);
+        return;
+      }
+
+      // Prepare the observer before hiding anything, so unsupported browsers never
+      // leave homepage content invisible.
+      var observer = null;
+      try {
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              activate(entry.target);
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+        }
+      } catch (error) {
+        console.warn('Scroll reveal observer haikupatikana; natumia scroll fallback.', error);
+      }
+
+      function revealVisible() {
+        var limit = window.innerHeight * 0.9;
+        revealTargets.forEach(function (el) {
+          if (el.classList.contains('active')) return;
+          var rect = el.getBoundingClientRect();
+          if (rect.top < limit && rect.bottom > 0) {
+            activate(el);
+            if (observer) observer.unobserve(el);
+          }
+        });
+      }
+
+      revealTargets.forEach(function (el) {
+        if (observer) observer.observe(el);
+      });
+      document.documentElement.classList.add('js-reveal-ready');
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      window.addEventListener('resize', revealVisible, { passive: true });
+      revealVisible();
+    })();
+
+    // Backdrop & Escape Handlers
+    document.getElementById('accountModal').addEventListener('click', function (e) {
+      if (e.target === this) window.closeAccountModal();
+    });
+    document.getElementById('projectModal').addEventListener('click', function (e) {
+      if (e.target === this) window.closeProjectModal();
+    });
+    document.getElementById('announcementModal').addEventListener('click', function (e) {
+      if (e.target === this) window.closeAnnouncementModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        window.closeAccountModal();
+        window.closeProjectModal();
+        window.closeAnnouncementModal();
+        window.closeMenu();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!document.getElementById('siteHeader').contains(e.target)) {
+        window.closeMenu();
+      }
+    });
+
+    // Live connection to the Lumbwa Digital backend
+    function showStatus(element, message, isError) {
+      if (!element) return;
+      element.textContent = message;
+      element.classList.remove('hidden');
+      element.classList.toggle('text-red-600', !!isError);
+      element.classList.toggle('text-[#DC2626]', !isError);
+    }
+
+    window.customerAuthenticated = false;
+    window.openAccountModal = function (tab) {
+      window.closeMenu();
+      if (window.customerAuthenticated) {
+        window.location.href = '/customer';
+        return;
+      }
+      window.switchAuthTab(tab || 'login');
+      document.getElementById('accountModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    fetch('/api/customer/auth', { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        window.customerAuthenticated = !!(data && data.authenticated);
+        var accountButton = document.getElementById('headerAccountBtn');
+        if (accountButton && window.customerAuthenticated) {
+          accountButton.setAttribute('aria-label', 'Fungua dashibodi ya mteja');
+          accountButton.setAttribute('title', 'Dashibodi ya mteja');
+        }
+      })
+      .catch(function () { window.customerAuthenticated = false; });
+
+    document.getElementById('loginForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var form = this;
+      var status = document.getElementById('accountStatus');
+      var button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Inaingia...';
+      try {
+        var response = await fetch('/api/customer/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPass').value
+          })
+        });
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Imeshindikana kuingia.');
+        window.customerAuthenticated = true;
+        showStatus(status, 'Umeingia kikamilifu. Tunafungua akaunti yako...', false);
+        setTimeout(function () { window.location.href = '/customer'; }, 650);
+      } catch (error) {
+        showStatus(status, error.message || 'Imeshindikana kuingia. Jaribu tena.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Ingia';
+      }
+    });
+
+    var registrationOtpSent = false;
+    document.getElementById('registerForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var form = this;
+      var status = document.getElementById('accountStatus');
+      var button = form.querySelector('button[type="submit"]');
+      var otpInput = document.getElementById('regOtp');
+      var otpWrap = document.getElementById('registerOtpWrap');
+      var action = registrationOtpSent ? 'verify-register-otp' : 'request-register-otp';
+      button.disabled = true;
+      button.textContent = registrationOtpSent ? 'Inathibitisha...' : 'Inatuma OTP...';
+      try {
+        var payload = {
+          action: action,
+          name: document.getElementById('regName').value,
+          phone: document.getElementById('regPhone').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value
+        };
+        if (registrationOtpSent) payload.otp = otpInput.value.replace(/\\D/g, '').slice(0, 6);
+        var response = await fetch('/api/customer/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Imeshindikana kuendelea na usajili.');
+        if (!registrationOtpSent && data.otpRequired) {
+          registrationOtpSent = true;
+          otpWrap.classList.remove('hidden');
+          otpInput.required = true;
+          document.getElementById('regName').readOnly = true;
+          document.getElementById('regPhone').readOnly = true;
+          document.getElementById('regEmail').readOnly = true;
+          document.getElementById('regPass').readOnly = true;
+          showStatus(status, data.message || 'OTP imetumwa. Ingiza tarakimu 6 kuthibitisha usajili.', false);
+          button.textContent = 'Thibitisha OTP';
+          otpInput.focus();
+          return;
+        }
+        window.customerAuthenticated = true;
+        showStatus(status, 'Akaunti imethibitishwa. Tunakupeleka kwenye dashibodi...', false);
+        setTimeout(function () { window.location.href = '/customer'; }, 650);
+      } catch (error) {
+        showStatus(status, error.message || 'Imeshindikana kujisajili. Jaribu tena.', true);
+      } finally {
+        button.disabled = false;
+        if (registrationOtpSent) button.textContent = 'Thibitisha OTP';
+        else button.textContent = 'Tuma OTP kwa SMS';
+      }
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var form = this;
+      var status = document.getElementById('contactStatus');
+      var button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Inatuma ombi...';
+      status.classList.remove('hidden');
+      status.textContent = 'Tafadhali subiri...';
+      try {
+        var response = await fetch('/api/book-call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('cName').value,
+            email: document.getElementById('cEmail').value,
+            phone: document.getElementById('cPhone').value,
+            service: document.getElementById('cService').value,
+            message: document.getElementById('cMsg').value
+          })
+        });
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Imeshindikana kutuma ombi.');
+        form.reset();
+        showStatus(status, 'Asante! Ombi lako limepokelewa. Timu ya Lumbwa Digital itawasiliana nawe hivi karibuni.', false);
+      } catch (error) {
+        showStatus(status, error.message || 'Imeshindikana kutuma ombi. Tafadhali jaribu tena.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Panga mazungumzo →';
+      }
+    });
+
+    // Published Admin Dashboard updates: refresh projects and home imagery on load,
+    // when the visitor returns to the tab, and periodically while the page stays open.
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+      });
+    }
+
+    var projectsGrid = document.getElementById('projectsGrid');
+    var portrait = document.getElementById('jumaaPortrait');
+    var originalPortraitUrl = '';
+    var activePortraitUrl = '';
+    var adminHeroLoaded = false;
+
+    function revealPortraitWhenLoaded(url) {
+      return new Promise(function (resolve, reject) {
+        if (!portrait || !url) return reject(new Error('Picha haipo.'));
+        if (url === activePortraitUrl && !portrait.classList.contains('opacity-0')) return resolve();
+        portrait.onload = function () {
+          activePortraitUrl = url;
+          portrait.classList.remove('opacity-0');
+          if (portrait.decode) portrait.decode().catch(function () {});
+          resolve();
+        };
+        portrait.onerror = function () { reject(new Error('Picha haijapakia: ' + url)); };
+        portrait.src = url;
+      });
+    }
+
+    // The original portrait is a cacheable static JPEG and is requested directly by the browser.
+    originalPortraitUrl = '/jumaa-said-hero.jpg';
+    activePortraitUrl = originalPortraitUrl;
+    var originalPortraitPromise = Promise.resolve();
+
+    function loadPublishedHomeImage() {
+      return fetch('/api/public/content', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var homeContent = (Array.isArray(data.items) ? data.items : []).find(function (item) {
+            return item.section === 'home' && item.image_url;
+          });
+          if (!homeContent || !homeContent.image_url) return;
+          return revealPortraitWhenLoaded(homeContent.image_url).then(function () {
+            adminHeroLoaded = true;
+          }).catch(function (error) {
+            console.error('Picha iliyochapishwa na admin haikupakia; natumia picha ya awali.', error);
+            return originalPortraitPromise;
+          });
+        })
+        .catch(function (error) {
+          console.error('Imeshindikana kupokea picha ya Hero kutoka Admin:', error);
+          return originalPortraitPromise;
+        });
+    }
+
+    function updateHomepageCounters(projectCount) {
+      var projectCounter = document.getElementById('projectsLiveCount');
+      var serviceCounter = document.getElementById('servicesLiveCount');
+      var serviceCards = document.querySelectorAll('#services .grid > article');
+      if (serviceCounter) {
+        var serviceCount = serviceCards.length;
+        serviceCounter.dataset.target = String(serviceCount);
+        serviceCounter.dataset.done = '1';
+        serviceCounter.textContent = String(serviceCount);
+      }
+      if (projectCounter && Number.isFinite(projectCount)) {
+        projectCounter.dataset.target = String(projectCount);
+        projectCounter.dataset.done = '1';
+        projectCounter.textContent = String(projectCount) + (projectCounter.dataset.suffix || '');
+      }
+    }
+
+    // Keep the counters accurate even before the published-project request finishes.
+    updateHomepageCounters(2);
+
+    var projectsFanIndex = 0;
+    function updateProjectsFan() {
+      if (!projectsGrid) return;
+      var cards = Array.prototype.slice.call(projectsGrid.children);
+      var count = cards.length;
+      var counter = document.getElementById('projectsFanCounter');
+      if (!count) { if (counter) counter.textContent = '00 / 00'; return; }
+      projectsFanIndex = ((projectsFanIndex % count) + count) % count;
+      cards.forEach(function (card, index) {
+        var delta = index - projectsFanIndex;
+        if (delta > count / 2) delta -= count;
+        if (delta < -count / 2) delta += count;
+        var visible = Math.abs(delta) <= 2;
+        var x = delta * (window.innerWidth < 620 ? 190 : 245);
+        var rotate = delta * (window.innerWidth < 620 ? 7 : 9);
+        var depth = Math.abs(delta) * (window.innerWidth < 620 ? 42 : 58);
+        card.style.transform = 'translate(-50%,-50%) translateX(' + x + 'px) translateZ(' + (-depth) + 'px) rotate(' + rotate + 'deg) scale(' + (delta === 0 ? 1 : Math.max(.78, 1 - Math.abs(delta) * .12)) + ')';
+        card.style.opacity = visible ? (delta === 0 ? '1' : '.72') : '0';
+        card.style.filter = delta === 0 ? 'none' : 'saturate(.78)';
+        card.style.pointerEvents = visible ? 'auto' : 'none';
+        card.style.zIndex = String(20 - Math.abs(delta));
+        card.classList.toggle('is-fan-active', delta === 0);
+        card.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      });
+      if (counter) counter.textContent = String(projectsFanIndex + 1).padStart(2,'0') + ' / ' + String(count).padStart(2,'0');
+    }
+    var fanPrev = document.getElementById('projectsFanPrev');
+    var fanNext = document.getElementById('projectsFanNext');
+    if (fanPrev) fanPrev.addEventListener('click', function () { projectsFanIndex--; updateProjectsFan(); });
+    if (fanNext) fanNext.addEventListener('click', function () { projectsFanIndex++; updateProjectsFan(); });
+    window.addEventListener('resize', updateProjectsFan);
+    updateProjectsFan();
+
+    function loadPublishedProjects() {
+      return fetch('/api/public/projects', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var items = Array.isArray(data.items) ? data.items : [];
+          updateHomepageCounters(items.length);
+          if (!projectsGrid) return;
+          // Preserve the existing featured project cards (including their saved media URLs)
+          // when the admin API has no published records; do not blank the homepage gallery.
+          if (!items.length) {
+            return;
+          }
+
+          var nextProjects = items.map(function (item, index) {
+            return {
+              code: String(index + 1).padStart(2, '0') + ' · ' + (item.category || 'Project'),
+              title: item.title || 'Mradi',
+              desc: item.description || '',
+              img: item.image_url || '',
+              tags: item.category ? [item.category] : [],
+              url: item.project_url || ''
+            };
+          });
+
+          projects = nextProjects;
+          projectsGrid.innerHTML = nextProjects.map(function (project, index) {
+            var image = project.img
+              ? '<img src="' + escapeHtml(project.img) + '" alt="' + escapeHtml(project.title) + '" loading="lazy" decoding="async" class="w-full h-56 object-cover bg-[#F1F1F1]" onerror="this.style.display=\'none\'" />'
+              : '<div class="w-full h-56 bg-[#0A0A0A] text-white flex items-center justify-center font-extrabold">LUMBWA DIGITAL.</div>';
+            return '<article class="surface border rounded-3xl overflow-hidden flex flex-col hover:border-[#DC2626] transition-all">' +
+              image + '<div class="p-6 flex flex-col flex-1 gap-3"><span class="text-xs font-extrabold uppercase tracking-widest text-[#DC2626]">' + escapeHtml(project.code) + '</span>' +
+              '<h3 class="text-2xl font-bold tracking-tight">' + escapeHtml(project.title) + '</h3><p class="text-sm muted leading-relaxed">' + escapeHtml(project.desc) + '</p>' +
+              '<button type="button" onclick="window.openProjectModal(' + index + ')" class="mt-auto self-start px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold hover:bg-[#DC2626] transition-all cursor-pointer">Tazama mradi →</button></div></article>';
+          }).join('');
+          projectsFanIndex = 0;
+          updateProjectsFan();
+        })
+        .catch(function (error) {
+          console.error('Imeshindikana kupakia miradi iliyochapishwa:', error);
+        });
+    }
+
+    window.openAnnouncementModal = function (index) {
+      var item = window.publicAnnouncements && window.publicAnnouncements[index];
+      if (!item) return;
+      var image = document.getElementById('announcementModalImage');
+      image.src = item.image_url || '';
+      image.alt = item.title || 'Tangazo';
+      image.classList.toggle('hidden', !item.image_url);
+      document.getElementById('announcementModalTitle').textContent = item.title || 'Tangazo';
+      document.getElementById('announcementModalBody').textContent = item.body || '';
+      document.getElementById('announcementModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('announcementModalClose').focus();
+    };
+    window.closeAnnouncementModal = function () {
+      var modal = document.getElementById('announcementModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.getElementById('announcementModalImage').src = '';
+      document.body.style.overflow = '';
+    };
+
+    function loadPublishedAnnouncements() {
+      return fetch('/api/public/announcements', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var items = Array.isArray(data.items) ? data.items : [];
+          var section = document.getElementById('publicAnnouncements');
+          var track = document.getElementById('announcementsTrack');
+          var dots = document.getElementById('announcementDots');
+          var counter = document.getElementById('announcementCounter');
+          if (!section || !track || !dots) return;
+          if (!items.length) {
+            section.classList.add('hidden');
+            track.innerHTML = '';
+            dots.innerHTML = '';
+            return;
+          }
+
+          window.publicAnnouncements = items;
+          track.innerHTML = items.map(function (item, index) {
+            var image = item.image_url
+              ? '<button type="button" class="announcement-image-trigger" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo: ' + escapeHtml(item.title || 'Tangazo') + '"><img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.title || 'Tangazo') + '" width="900" height="600" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" ' + (index === 0 ? 'fetchpriority="high" ' : '') + 'class="announcement-image" /></button>'
+              : '<button type="button" class="announcement-image-trigger flex items-center justify-center text-white font-extrabold text-sm" onclick="window.openAnnouncementModal(' + index + ')" aria-label="Fungua tangazo">LUMBWA DIGITAL.</button>';
+            return '<article class="announcement-slide' + (index === 0 ? ' is-active' : '') + '" data-announcement-index="' + index + '">' +
+              image + '<span class="announcement-index">' + String(index + 1).padStart(2, '0') + '</span>' +
+              '<div class="announcement-copy"><h3 class="font-extrabold mb-2">' + escapeHtml(item.title || 'Tangazo') +
+              '</h3><p class="leading-relaxed whitespace-pre-wrap">' + escapeHtml(item.body || '') + '</p></div></article>';
+          }).join('');
+
+          dots.innerHTML = items.map(function (_, index) {
+            return '<button type="button" data-slide="' + index + '" aria-label="Nenda tangazo ' + (index + 1) +
+              '" class="w-2 h-2 rounded-full transition-all ' + (index === 0 ? 'bg-[#DC2626] w-5' : 'bg-current opacity-30') + '"></button>';
+          }).join('');
+
+          var current = 0;
+          var timer = null;
+          var viewport = document.getElementById('announcementsViewport');
+          var previousItems = track.dataset.itemCount;
+          if (previousItems === String(items.length) && track.dataset.rendered === 'true') {
+            section.classList.remove('hidden');
+            section.classList.add('active');
+            return;
+          }
+          track.dataset.itemCount = String(items.length);
+          track.dataset.rendered = 'true';
+
+          function showSlide(index) {
+            current = (index + items.length) % items.length;
+            Array.prototype.forEach.call(track.children, function (panel, panelIndex) {
+              panel.classList.toggle('is-active', panelIndex === current);
+              panel.setAttribute('aria-current', panelIndex === current ? 'true' : 'false');
+            });
+            Array.prototype.forEach.call(dots.children, function (dot, dotIndex) {
+              dot.className = 'w-2 h-2 rounded-full transition-all ' +
+                (dotIndex === current ? 'bg-[#DC2626] w-5' : 'bg-current opacity-30');
+            });
+            if (counter) counter.textContent = (current + 1) + ' / ' + items.length;
+          }
+
+          function stopAutoSlide() {
+            if (timer) window.clearInterval(timer);
+            timer = null;
+          }
+          function startAutoSlide() {
+            stopAutoSlide();
+            if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              timer = window.setInterval(function () { showSlide(current + 1); }, 4200);
+            }
+          }
+
+          document.getElementById('announcementPrev').onclick = function () { showSlide(current - 1); startAutoSlide(); };
+          document.getElementById('announcementNext').onclick = function () { showSlide(current + 1); startAutoSlide(); };
+          Array.prototype.forEach.call(dots.children, function (dot) {
+            dot.onclick = function () { showSlide(Number(dot.getAttribute('data-slide'))); startAutoSlide(); };
+          });
+          viewport.onmouseenter = stopAutoSlide;
+          viewport.onmouseleave = startAutoSlide;
+          viewport.onfocusin = stopAutoSlide;
+          viewport.onfocusout = startAutoSlide;
+          showSlide(0);
+          startAutoSlide();
+          section.classList.remove('hidden');
+            section.classList.add('active');
+        })
+        .catch(function (error) {
+          console.error('Imeshindikana kupakia matangazo:', error);
+        });
+    }
+    var lastPublishedRefreshAt = 0;
+    function refreshAdminPublishedUpdates() {
+      if (document.visibilityState === 'hidden') return;
+      var now = Date.now();
+      if (now - lastPublishedRefreshAt < 300000) return;
+      lastPublishedRefreshAt = now;
+      loadPublishedProjects();
+      loadPublishedHomeImage();
+      loadPublishedAnnouncements();
+    }
+
+    // Load published content on entry, then refresh at most once every five minutes.
+    refreshAdminPublishedUpdates();
+    document.addEventListener('visibilitychange', refreshAdminPublishedUpdates);
+    window.addEventListener('focus', refreshAdminPublishedUpdates);
+    window.setInterval(refreshAdminPublishedUpdates, 300000);
+
+  </script>
+
+  <script id="site-content-protection-events">
+    (function () {
+      ['contextmenu','copy','cut','dragstart','selectstart'].forEach(function (eventName) {
+        document.addEventListener(eventName, function (event) {
+          if (event.target && event.target.closest && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+          event.preventDefault();
+        }, true);
+      });
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('img').forEach(function (image) { image.setAttribute('draggable', 'false'); });
+      });
+    })();
+  </script>
+
+  <script id="homepage-scroll-reveal-recovery">
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var targets = Array.prototype.slice.call(document.querySelectorAll('.reveal, .reveal-item'));
+      if (!targets.length) return;
+      if (reduceMotion) {
+        targets.forEach(function (el) { el.classList.add('active'); });
+        document.documentElement.classList.remove('js-reveal-ready');
+        return;
+      }
+
+      // Re-initialize independently so a failure in another homepage script
+      // cannot silently disable scroll animations.
+      document.documentElement.classList.remove('js-reveal-ready');
+      var observer = null;
+      if ('IntersectionObserver' in window) {
+        try {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('active');
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        } catch (error) {
+          observer = null;
+        }
+      }
+
+      function revealVisible() {
+        var limit = window.innerHeight * 0.92;
+        targets.forEach(function (el) {
+          if (el.classList.contains('active')) return;
+          var rect = el.getBoundingClientRect();
+          if (rect.top < limit && rect.bottom > 0) {
+            el.classList.add('active');
+            if (observer) observer.unobserve(el);
+          }
+        });
+      }
+
+      if (observer) targets.forEach(function (el) { observer.observe(el); });
+      document.documentElement.classList.add('js-reveal-ready');
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      window.addEventListener('resize', revealVisible, { passive: true });
+      revealVisible();
+    })();
+  </script>
+
+
+  <script id="subtle-modern-micro-interactions-init">
+    (function () {
+      // Keep FAQ answers in a clipped grid row so their height animates smoothly.
+      document.querySelectorAll('#faqList details.faq-item').forEach(function (item) {
+        if (item.querySelector(':scope > .faq-answer')) return;
+        var answerNodes = Array.prototype.slice.call(item.children).filter(function (node) {
+          return node.tagName !== 'SUMMARY';
+        });
+        if (!answerNodes.length) return;
+        var wrapper = document.createElement('div');
+        wrapper.className = 'faq-answer';
+        var inner = document.createElement('div');
+        inner.className = 'faq-answer-inner';
+        answerNodes.forEach(function (node) { inner.appendChild(node); });
+        wrapper.appendChild(inner);
+        item.appendChild(wrapper);
+      });
+
+      // Copy feedback: preserve the existing clipboard behavior and only update its label.
+      var copyButton = document.querySelector('button[onclick="window.copyEmail()"]');
+      if (copyButton) {
+        var originalLabel = copyButton.textContent.trim();
+        var originalCopy = window.copyEmail;
+        window.copyEmail = function () {
+          if (typeof originalCopy === 'function') originalCopy();
+          copyButton.textContent = '✓ Imenakili';
+          copyButton.classList.add('bg-emerald-600');
+          var feedback = document.getElementById('copyFeedback');
+          if (feedback) {
+            feedback.textContent = '✓ Barua pepe imenakiliwa!';
+            feedback.classList.remove('hidden');
+          }
+          window.setTimeout(function () {
+            copyButton.textContent = originalLabel;
+            copyButton.classList.remove('bg-emerald-600');
+          }, 2200);
+        };
+      }
+    })();
+  </script>
+
+
+
+
+  <script id="contact-modal-controls">
+    (function () {
+      var modal = document.getElementById('contactModal');
+      var closeButton = document.getElementById('contactModalClose');
+      var previousFocus = null;
+      window.openContactModal = function () {
+        if (!modal) return;
+        previousFocus = document.activeElement;
+        modal.classList.remove('hidden');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        window.setTimeout(function () {
+          var first = modal.querySelector('input:not([type="hidden"]), select, textarea');
+          if (first) first.focus();
+        }, 40);
+      };
+      window.closeContactModal = function () {
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      };
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) window.closeContactModal();
+      });
+    })();
+  </script>
+
+
+  <script id="hero-scroll-text-reveal-init">
+    (function () {
+      var copy = document.querySelector('.approach-copy');
+      if (!copy || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var targets = Array.prototype.slice.call(copy.querySelectorAll('.approach-label, h1, .approach-hero-paragraph'));
+      var words = [];
+      function wrapText(node) {
+        if (node.nodeType === 3) {
+          var value = node.nodeValue || '';
+          if (!value.trim()) return;
+          var fragment = document.createDocumentFragment();
+          value.split(/(\\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\\s+$/.test(part)) fragment.appendChild(document.createTextNode(part));
+            else {
+              var span = document.createElement('span');
+              span.className = 'ld-text-reveal-word';
+              span.textContent = part;
+              fragment.appendChild(span);
+              words.push(span);
+            }
+          });
+          node.parentNode.replaceChild(fragment, node);
+          return;
+        }
+        if (node.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(node.tagName)) return;
+        Array.prototype.slice.call(node.childNodes).forEach(wrapText);
+      }
+      targets.forEach(wrapText);
+      if (!words.length) return;
+      var frame = 0;
+      function clamp(value) { return Math.max(0, Math.min(1, value)); }
+      function update() {
+        frame = 0;
+        var rect = copy.getBoundingClientRect();
+        var distance = rect.height + window.innerHeight * 0.45;
+        var progress = clamp((window.innerHeight - rect.top) / Math.max(1, distance));
+        var count = words.length;
+        words.forEach(function (word, index) {
+          var start = (index / count) * 0.82;
+          var amount = clamp((progress - start) / 0.18);
+          word.style.setProperty('--ld-word-progress', amount.toFixed(3));
+        });
+      }
+      function schedule() { if (!frame) frame = window.requestAnimationFrame(update); }
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      update();
+    })();
+  </script>
+<script id="lumbwa-testimonials-controls">(function(){var t=document.getElementById('testimonialsTrack'),c=document.getElementById('testimonialCounter'),p=document.getElementById('testimonialPrev'),n=document.getElementById('testimonialNext');if(!t||!c||!p||!n)return;var a=[].slice.call(t.querySelectorAll('.testimonial-card')),i=0;function go(x){i=(x+a.length)%a.length;var e=a[i];t.scrollTo({left:e.offsetLeft-t.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});c.textContent=String(i+1).padStart(2,'0')+' / '+String(a.length).padStart(2,'0')}p.addEventListener('click',function(){go(i-1)});n.addEventListener('click',function(){go(i+1)});var timer;function stop(){if(timer)clearInterval(timer);timer=null}function start(){stop();if(a.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go(i+1)},6500)}t.addEventListener('mouseenter',stop);t.addEventListener('mouseleave',start);t.addEventListener('focusin',stop);t.addEventListener('focusout',start);t.addEventListener('touchstart',stop,{passive:true});t.addEventListener('touchend',start,{passive:true});start()})();</script>
+</body>
+</html>
