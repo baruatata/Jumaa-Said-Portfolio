@@ -466,3 +466,17 @@ body.menu-overlay-open{overflow:hidden}
  .menu-toggle{top:calc(env(safe-area-inset-top,0px) + 16px)!important;right:18px!important}
  .nav-drawer{padding-top:104px!important}
 }
+
+
+/* Keep the customer panel icon clear beside the fixed menu control. */
+.site-header{z-index:10004!important}
+.header-inner{padding-right:70px!important}
+.header-actions{position:static;display:flex;align-items:center;gap:10px}
+.account-icon-link{position:relative!important;z-index:10005!important;display:grid!important;flex:0 0 42px!important;visibility:visible!important;opacity:1!important}
+.menu-toggle{z-index:10006!important}
+.nav-drawer{z-index:10003!important}
+@media(max-width:620px){
+ .header-inner{padding-right:62px!important}
+ .header-actions{gap:8px}
+ .account-icon-link{width:38px!important;height:38px!important;flex-basis:38px!important}
+}
