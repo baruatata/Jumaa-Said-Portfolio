@@ -351,3 +351,25 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
 @media(prefers-reduced-motion:reduce){
  #biashara .peek-card.is-orbit-active img,#biashara .peek-card.is-orbit-neighbor img,#biashara .peek-card.is-orbit-active:before{animation:none!important}
 }
+
+
+/* Kazi Zetu: clean, standard responsive card grid (no sideways overflow) */
+#biashara{width:100%;max-width:100%;overflow:hidden}
+#biashara .container{width:min(100% - 40px,1180px);max-width:1180px;margin-inline:auto}
+#biashara .peek-stage{height:auto;min-height:0;display:block;overflow:visible}
+#biashara .peek-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;width:100%;align-items:stretch}
+#biashara .peek-card{position:relative;inset:auto;width:100%;height:360px;min-width:0;max-width:100%;transform:none!important;opacity:1!important;filter:none!important;z-index:1!important;border-radius:22px;overflow:hidden}
+#biashara .peek-card img{display:block;width:100%;height:100%;object-fit:cover;transform:none!important;animation:none!important}
+#biashara .peek-card.is-orbit-active:before{display:none}
+#biashara .peek-card:hover img{transform:scale(1.035)!important;transition:transform .45s ease}
+#biashara .peek-nav{display:none!important}
+@media(max-width:900px){
+ #biashara .peek-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #biashara .peek-card{height:320px}
+}
+@media(max-width:560px){
+ #biashara .container{width:calc(100% - 32px)}
+ #biashara .peek-track{grid-template-columns:minmax(0,1fr);gap:16px}
+ #biashara .peek-card{height:clamp(290px,92vw,390px);border-radius:18px}
+ #biashara .showcase-title{font-size:clamp(1.8rem,8vw,2.5rem);overflow-wrap:anywhere}
+}
