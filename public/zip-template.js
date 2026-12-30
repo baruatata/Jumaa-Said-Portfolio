@@ -516,3 +516,29 @@ menuDrawer?.querySelectorAll("[data-wheel-preview]").forEach(link => {
  if(links[0])setPreview(links[0]);
  const originalSetMenuOpen=window.setMenuOpen;
 })();
+
+/* HoverFlex FAQ: reveal the answer and its contextual image on hover, focus or tap. */
+(function initHoverFlexFaq(){
+ const root=document.getElementById("hoverFlexFaq");
+ const image=document.getElementById("hoverFlexFaqImage");
+ if(!root||!image)return;
+ const items=[...root.querySelectorAll("[data-faq-item]")];
+ const activate=item=>{
+   items.forEach(entry=>{
+     const active=entry===item;
+     entry.classList.toggle("is-active",active);
+     const button=entry.querySelector("button");
+     if(button)button.setAttribute("aria-expanded",String(active));
+   });
+   const next=item.getAttribute("data-image");
+   if(next&&image.getAttribute("src")!==next){
+     image.style.opacity="0.25";
+     window.setTimeout(()=>{image.src=next;image.onload=()=>{image.style.opacity="1"};},140);
+   }
+ };
+ items.forEach(item=>{
+   item.addEventListener("mouseenter",()=>activate(item));
+   item.addEventListener("focusin",()=>activate(item));
+   item.querySelector("button")?.addEventListener("click",()=>activate(item));
+ });
+})();
