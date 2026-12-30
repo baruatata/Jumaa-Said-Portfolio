@@ -423,23 +423,32 @@ document.getElementById("contactForm").addEventListener("submit", async e => {
 
 const menuToggle = document.getElementById("menuToggleBtn");
 const menuDrawer = document.getElementById("navDrawer");
-menuToggle?.addEventListener("click", () => {
-  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-  menuToggle.setAttribute("aria-expanded", String(!isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Fungua menyu" : "Funga menyu");
-  menuDrawer.hidden = isOpen;
-});
-menuDrawer?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  menuDrawer.hidden = true;
-  menuToggle?.setAttribute("aria-expanded", "false");
-  menuToggle?.setAttribute("aria-label", "Fungua menyu");
-}));
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && menuDrawer && !menuDrawer.hidden) {
-    menuDrawer.hidden = true;
-    menuToggle?.setAttribute("aria-expanded", "false");
-    menuToggle?.setAttribute("aria-label", "Fungua menyu");
+let menuCloseTimer = null;
+function setMenuOpen(open) {
+  if (!menuToggle || !menuDrawer) return;
+  window.clearTimeout(menuCloseTimer);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Funga menyu" : "Fungua menyu");
+  menuDrawer.setAttribute("aria-hidden", String(!open));
+  menuDrawer.classList.toggle("is-open", open);
+  document.body.classList.toggle("menu-overlay-open", open);
+  if (open) {
+    menuDrawer.hidden = false;
+    requestAnimationFrame(() => menuDrawer.classList.add("is-visible"));
+  } else {
+    menuDrawer.classList.remove("is-visible");
+    menuCloseTimer = window.setTimeout(() => { menuDrawer.hidden = true; }, 720);
   }
+}
+menuToggle?.addEventListener("click", () => {
+  setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+});
+menuDrawer?.querySelectorAll("a,button").forEach((link, index) => {
+  link.style.setProperty("--menu-item-index", String(index));
+  link.addEventListener("click", () => setMenuOpen(false));
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuToggle?.getAttribute("aria-expanded") === "true") setMenuOpen(false);
 });
 
 
