@@ -160,3 +160,70 @@ body.training-inset-open .training-page{position:relative;z-index:10030;height:1
  .training-inset-footer div{flex-wrap:wrap;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.training-page,.training-inset-overlay,.training-inset-panel,.training-inset-panel nav a{animation:none!important;transition:none!important}}
+
+
+/* Match the Mafunzo page to the current ZIP production website design. */
+.training-page{
+  --bg:#F4F4F2;--surface:#fff;--surface-alt:#eeeeec;--text:#111;--muted:#5c5c57;
+  --border:rgba(17,17,17,.09);--accent:#FF6A00;--accent-dark:#d95700;--pill:#0a0a0a;
+  min-height:100vh;padding:0 0 90px;color:var(--text);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(to right,rgba(17,17,17,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(17,17,17,.035) 1px,transparent 1px);
+  background-size:48px 48px;-webkit-font-smoothing:antialiased;letter-spacing:-.02em;
+}
+.training-page *{box-sizing:border-box}
+.training-wrap{width:min(1140px,92%);margin:0 auto;padding-top:46px}
+.training-intro{max-width:780px;margin:0 auto 30px;padding:40px 0 28px;text-align:center}
+.training-kicker{display:inline-block;padding:0;border:0;background:transparent;color:#ff6a00;font-size:11px;letter-spacing:.15em;font-weight:800}
+.training-title{font-size:clamp(2.3rem,5.3vw,4.2rem);line-height:1.04;letter-spacing:-.055em;margin:14px 0 16px;font-weight:800;color:#111}
+.training-description{max-width:620px;margin:0 auto;color:#5c5c57;font-size:1.02rem;line-height:1.7}
+.training-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.training-card{border:1px solid rgba(17,17,17,.09);border-radius:28px;background:#fff;box-shadow:0 16px 42px rgba(0,0,0,.045);transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .35s}
+.training-card:hover{transform:translateY(-4px);box-shadow:0 22px 54px rgba(0,0,0,.09)}
+.training-cover{aspect-ratio:16/10;border:0;background:#111}
+.training-cover img{transition:transform .7s cubic-bezier(.2,.75,.2,1)}
+.training-card:hover .training-cover img{transform:scale(1.035)}
+.training-cover-placeholder{background:radial-gradient(circle at 78% 18%,#ff6a0050,transparent 38%),linear-gradient(135deg,#0a0a0a,#252525)}
+.training-cover-placeholder span{color:#ff8a38}
+.training-card-content{padding:23px 23px 25px}
+.training-type{color:#ff6a00;font-size:10px;letter-spacing:.13em}
+.training-card h2{font-size:clamp(19px,2vw,24px);letter-spacing:-.04em}
+.training-course-description{font-size:14px;color:#5c5c57}
+.training-meta{font-size:12px;color:#777}
+.training-price-row{border-color:rgba(17,17,17,.1)}
+.training-price-row strong{font-size:19px;color:#ff6a00}
+.training-action{border-radius:999px;background:#111;color:#fff;padding:12px 20px;min-height:44px}
+.training-action:hover{background:#ff6a00;color:#fff}
+.training-lifetime-offer{max-width:none;margin:8px 0 26px;padding:30px 34px;border:1px solid #242424;border-left:4px solid #ff6a00;border-radius:28px;background:#0a0a0a;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.1)}
+.training-lifetime-offer h2{color:#fff;font-size:clamp(24px,3vw,32px);letter-spacing:-.04em}
+.training-lifetime-offer p{color:rgba(255,255,255,.72);max-width:660px}
+.training-lifetime-offer>strong{color:#ff8a38;font-size:28px}
+.training-lifetime-offer .training-action{background:#ff6a00;color:#fff}
+.training-lifetime-offer .training-status{color:#fff}
+.training-message{border:1px solid rgba(255,106,0,.24);border-left:4px solid #ff6a00;border-radius:18px;background:#fff}
+.training-empty{border-radius:22px;background:#fff}
+.training-form{border:1px solid rgba(17,17,17,.08);border-radius:26px;background:#fff;color:#111;box-shadow:0 24px 70px #0003}
+.training-form h2{color:#111}
+.training-form>p{color:#5c5c57}
+.training-payment-details{border-radius:16px;background:#f4f4f2;border-color:rgba(17,17,17,.08);color:#111}
+.training-field input{border-radius:14px;background:#f8f8f6;color:#111}
+.training-field input:focus{border-color:#ff6a00}
+.training-submit{border-radius:999px;background:#ff6a00}
+.training-submit:hover{background:#d95700}
+.training-close{background:#fff;color:#111;border-color:rgba(17,17,17,.12)}
+.training-video-dialog{border-radius:26px;background:#f4f4f2;color:#111}
+.training-video-lesson{border-radius:16px;background:#fff;color:#111}
+.training-video-lesson:hover,.training-video-lesson.active{border-color:#ff6a00;background:#fff7f0}
+@media(max-width:900px){.training-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .training-page{padding-bottom:70px}
+ .training-wrap{width:calc(100% - 32px);padding-top:24px}
+ .training-intro{padding:30px 0 22px;margin-bottom:16px}
+ .training-title{font-size:clamp(2rem,9vw,2.7rem);line-height:1.05}
+ .training-description{font-size:15px}
+ .training-grid{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+ .training-card{border-radius:23px}
+ .training-card-content{padding:19px}
+ .training-lifetime-offer{padding:23px 21px;border-radius:23px}
+}
+@media(prefers-reduced-motion:reduce){.training-card,.training-cover img{transition:none!important}}
