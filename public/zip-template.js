@@ -427,17 +427,22 @@ let menuCloseTimer = null;
 function setMenuOpen(open) {
   if (!menuToggle || !menuDrawer) return;
   window.clearTimeout(menuCloseTimer);
+  const rect=menuToggle.getBoundingClientRect();
+  menuDrawer.style.setProperty("--iris-origin-x",(rect.left+rect.width/2)+"px");
+  menuDrawer.style.setProperty("--iris-origin-y",(rect.top+rect.height/2)+"px");
   menuToggle.setAttribute("aria-expanded", String(open));
   menuToggle.setAttribute("aria-label", open ? "Funga menyu" : "Fungua menyu");
   menuDrawer.setAttribute("aria-hidden", String(!open));
-  menuDrawer.classList.toggle("is-open", open);
+  menuDrawer.classList.toggle("is-closing",!open);
   document.body.classList.toggle("menu-overlay-open", open);
   if (open) {
     menuDrawer.hidden = false;
+    menuDrawer.classList.remove("is-closing");
     requestAnimationFrame(() => menuDrawer.classList.add("is-visible"));
   } else {
     menuDrawer.classList.remove("is-visible");
-    menuCloseTimer = window.setTimeout(() => { menuDrawer.hidden = true; }, 720);
+    menuDrawer.classList.add("is-closing");
+    menuCloseTimer = window.setTimeout(() => { menuDrawer.hidden = true; menuDrawer.classList.remove("is-closing"); }, 650);
   }
 }
 menuToggle?.addEventListener("click", () => {
@@ -481,27 +486,33 @@ menuDrawer?.querySelectorAll("[data-wheel-preview]").forEach(link => {
 });
 
 
-/* Wheel Scale: assign browser-safe angular positions and per-link image previews. */
-(function initWheelScale(){
+/* Iris fullscreen menu: section-linked image preview and origin reveal. */
+(function initIrisMenu(){
  const drawer=document.getElementById("navDrawer");
- if(!drawer)return;
- const preview=document.getElementById("wheelPreviewImage");
- const links=[...drawer.querySelectorAll("[data-wheel-preview]")];
- links.forEach((link,index)=>{
-   const angle=index*(360/Math.max(links.length,1));
-   link.style.setProperty("--wheel-angle",angle+"deg");
-   link.style.setProperty("--wheel-counter-angle",(-angle)+"deg");
-   const getPreview=()=>{
-     const href=link.getAttribute("href")||"";
-     const target=href.startsWith("#")?document.querySelector(href):null;
-     const image=target?.querySelector("img");
-     const src=image?.currentSrc||image?.getAttribute("src")||"/jumaa-said-hero.jpg";
-     if(preview){preview.src=src;preview.alt="Muonekano wa "+(link.textContent||"sehemu iliyochaguliwa").trim();}
-     links.forEach(item=>item.classList.toggle("is-active",item===link));
-   };
-   link.addEventListener("mouseenter",getPreview);
-   link.addEventListener("focus",getPreview);
-   link.addEventListener("touchstart",getPreview,{passive:true});
+ const toggle=document.getElementById("menuToggleBtn");
+ const preview=document.getElementById("irisPreviewImage");
+ const caption=document.getElementById("irisImageCaption");
+ if(!drawer||!toggle)return;
+ const links=[...drawer.querySelectorAll("[data-iris-link]")];
+ const setPreview=link=>{
+   const href=link.getAttribute("href")||"";
+   const target=href.startsWith("#")?document.querySelector(href):null;
+   const image=target?.querySelector("img");
+   const src=image?.currentSrc||image?.getAttribute("src")||"/jumaa-said-hero.jpg";
+   if(preview&&preview.getAttribute("src")!==src){
+     preview.classList.remove("iris-image-enter");
+     preview.src=src;
+     void preview.offsetWidth;
+     preview.classList.add("iris-image-enter");
+   }
+   if(caption)caption.textContent=(link.textContent||"LUMBWA DIGITAL").replace(/\s+/g," ").trim().toUpperCase();
+   links.forEach(item=>item.classList.toggle("is-active",item===link));
+ };
+ links.forEach(link=>{
+   link.addEventListener("mouseenter",()=>setPreview(link));
+   link.addEventListener("focus",()=>setPreview(link));
+   link.addEventListener("touchstart",()=>setPreview(link),{passive:true});
  });
- if(links[0]) links[0].classList.add("is-active");
+ if(links[0])setPreview(links[0]);
+ const originalSetMenuOpen=window.setMenuOpen;
 })();
