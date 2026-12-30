@@ -781,3 +781,22 @@ body.menu-overlay-open>footer{
 /* Keep the closed navigation drawer from intercepting taps on iOS. */
 #navDrawer[aria-hidden="true"]{pointer-events:none!important}
 #navDrawer[aria-hidden="false"]{pointer-events:auto!important}
+
+
+/* Reliable visibility and tap targets for the inset menu on iOS Safari. */
+#navDrawer.is-open,
+#navDrawer.is-visible{visibility:visible!important;display:flex!important}
+#navDrawer.is-visible{pointer-events:auto!important}
+#navDrawer[aria-hidden="true"]{pointer-events:none!important}
+#navDrawer[aria-hidden="false"]{pointer-events:auto!important}
+
+/* Announcement titles are intentionally hidden; tap the image to view it in-page. */
+.announcement-stack-card h3{display:none!important}
+.announcement-image-open{display:block;width:100%;height:100%;min-height:inherit;padding:0;border:0;background:transparent;cursor:zoom-in}
+.announcement-image-open img{display:block;width:100%;height:100%;min-height:inherit;object-fit:cover}
+.announcement-image-lightbox{position:fixed;inset:0;z-index:120000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.94);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+.announcement-image-lightbox.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.announcement-image-lightbox>img{display:block;max-width:min(96vw,1400px);max-height:88dvh;width:auto;height:auto;object-fit:contain;border-radius:10px}
+.announcement-lightbox-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;width:46px;height:46px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+body.announcement-lightbox-open{overflow:hidden!important}
+@media(max-width:680px){.announcement-image-lightbox{padding:12px}.announcement-image-lightbox>img{max-width:96vw;max-height:84dvh}}
