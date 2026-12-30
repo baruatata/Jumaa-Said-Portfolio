@@ -48,9 +48,10 @@ export default function SiteHeader() {
     <header className="zip-site-header">
       <div className="zip-header-inner">
         <a href="/" className="zip-brand" aria-label="Lumbwa Digital">
-          <span>LUMBWA</span><b>DIGITAL.</b>
+          <span className="zip-brand-name">lumbwa<span>digital</span></span><span className="zip-brand-subtitle">Innovative digital solution</span>
         </a>
         <div className="zip-header-actions">
+          <a className="zip-start-link" href="/#contact"><span>Anza Sasa</span><i>↗</i></a>
           <a className="zip-account-link" href={logged ? "/customer" : "/?account=login"} aria-label="Panel ya mteja" title="Panel ya mteja">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></svg>
           </a>
