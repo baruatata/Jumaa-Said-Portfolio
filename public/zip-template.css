@@ -309,3 +309,20 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
 #matangazo.announcements-in-view .live-announcement-card.is-neighbor .announcement-media img{animation:announcementOrbit3D 8s ease-in-out infinite alternate-reverse}
 @keyframes announcementOrbit3D{0%{transform:perspective(1100px) rotateY(-9deg) rotateX(3deg) scale(1.035)}50%{transform:perspective(1100px) rotateY(0deg) rotateX(-2deg) scale(1.075)}100%{transform:perspective(1100px) rotateY(9deg) rotateX(3deg) scale(1.035)}}
 @media(prefers-reduced-motion:reduce){#matangazo .announcement-media img{animation:none!important;transform:none!important}}
+
+
+/* Orbit 360 image treatment for Kazi Zetu project cards */
+#kazi-zetu .peek-card{perspective:1200px;transform-style:preserve-3d}
+#kazi-zetu .peek-card img{transform:translateZ(0) scale(1.025);transform-origin:center;backface-visibility:hidden;will-change:transform;transition:filter .6s ease}
+#kazi-zetu.projects-orbit-active .peek-card[style*="scale(1)"] img,
+#kazi-zetu.projects-orbit-active .peek-card:first-child img{animation:projectOrbit360 8.5s ease-in-out infinite alternate}
+#kazi-zetu.projects-orbit-active .peek-card:nth-child(2n) img{animation:projectOrbit360 10s ease-in-out infinite alternate-reverse}
+#kazi-zetu .peek-card:hover img{filter:saturate(1.12) brightness(1.06)}
+@keyframes projectOrbit360{
+  0%{transform:perspective(1200px) translate3d(-1.2%,0,18px) rotateY(-8deg) rotateX(3deg) scale(1.045)}
+  25%{transform:perspective(1200px) translate3d(0,-1.2%,28px) rotateY(0deg) rotateX(-3deg) scale(1.075)}
+  50%{transform:perspective(1200px) translate3d(1.2%,0,18px) rotateY(8deg) rotateX(3deg) scale(1.045)}
+  75%{transform:perspective(1200px) translate3d(0,1%,26px) rotateY(0deg) rotateX(-2deg) scale(1.07)}
+  100%{transform:perspective(1200px) translate3d(-1.2%,0,18px) rotateY(-8deg) rotateX(3deg) scale(1.045)}
+}
+@media(prefers-reduced-motion:reduce){#kazi-zetu .peek-card img{animation:none!important;transform:none!important}}
