@@ -169,6 +169,46 @@ document.getElementById("peekNext").addEventListener("click", () => {
 });
 let announcementItems = [];
 let announcementIndex = 0;
+function renderManagedContent(items) {
+  const published = (Array.isArray(items) ? items : []).filter(item => item && item.is_published);
+  const bySection = Object.fromEntries(published.map(item => [String(item.section || "").toLowerCase(), item]));
+  const home = bySection.home;
+  if (home) {
+    const heading = document.querySelector(".hero-title");
+    const subtitle = document.querySelector(".hero-subtitle");
+    const heroImage = document.querySelector(".hero-avatar-circle img");
+    if (home.title && heading) heading.textContent = home.title;
+    if (home.body && subtitle) subtitle.textContent = home.body;
+    if (home.image_url && heroImage) heroImage.src = home.image_url;
+  }
+  const about = bySection.about;
+  if (about) {
+    const heading = document.querySelector(".community-copy .section-title");
+    const body = document.querySelector(".community-copy > p");
+    const image = document.querySelector(".community-images .comm-img-tall img");
+    if (about.title && heading) heading.textContent = about.title;
+    if (about.body && body) body.textContent = about.body;
+    if (about.image_url && image) image.src = about.image_url;
+  }
+  const serviceContent = bySection.services;
+  if (serviceContent) {
+    const heading = document.querySelector("#huduma .section-title");
+    if (serviceContent.title && heading) heading.textContent = serviceContent.title;
+    if (serviceContent.body && focusServiceDetail) {
+      const intro = document.createElement("p");
+      intro.className = "managed-section-intro";
+      intro.textContent = serviceContent.body;
+      const oldIntro = document.querySelector("#huduma .managed-section-intro");
+      if (oldIntro) oldIntro.replaceWith(intro);
+      else heading?.insertAdjacentElement("afterend", intro);
+    }
+  }
+  const contact = bySection.contact;
+  if (contact) {
+    const footer = document.querySelector(".footer-sub");
+    if (contact.body && footer) footer.textContent = contact.body;
+  }
+}
 function renderAnnouncements(items) {
   const root = document.getElementById("liveAnnouncements");
   if (!root) return;
@@ -316,9 +356,10 @@ async function loadWebsiteData() {
     const responses = await Promise.all(endpoints.map(url => fetch(url, { cache: "no-store" })));
     const failed = responses.find(response => !response.ok);
     if (failed) throw new Error("Website data endpoint returned " + failed.status);
-    const [projects, announcements] = await Promise.all(responses.map(response => response.json()));
+    const [projects, announcements, content] = await Promise.all(responses.map(response => response.json()));
     renderProjects(Array.isArray(projects.items) ? projects.items : []);
     renderAnnouncements(Array.isArray(announcements.items) ? announcements.items : []);
+    renderManagedContent(Array.isArray(content.items) ? content.items : []);
   } catch (error) {
     console.error("Could not load website data:", error);
     const root = document.getElementById("liveAnnouncements");
