@@ -326,3 +326,28 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
   100%{transform:perspective(1200px) translate3d(-1.2%,0,18px) rotateY(-8deg) rotateX(3deg) scale(1.045)}
 }
 @media(prefers-reduced-motion:reduce){#biashara .peek-card img{animation:none!important;transform:none!important}}
+
+
+/* Stronger, explicit Orbit 360 treatment for the active Kazi Zetu card */
+.brand-lockup .brand-name{font-size:clamp(1.5rem,2vw,1.85rem)!important;line-height:1.02}
+.brand-lockup .brand-subtitle{font-size:clamp(.66rem,.85vw,.76rem)!important}
+#biashara .peek-card{isolation:isolate;transform-style:preserve-3d}
+#biashara .peek-card img{position:relative;z-index:0;transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .75s ease}
+#biashara .peek-card.is-orbit-active img{animation:projectOrbitFloat 5.8s ease-in-out infinite;filter:saturate(1.12) contrast(1.035)}
+#biashara .peek-card.is-orbit-neighbor img{animation:projectOrbitFloat 8s ease-in-out infinite reverse}
+#biashara .peek-card.is-orbit-active:before{content:"";position:absolute;z-index:1;inset:9px;border:1px solid rgba(255,255,255,.35);border-radius:22px;pointer-events:none;box-shadow:0 0 28px rgba(220,38,38,.22);animation:orbitFramePulse 4s ease-in-out infinite}
+@keyframes projectOrbitFloat{
+  0%,100%{transform:perspective(1050px) translate3d(-1.5%,0,18px) rotateY(-11deg) rotateX(4deg) scale(1.055)}
+  25%{transform:perspective(1050px) translate3d(0,-1.8%,34px) rotateY(-2deg) rotateX(-3deg) scale(1.09)}
+  50%{transform:perspective(1050px) translate3d(1.5%,0,20px) rotateY(11deg) rotateX(4deg) scale(1.055)}
+  75%{transform:perspective(1050px) translate3d(0,1.5%,32px) rotateY(2deg) rotateX(-3deg) scale(1.085)}
+}
+@keyframes orbitFramePulse{0%,100%{opacity:.3;transform:scale(.985)}50%{opacity:.9;transform:scale(1)}}
+@media(max-width:700px){
+ .brand-lockup .brand-name{font-size:1.38rem!important}
+ .brand-lockup .brand-subtitle{font-size:.61rem!important}
+ #biashara .peek-card.is-orbit-active img{animation-duration:7s}
+}
+@media(prefers-reduced-motion:reduce){
+ #biashara .peek-card.is-orbit-active img,#biashara .peek-card.is-orbit-neighbor img,#biashara .peek-card.is-orbit-active:before{animation:none!important}
+}
