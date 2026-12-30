@@ -80,7 +80,6 @@ export default function SiteHeader() {
           </nav>
           <div className="zip-menu-footer">
             <strong>Teknolojia inayobadilisha mawazo kuwa matokeo.</strong>
-            <a href="mailto:info@lumbwadigital.com">info@lumbwadigital.com ↗</a>
           </div>
         </aside>
       </div>,
