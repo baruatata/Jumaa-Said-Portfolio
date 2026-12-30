@@ -44,3 +44,14 @@ body.zip-menu-open .training-page,body.zip-menu-open .customer-shell{position:re
  body.zip-menu-open .training-page,body.zip-menu-open .customer-shell{transform:translateX(-28vw) scale(.91);border-radius:20px}
 }
 @media(prefers-reduced-motion:reduce){.zip-menu-links a,.zip-nav-drawer,body.zip-menu-open .training-page,body.zip-menu-open .customer-shell{animation:none!important;transition:none!important}}
+
+/* Match the public ZIP website header; neutralize legacy global header rules. */
+.zip-site-header{position:sticky!important;top:14px!important;z-index:10030!important;width:min(1140px,92%)!important;height:auto!important;min-height:0!important;margin:14px auto 0!important;padding:0!important;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#111!important}
+.zip-header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 14px 10px 22px;border:1px solid rgba(17,17,17,.08);border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.zip-brand{display:flex;flex-direction:column;align-items:flex-start;gap:0;color:#111;text-decoration:none;white-space:nowrap}
+.zip-brand-name{font-size:22px;font-weight:800;letter-spacing:-.065em;line-height:1.05;color:#111}.zip-brand-name span{color:#d71920}
+.zip-brand-subtitle{margin-top:4px;color:#777;font-size:9px;font-weight:650;letter-spacing:.055em;line-height:1.2}
+.zip-header-actions{gap:9px}
+.zip-start-link{min-height:42px;display:inline-flex;align-items:center;gap:12px;padding:0 16px;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.zip-start-link i{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111;font-style:normal}
+@media(max-width:760px){.zip-site-header{top:12px!important;width:calc(100% - 24px)!important;margin-top:12px!important}.zip-header-inner{padding:7px 9px 7px 15px}.zip-brand-name{font-size:18px}.zip-brand-subtitle{font-size:8px}.zip-start-link{min-height:40px;padding:0 12px;font-size:11px}.zip-account-link,.zip-menu-toggle{width:40px;height:40px;flex-basis:40px}}
