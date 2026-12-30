@@ -61,3 +61,15 @@
 .customer-training-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid #dc171f;border-radius:10px;background:#dc171f;color:#fff;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
 .customer-training-link:hover{background:#b9141b;border-color:#b9141b}
 @media(max-width:620px){.customer-welcome-actions{gap:7px}.customer-training-link{min-height:38px;padding:0 10px;font-size:12px}.customer-logout{min-height:38px}}
+
+
+/* ZIP template visual language shared with the public website. */
+.customer-shell{background:#f4f4f2;color:#111}
+.customer-header{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-color:rgba(17,17,17,.08)}
+.customer-auth,.customer-summary>div,.customer-empty,.customer-requests article,.customer-request,.customer-deliveries-grid article{border-color:rgba(17,17,17,.08);border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.035)}
+.customer-mark{background:#fff0e5;color:#ff6a00}
+.customer-auth>small,.customer-welcome small,.customer-section-head small{color:#ff6a00}
+.customer-primary,.customer-training-link{background:#111!important;color:#fff!important;border-color:#111!important;border-radius:999px!important}
+.customer-primary:hover,.customer-training-link:hover{background:#ff6a00!important;border-color:#ff6a00!important}
+.customer-shell input:focus,.customer-shell textarea:focus,.customer-shell select:focus{border-color:#ff6a00;box-shadow:0 0 0 3px rgba(255,106,0,.12)}
+.customer-error{background:#fff0e8;border-color:#ffd3b8;color:#a84300}
