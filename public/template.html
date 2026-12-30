@@ -609,6 +609,67 @@ footer{background:#0a0a0a!important;border-color:#222!important}
  #projectsGrid.projects-fan-track>article,#services article{transition:none!important}
 }
 </style>
+
+  <style id="zip-template-hero-layout">
+    /* ZIP template layout: editorial headline on the left, founder portrait on the right. */
+    .approach-hero{
+      display:grid!important;
+      grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important;
+      align-items:center!important;
+      gap:clamp(28px,5vw,72px)!important;
+      width:min(1160px,92%)!important;
+      margin:0 auto 46px!important;
+      padding:clamp(18px,3vw,38px) 0!important;
+    }
+    .approach-copy{order:1!important;width:100%!important;max-width:680px!important;text-align:left!important;padding:30px 0!important}
+    .approach-label{justify-content:flex-start!important}
+    .approach-copy h1{font-size:clamp(46px,6.2vw,78px)!important;line-height:1.04!important;letter-spacing:-.065em!important;margin:25px 0 0!important}
+    .approach-underline{margin:15px 0 24px 4px!important;width:104px!important}
+    .approach-copy p{margin:0!important;max-width:620px!important;font-size:clamp(16px,1.55vw,19px)!important}
+    .approach-contact{margin-top:26px!important}
+    .approach-portrait{
+      order:2!important;position:relative!important;isolation:isolate!important;
+      width:min(100%,470px)!important;aspect-ratio:1!important;height:auto!important;
+      margin:0 auto!important;border-radius:50%!important;overflow:visible!important;
+      background:transparent!important;border:0!important;box-shadow:none!important;
+      display:grid!important;place-items:center!important;
+    }
+    .approach-portrait::before{
+      content:"";position:absolute;inset:-10px;border-radius:50%;z-index:-1;
+      background:conic-gradient(from 20deg,transparent 0 55%,#FF6A00 66%,#FF9429 78%,transparent 90% 100%);
+      animation:zipHeroOrbit 13s linear infinite;
+    }
+    .approach-portrait::after{
+      content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;
+      border:1px solid rgba(255,106,0,.22);pointer-events:none;
+    }
+    .approach-portrait img{
+      width:100%!important;height:100%!important;aspect-ratio:1!important;
+      border-radius:50%!important;object-fit:cover!important;object-position:center 28%!important;
+      border:8px solid var(--bg)!important;box-shadow:0 24px 70px rgba(0,0,0,.16)!important;
+    }
+    @keyframes zipHeroOrbit{to{transform:rotate(360deg)}}
+    .approach-contact{background:linear-gradient(135deg,#FF6A00,#FF9429)!important;box-shadow:0 14px 30px rgba(255,106,0,.2)!important}
+    .approach-contact:hover{background:#111!important}
+    #siteHeader .bg-\[\#DC2626\],#siteHeader button:hover{background-color:#FF6A00!important;border-color:#FF6A00!important}
+    #siteHeader .text-\[\#DC2626\],#siteHeader a:hover{color:#FF6A00!important}
+    #contactModal .text-\[\#DC2626\],#contactModal .bg-\[\#DC2626\]{color:#FF6A00!important}
+    #contactModal button[type="submit"]{background:#FF6A00!important;color:#fff!important}
+    #contactModal button[type="submit"]:hover{background:#D95700!important}
+    @media(max-width:760px){
+      .approach-hero{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:94%!important;margin-bottom:26px!important;padding:12px 0!important}
+      .approach-copy{order:1!important;text-align:center!important;padding:28px 8px 18px!important}
+      .approach-label{justify-content:center!important}
+      .approach-copy h1{font-size:clamp(42px,11vw,62px)!important;letter-spacing:-.055em!important;margin-top:22px!important}
+      .approach-underline{margin:12px auto 20px!important}
+      .approach-copy p{font-size:16px!important;line-height:1.62!important}
+      .approach-contact{margin-top:20px!important}
+      .approach-portrait{order:2!important;width:min(82vw,360px)!important;margin:10px auto 18px!important}
+      .approach-portrait::before{inset:-7px}
+      .approach-portrait img{border-width:6px!important}
+    }
+    @media(prefers-reduced-motion:reduce){.approach-portrait::before{animation:none!important}}
+  </style>
 </head>
 <body id="top" class="min-h-screen flex flex-col">
 
