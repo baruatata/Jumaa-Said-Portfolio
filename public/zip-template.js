@@ -459,3 +459,23 @@ document.addEventListener("keydown", event => {
  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}});},{threshold:.12,rootMargin:"0px 0px -5% 0px"});
  targets.forEach(el=>observer.observe(el));
 })();
+
+
+/* Wheel navigation: preview the first image from the destination section. */
+const wheelPreview = document.getElementById("wheelPreviewImage");
+menuDrawer?.querySelectorAll("[data-wheel-preview]").forEach(link => {
+  const showPreview = () => {
+    if (!wheelPreview) return;
+    const href = link.getAttribute("href") || "";
+    let preview = "/jumaa-said-hero.jpg";
+    if (href.startsWith("#")) {
+      const section = document.querySelector(href);
+      const image = section?.querySelector("img");
+      if (image?.getAttribute("src")) preview = image.getAttribute("src");
+    }
+    wheelPreview.src = preview;
+    menuDrawer.querySelectorAll("[data-wheel-preview]").forEach(item => item.classList.toggle("is-active", item === link));
+  };
+  link.addEventListener("mouseenter", showPreview);
+  link.addEventListener("focus", showPreview);
+});
