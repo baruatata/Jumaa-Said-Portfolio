@@ -1,9 +1,9 @@
 // Focus-slice inspired service gallery: images appear only after a service is selected.
 const services = [
-  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Kompyuta yenye mwonekano wa utengenezaji wa tovuti" },
-  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Mfumo wa AI na automation" },
-  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Bidhaa na majukwaa ya kidijitali" },
-  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Ubunifu wa picha na utambulisho wa chapa" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design" }
 ];
 let selectedServiceIndex = -1;
 const focusServiceList = document.getElementById("focusServiceList");
@@ -20,18 +20,6 @@ function renderScrollService(index) {
   });
   document.getElementById("serviceDetailTitle").textContent = service.title;
   document.getElementById("serviceDetailDescription").textContent = service.longDesc;
-  const detailImage = document.getElementById("serviceDetailImg");
-  if (detailImage) {
-    detailImage.classList.remove("focus-image-visible");
-    detailImage.src = service.img;
-    detailImage.alt = service.alt || service.title;
-    detailImage.onload = () => detailImage.classList.add("focus-image-visible");
-    detailImage.onerror = () => {
-      detailImage.src = "/jumaa-said-hero.jpg";
-      detailImage.alt = service.title;
-      detailImage.classList.add("focus-image-visible");
-    };
-  }
   focusServiceDetail.hidden = false;
   focusServiceDetail.setAttribute("aria-label", service.title);
 }
@@ -366,10 +354,16 @@ function setMenuOpen(open) {
   document.body.classList.toggle("menu-overlay-open", open);
   if (open) {
     menuDrawer.hidden = false;
+    menuDrawer.setAttribute("aria-hidden", "false");
+    menuDrawer.style.pointerEvents = "auto";
     requestAnimationFrame(() => menuDrawer.classList.add("is-visible"));
   } else {
     menuDrawer.classList.remove("is-visible");
-    menuCloseTimer = window.setTimeout(() => { menuDrawer.hidden = true; }, 520);
+    menuDrawer.style.pointerEvents = "none";
+    menuCloseTimer = window.setTimeout(() => {
+      menuDrawer.hidden = true;
+      menuDrawer.setAttribute("aria-hidden", "true");
+    }, 520);
   }
 }
 menuToggle?.addEventListener("click", () => {
