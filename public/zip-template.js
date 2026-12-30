@@ -303,6 +303,18 @@ async function loadProductionData() {
 }
 loadProductionData();
 
+// Activate the Orbit 360 floating image motion only while Kazi Zetu is visible.
+const projectsSection = document.querySelector(".dark-showcase");
+if (projectsSection && "IntersectionObserver" in window) {
+  const projectsOrbitObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      projectsSection.classList.toggle("projects-orbit-active", entry.isIntersecting);
+    });
+  }, { threshold: 0.18 });
+  projectsOrbitObserver.observe(projectsSection);
+}
+
+
 // Start the 3D announcement image orbit only while the announcement section is in view.
 const announcementSection = document.getElementById("matangazo");
 if (announcementSection && "IntersectionObserver" in window) {
