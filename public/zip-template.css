@@ -71,3 +71,26 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
 .live-announcement-card p{margin-top:8px;color:var(--muted);font-size:.9rem;line-height:1.6}
 .live-empty{grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:18px}
 @media(max-width:620px){.live-announcement-card img{height:165px}.live-announcements-grid{grid-template-columns:1fr}}
+
+/* Full Lumbwa Digital navigation in ZIP header */
+.header-inner{position:relative}
+.header-actions{display:flex;align-items:center;gap:10px}
+.menu-toggle{width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:#dc2626;color:#fff;cursor:pointer;transition:background .2s,transform .2s}
+.menu-toggle:hover{background:#b91c1c;transform:scale(.97)}
+.menu-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#menuCloseIcon{display:none}
+.menu-toggle[aria-expanded="true"] #menuOpenIcon{display:none}
+.menu-toggle[aria-expanded="true"] #menuCloseIcon{display:block}
+.nav-drawer{position:absolute;z-index:50;top:calc(100% + 12px);left:0;right:0;padding:14px;border-radius:24px;background:#0a0a0a;border:1px solid #292929;box-shadow:0 24px 60px rgba(0,0,0,.28);color:#fff}
+.nav-drawer[hidden]{display:none}
+.nav-drawer nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.nav-drawer a,.nav-drawer button{display:flex;align-items:center;min-height:43px;padding:10px 13px;border:0;border-radius:13px;background:transparent;color:#fff;text-align:left;font:600 13px 'Plus Jakarta Sans',sans-serif;text-decoration:none;cursor:pointer}
+.nav-drawer a:hover,.nav-drawer button:hover{background:rgba(255,255,255,.1);color:#ff6a00}
+.nav-drawer .drawer-account{background:#dc2626;color:#fff;justify-content:center}
+.service-visual img{width:100%;height:100%;min-height:300px;object-fit:cover;object-position:center}
+@media(max-width:620px){
+ .header-cta{display:none}
+ .menu-toggle{width:42px;height:42px}
+ .nav-drawer{left:0;right:0;max-height:72vh;overflow:auto}
+ .nav-drawer nav{grid-template-columns:1fr}
+}
