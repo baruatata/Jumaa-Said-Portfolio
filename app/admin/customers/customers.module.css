@@ -83,3 +83,14 @@
   .tabsArea{display:grid;gap:8px;min-width:0}
   .search{position:relative;width:100%;margin:0}
 }
+
+
+/* ZIP template visual language shared with the public website. */
+.shell{background:#f4f4f2;color:#111}
+.topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-color:rgba(17,17,17,.08)}
+.brand span,.heading small,.stats .statIcon{color:#ff6a00}
+.stats article,.workspace,.listCard,.panel{border-color:rgba(17,17,17,.08);border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.035)}
+.statIcon{background:#fff0e5;color:#ff6a00}
+.tabs button.active,.primary,.actionPrimary{background:#111!important;color:#fff!important;border-color:#111!important}
+.tabs button:hover,.topActions a:hover,.topActions button:hover{border-color:#ff6a00;color:#d95b00}
+@media(max-width:620px){.topbar{height:64px}.workspace{border-radius:14px}}
