@@ -8,24 +8,32 @@ const services = [
 let selectedServiceIndex = -1;
 const focusServiceList = document.getElementById("focusServiceList");
 const focusServiceDetail = document.getElementById("focusServiceDetail");
-function chooseService(index) {
+const servicesSection = document.getElementById("huduma");
+let activeServiceImage = null;
+function renderScrollService(index) {
+  if (index < 0 || index >= services.length || selectedServiceIndex === index) return;
   selectedServiceIndex = index;
   const service = services[index];
-  focusServiceList.querySelectorAll(".focus-service-item").forEach((item, i) => item.setAttribute("aria-expanded", String(i === index)));
+  focusServiceList.querySelectorAll(".focus-service-item").forEach((item, i) => {
+    item.setAttribute("aria-expanded", String(i === index));
+    item.classList.toggle("is-current", i === index);
+  });
   document.getElementById("serviceDetailTitle").textContent = service.title;
   document.getElementById("serviceDetailDescription").textContent = service.longDesc;
   const image = document.getElementById("serviceDetailImg");
+  image.classList.remove("focus-image-visible");
   image.src = service.img;
   image.alt = service.alt;
   image.onerror = () => { image.onerror = null; image.src = "https://placehold.co/900x600/111111/FF6A00?text=" + encodeURIComponent(service.title); };
+  requestAnimationFrame(() => image.classList.add("focus-image-visible"));
   focusServiceDetail.hidden = false;
-  focusServiceDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  focusServiceDetail.setAttribute("aria-label", service.title);
 }
 services.forEach((service, index) => {
-  const item = document.createElement("button");
-  item.type = "button";
+  const item = document.createElement("div");
   item.className = "focus-service-item";
   item.setAttribute("aria-expanded", "false");
+  item.setAttribute("aria-label", service.title);
   const number = document.createElement("span");
   number.className = "focus-service-number";
   number.textContent = "0" + (index + 1);
@@ -39,9 +47,26 @@ services.forEach((service, index) => {
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "↗";
   item.append(number, title, tags, arrow);
-  item.addEventListener("click", () => chooseService(index));
   focusServiceList.appendChild(item);
 });
+let serviceScrollTicking = false;
+function updateServiceFromScroll() {
+  serviceScrollTicking = false;
+  if (!servicesSection) return;
+  const rect = servicesSection.getBoundingClientRect();
+  const scrollableDistance = Math.max(1, servicesSection.offsetHeight - window.innerHeight);
+  const progress = Math.min(0.999999, Math.max(0, -rect.top / scrollableDistance));
+  const index = Math.min(services.length - 1, Math.floor(progress * services.length));
+  renderScrollService(index);
+}
+function requestServiceScrollUpdate() {
+  if (serviceScrollTicking) return;
+  serviceScrollTicking = true;
+  requestAnimationFrame(updateServiceFromScroll);
+}
+window.addEventListener("scroll", requestServiceScrollUpdate, { passive: true });
+window.addEventListener("resize", requestServiceScrollUpdate);
+requestServiceScrollUpdate();
 document.getElementById("serviceDetailCta").addEventListener("click", () => {
   if (selectedServiceIndex < 0) return;
   const service = services[selectedServiceIndex];
