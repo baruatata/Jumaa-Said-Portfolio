@@ -45,3 +45,21 @@
 .training-admin-grid[data-tab="courses"],.training-admin-grid[data-tab="payments"]{grid-template-columns:minmax(0,1fr)}
 .training-admin-grid[data-tab="courses"]>.training-admin-panel{max-width:100%}
 .training-admin-grid[data-tab="payments"] .training-admin-side{grid-template-columns:minmax(0,1fr);gap:14px}
+
+
+/* ZIP template visual language shared with the public website. */
+.training-admin{background:#f4f4f2;color:#111;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}
+.training-admin h1,.training-admin h2{color:#111}
+.training-admin a{color:#e65f00}
+.training-admin-message{background:#fff0e5;border-color:#ffd3b8;color:#8d3a00}
+.training-admin-panel{background:#fff;border-color:rgba(17,17,17,.08);border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.035)}
+.training-admin-panel label{color:#252525}
+.training-admin input:not([type=checkbox]),.training-admin textarea,.training-admin select{background:#fff;color:#111;border-color:#deded9;border-radius:12px}
+.training-admin input:focus,.training-admin textarea:focus,.training-admin select:focus{border-color:#ff6a00;box-shadow:0 0 0 3px rgba(255,106,0,.12)}
+.training-admin button{background:#111;color:#fff;border-radius:999px}
+.training-admin .training-admin-secondary{background:#eee;color:#111;border-color:#ddd}
+.training-admin .training-admin-danger{background:#a52b20}
+.training-admin-tabs{background:#f4f4f2;border-color:#e4e4df}
+.training-admin-tabs button{color:#555}
+.training-admin-tabs button.active{background:#111;color:#fff;border-color:#111}
+.training-admin-request{border-color:#e7e7e2}
