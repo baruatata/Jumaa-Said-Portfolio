@@ -9,7 +9,7 @@ let selectedServiceIndex = -1;
 const focusServiceList = document.getElementById("focusServiceList");
 const focusServiceDetail = document.getElementById("focusServiceDetail");
 const servicesSection = document.getElementById("huduma");
-let activeServiceImage = null;
+
 function renderScrollService(index) {
   if (index < 0 || index >= services.length || selectedServiceIndex === index) return;
   selectedServiceIndex = index;
@@ -153,32 +153,139 @@ function renderAnnouncements(items) {
   announcementIndex = 0;
   root.innerHTML = "";
   if (!announcementItems.length) { root.innerHTML = '<p class="live-empty">Hakuna tangazo jipya kwa sasa.</p>'; return; }
-  const viewport = document.createElement("div"); viewport.className = "announcement-carousel-viewport";
-  const track = document.createElement("div"); track.className = "announcement-carousel-track";
-  announcementItems.forEach((item,index) => {
-    const card = document.createElement("article"); card.className = "live-announcement-card";
-    const img = document.createElement("img"); img.src = item.image_url || "/jumaa-said-hero.jpg"; img.alt = item.title || "Tangazo la Lumbwa Digital"; img.loading = "lazy";
-    const copy = document.createElement("div"); copy.className = "announcement-copy";
-    const title = document.createElement("h3"); title.textContent = item.title || "Tangazo";
-    const body = document.createElement("p"); body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
-    copy.append(title,body); card.append(img,copy); track.appendChild(card);
+
+  const viewport = document.createElement("div");
+  viewport.className = "announcement-carousel-viewport";
+  viewport.tabIndex = 0;
+  viewport.setAttribute("role", "region");
+  viewport.setAttribute("aria-roledescription", "carousel");
+  viewport.setAttribute("aria-label", "Matangazo ya Lumbwa Digital");
+  const track = document.createElement("div");
+  track.className = "announcement-carousel-track";
+
+  announcementItems.forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "live-announcement-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-roledescription", "slide");
+    card.setAttribute("aria-label", (index + 1) + " kati ya " + announcementItems.length);
+
+    const media = document.createElement("div");
+    media.className = "announcement-media";
+    const img = document.createElement("img");
+    img.src = item.image_url || "/jumaa-said-hero.jpg";
+    img.alt = item.title || "Tangazo la Lumbwa Digital";
+    img.loading = "lazy";
+    media.appendChild(img);
+
+    const copy = document.createElement("div");
+    copy.className = "announcement-copy";
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "announcement-eyebrow";
+    eyebrow.textContent = item.category || "LUMBWA DIGITAL";
+    const title = document.createElement("h3");
+    title.textContent = item.title || "Tangazo";
+    const body = document.createElement("p");
+    body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
+    copy.append(eyebrow, title, body);
+
+    const href = typeof item.link_url === "string" ? item.link_url : (typeof item.url === "string" ? item.url : "");
+    if (href && /^(https?:|\/|#)/i.test(href)) {
+      const cta = document.createElement("a");
+      cta.className = "announcement-cta";
+      cta.href = href;
+      cta.textContent = item.button_label || item.cta_label || "Soma zaidi";
+      if (/^https?:/i.test(href)) { cta.target = "_blank"; cta.rel = "noopener noreferrer"; }
+      copy.appendChild(cta);
+    }
+    card.append(media, copy);
+    card.addEventListener("click", event => {
+      if (event.target.closest("a")) return;
+      setAnnouncement(index);
+    });
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setAnnouncement(index); }
+    });
+    track.appendChild(card);
   });
+
   viewport.appendChild(track);
-  const controls = document.createElement("div"); controls.className = "announcement-carousel-controls";
-  const prev = document.createElement("button"); prev.type="button"; prev.className="announcement-arrow"; prev.textContent="←"; prev.setAttribute("aria-label","Tangazo lililopita");
-  const count = document.createElement("span"); count.className="announcement-count";
-  const next = document.createElement("button"); next.type="button"; next.className="announcement-arrow"; next.textContent="→"; next.setAttribute("aria-label","Tangazo linalofuata");
-  controls.append(prev,count,next); root.append(viewport,controls);
-  function update(){
-    Array.from(track.children).forEach((card,i)=>{ card.classList.toggle("is-centered",i===announcementIndex); card.classList.toggle("is-neighbor",Math.abs(i-announcementIndex)===1); card.setAttribute("aria-hidden",String(Math.abs(i-announcementIndex)>1)); });
-    const firstCard=track.children[0]; const gap=parseFloat(getComputedStyle(track).gap)||0; const cardWidth=firstCard?firstCard.getBoundingClientRect().width:0; track.style.transform="translateX("+(root.clientWidth/2-cardWidth/2-announcementIndex*(cardWidth+gap))+"px)";
-    count.textContent=String(announcementIndex+1).padStart(2,"0")+" / "+String(announcementItems.length).padStart(2,"0");
-    prev.disabled=announcementIndex===0; next.disabled=announcementIndex===announcementItems.length-1;
+  const controls = document.createElement("div");
+  controls.className = "announcement-carousel-controls";
+  const prev = document.createElement("button");
+  prev.type = "button"; prev.className = "announcement-arrow";
+  prev.textContent = "←"; prev.setAttribute("aria-label", "Tangazo lililopita");
+  const dots = document.createElement("div");
+  dots.className = "announcement-dots";
+  dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Chagua tangazo");
+  const count = document.createElement("span");
+  count.className = "announcement-count";
+  const next = document.createElement("button");
+  next.type = "button"; next.className = "announcement-arrow";
+  next.textContent = "→"; next.setAttribute("aria-label", "Tangazo linalofuata");
+  announcementItems.forEach((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button"; dot.className = "announcement-dot";
+    dot.setAttribute("aria-label", "Nenda tangazo " + (i + 1));
+    dot.addEventListener("click", () => setAnnouncement(i));
+    dots.appendChild(dot);
+  });
+  controls.append(prev, dots, count, next);
+  root.append(viewport, controls);
+
+  function setAnnouncement(index) {
+    announcementIndex = Math.max(0, Math.min(announcementItems.length - 1, index));
+    update();
   }
-  prev.addEventListener("click",()=>{announcementIndex=Math.max(0,announcementIndex-1);update();});
-  next.addEventListener("click",()=>{announcementIndex=Math.min(announcementItems.length-1,announcementIndex+1);update();});
+  function update() {
+    const cards = Array.from(track.children);
+    cards.forEach((card, i) => {
+      const distance = i - announcementIndex;
+      card.classList.toggle("is-centered", distance === 0);
+      card.classList.toggle("is-neighbor", Math.abs(distance) === 1);
+      card.classList.toggle("is-hidden-side", Math.abs(distance) > 1);
+      card.setAttribute("aria-hidden", String(Math.abs(distance) > 1));
+      if (Math.abs(distance) > 1) card.tabIndex = -1; else card.tabIndex = 0;
+    });
+    const first = cards[0];
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    const cardWidth = first ? first.getBoundingClientRect().width : 0;
+    const offset = viewport.clientWidth / 2 - cardWidth / 2 - announcementIndex * (cardWidth + gap);
+    track.style.transform = "translate3d(" + offset + "px,0,0)";
+    count.textContent = String(announcementIndex + 1).padStart(2, "0") + " / " + String(announcementItems.length).padStart(2, "0");
+    prev.disabled = announcementIndex === 0;
+    next.disabled = announcementIndex === announcementItems.length - 1;
+    dots.querySelectorAll(".announcement-dot").forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === announcementIndex);
+      dot.setAttribute("aria-current", i === announcementIndex ? "true" : "false");
+    });
+  }
+  prev.addEventListener("click", () => setAnnouncement(announcementIndex - 1));
+  next.addEventListener("click", () => setAnnouncement(announcementIndex + 1));
+  viewport.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft") { event.preventDefault(); setAnnouncement(announcementIndex - 1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); setAnnouncement(announcementIndex + 1); }
+    if (event.key === "Home") { event.preventDefault(); setAnnouncement(0); }
+    if (event.key === "End") { event.preventDefault(); setAnnouncement(announcementItems.length - 1); }
+  });
+
+  let pointerStart = null;
+  viewport.addEventListener("pointerdown", event => {
+    if (event.target.closest("a,button")) return;
+    pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    viewport.setPointerCapture?.(event.pointerId);
+  });
+  viewport.addEventListener("pointerup", event => {
+    if (!pointerStart) return;
+    const dx = event.clientX - pointerStart.x;
+    const dy = event.clientY - pointerStart.y;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) setAnnouncement(announcementIndex + (dx < 0 ? 1 : -1));
+    pointerStart = null;
+  });
+  viewport.addEventListener("pointercancel", () => { pointerStart = null; });
+  window.addEventListener("resize", update, { passive: true });
   update();
-  window.addEventListener("resize",update,{passive:true});
 }
 async function loadProductionData() {
   try {
