@@ -119,3 +119,17 @@
 }
 @media(max-width:380px){.customer-wheel-stage{width:calc(100vw - 8px)}.customer-wheel-links a{width:80px;font-size:9px}.customer-wheel-links b{width:19px;height:19px;flex-basis:19px}}
 @media(prefers-reduced-motion:reduce){.customer-menu-overlay,.customer-wheel-links a{animation:none!important}}
+
+
+/* Wheel Scale correction for customer dashboard — radial and iOS Safari-safe. */
+.customer-wheel-stage{width:min(min(78vh,700px),calc(100vw - 48px));max-height:calc(100dvh - 88px)}
+.customer-wheel-links a{
+ transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(32vh,230px))) rotate(var(--wheel-counter-angle,0deg))!important;
+ transform-origin:center;
+}
+.customer-wheel-links a:before{content:"";position:absolute;left:50%;top:-12px;width:5px;height:5px;border-radius:50%;background:#ff6a00;box-shadow:0 0 0 4px rgba(255,106,0,.14)}
+.customer-wheel-links a:focus-visible,.customer-wheel-links a:hover{box-shadow:0 0 24px rgba(255,106,0,.18)}
+@media(max-width:700px){
+ .customer-wheel-stage{width:min(min(66vh,440px),calc(100vw - 14px));max-height:calc(100dvh - 86px)}
+ .customer-wheel-links a{transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(27vh,150px))) rotate(var(--wheel-counter-angle,0deg))!important}
+}
