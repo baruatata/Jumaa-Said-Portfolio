@@ -100,7 +100,7 @@
 .customer-wheel-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
 .customer-wheel-preview span{position:relative;z-index:2;padding:0 8px 15px;color:#fff;font-size:clamp(7px,.75vw,10px);font-weight:800;letter-spacing:.13em;text-align:center}
 .customer-wheel-links{position:absolute;inset:0;display:block;width:100%;height:100%}
-.customer-wheel-links a{position:absolute;left:50%;top:50%;width:clamp(112px,17vw,166px);min-height:54px;padding:8px 12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(20,20,20,.9);color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px;font-size:clamp(11px,1.15vw,15px);font-weight:700;line-height:1.2;transform:translate(-50%,-50%) rotate(calc(var(--wheel-index)*45deg)) translateY(calc(-1 * min(32vh,230px))) rotate(calc(var(--wheel-index)*-45deg));animation:customerWheelItem .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--wheel-index)*55ms)}
+.customer-wheel-links a{position:absolute;left:50%;top:50%;width:clamp(112px,17vw,166px);min-height:54px;padding:8px 12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(20,20,20,.9);color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px;font-size:clamp(11px,1.15vw,15px);font-weight:700;line-height:1.2;transform:translate(-50%,-50%) rotate(calc(var(--wheel-index)*45deg)) translateY(-min(32vh,230px)) rotate(calc(var(--wheel-index)*-45deg));animation:customerWheelItem .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--wheel-index)*55ms)}
 .customer-wheel-links a:hover,.customer-wheel-links a:focus-visible{border-color:#ff6a00;background:#ff6a00;color:#111}
 .customer-wheel-links b{flex:0 0 29px;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:rgba(255,106,0,.16);color:#ff8b35;font-size:10px}
 .customer-wheel-links a:hover b{background:#111;color:#ff8b35}
@@ -114,7 +114,7 @@
  .customer-wheel-preview{width:27%;box-shadow:0 0 0 7px rgba(255,106,0,.07),0 12px 35px #000}
  .customer-wheel-links a{width:clamp(82px,25vw,112px);min-height:42px;padding:6px 7px;gap:5px;border-radius:11px;font-size:clamp(9px,2.5vw,11px)}
  .customer-wheel-links b{width:22px;height:22px;flex-basis:22px;font-size:8px}
- .customer-wheel-links a{transform:translate(-50%,-50%) rotate(calc(var(--wheel-index)*45deg)) translateY(calc(-1 * min(27vh,150px))) rotate(calc(var(--wheel-index)*-45deg))}
+ .customer-wheel-links a{transform:translate(-50%,-50%) rotate(calc(var(--wheel-index)*45deg)) translateY(-min(27vh,150px)) rotate(calc(var(--wheel-index)*-45deg))}
  .customer-wheel-note{font-size:7px;bottom:0}
 }
 @media(max-width:380px){.customer-wheel-stage{width:calc(100vw - 8px)}.customer-wheel-links a{width:80px;font-size:9px}.customer-wheel-links b{width:19px;height:19px;flex-basis:19px}}
@@ -124,12 +124,12 @@
 /* Wheel Scale correction for customer dashboard — radial and iOS Safari-safe. */
 .customer-wheel-stage{width:min(min(78vh,700px),calc(100vw - 48px));max-height:calc(100dvh - 88px)}
 .customer-wheel-links a{
- transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(32vh,230px))) rotate(var(--wheel-counter-angle,0deg))!important;
+ transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(-min(32vh,230px)) rotate(var(--wheel-counter-angle,0deg))!important;
  transform-origin:center;
 }
 .customer-wheel-links a:before{content:"";position:absolute;left:50%;top:-12px;width:5px;height:5px;border-radius:50%;background:#ff6a00;box-shadow:0 0 0 4px rgba(255,106,0,.14)}
 .customer-wheel-links a:focus-visible,.customer-wheel-links a:hover{box-shadow:0 0 24px rgba(255,106,0,.18)}
 @media(max-width:700px){
  .customer-wheel-stage{width:min(min(66vh,440px),calc(100vw - 14px));max-height:calc(100dvh - 86px)}
- .customer-wheel-links a{transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(27vh,150px))) rotate(var(--wheel-counter-angle,0deg))!important}
+ .customer-wheel-links a{transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(-min(27vh,150px)) rotate(var(--wheel-counter-angle,0deg))!important}
 }
