@@ -156,3 +156,26 @@
 .iris-customer-footer>span{color:#fff;font-weight:700}.iris-customer-footer>a,.iris-customer-footer div a{color:#ff8a38;text-decoration:none}.iris-customer-footer div{display:flex;gap:16px;margin-left:auto}
 @media(max-width:760px){.iris-customer-menu{padding:88px 22px 24px!important}.iris-customer-content{grid-template-columns:1fr;gap:20px;padding:18px 0}.iris-customer-image{order:-1}.iris-customer-image>div{height:clamp(150px,24vh,220px);border-radius:4px 55px 4px 4px}.iris-customer-links{gap:7px}.iris-customer-links a{grid-template-columns:28px 1fr 22px;font-size:clamp(1.65rem,7.4vw,2.8rem)}.iris-customer-links b{font-size:9px}.iris-customer-footer{gap:10px;font-size:10px}.iris-customer-footer div{width:100%;margin:3px 0 0}}
 @media(prefers-reduced-motion:reduce){.iris-customer-menu,.iris-customer-links a{animation:none!important}}
+
+
+/* Match the same Inset Menu interaction in the customer dashboard. */
+body:has(.iris-customer-menu){overflow:hidden}
+.customer-shell:has(.iris-customer-menu)>.customer-header,
+.customer-shell:has(.iris-customer-menu)>.customer-dashboard{transform:translateX(-12vw) scale(.9);transform-origin:center center;border-radius:24px;transition:transform .55s cubic-bezier(.2,.75,.2,1);box-shadow:0 18px 60px #0003}
+.iris-customer-menu{inset:0 0 0 auto!important;width:min(410px,34vw)!important;height:100dvh!important;padding:25px 30px!important;display:flex!important;align-items:stretch!important;justify-content:flex-start!important;background:#090909!important;clip-path:inset(0 0 0 100%);animation:customerInsetOpen .52s cubic-bezier(.2,.75,.2,1) both;overflow-y:auto!important}
+.iris-customer-layout{width:100%;min-height:100%;display:flex;flex-direction:column}
+.iris-customer-top{padding-bottom:18px}
+.iris-customer-content{display:flex;flex-direction:column;flex:1;padding:20px 0}
+.iris-customer-image{display:none!important}
+.iris-customer-links{gap:clamp(5px,1.2vh,12px)}
+.iris-customer-links a{grid-template-columns:24px 1fr 18px;font-size:clamp(17px,1.8vw,22px);letter-spacing:-.035em;padding:8px 0;border-bottom:1px solid #ffffff12}
+.iris-customer-footer{margin-top:auto;padding-top:17px}
+@keyframes customerInsetOpen{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@media(max-width:760px){
+ .customer-shell:has(.iris-customer-menu)>.customer-header,
+ .customer-shell:has(.iris-customer-menu)>.customer-dashboard{transform:translateX(-28vw) scale(.91);border-radius:20px}
+ .iris-customer-menu{width:min(78vw,350px)!important;padding:25px 19px!important}
+ .iris-customer-links{gap:4px}
+ .iris-customer-links a{grid-template-columns:21px 1fr 16px;font-size:clamp(16px,4.5vw,20px);padding:9px 0}
+}
+@media(prefers-reduced-motion:reduce){.customer-shell:has(.iris-customer-menu)>.customer-header,.customer-shell:has(.iris-customer-menu)>.customer-dashboard,.iris-customer-menu,.iris-customer-links a{transition:none!important;animation:none!important}}
