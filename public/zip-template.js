@@ -82,20 +82,14 @@ const peekTrack = document.getElementById("peekTrack");
 const peekDots = document.getElementById("peekDots");
 function updatePeek() {
   const cards = peekTrack.querySelectorAll(".peek-card");
-  const dots = peekDots.querySelectorAll(".peek-dot");
-  const n = brands.length;
-  if (!n) return;
-  cards.forEach((c, i) => {
-    let d = i - peekIndex;
-    if (d > n / 2) d -= n;
-    if (d < -n / 2) d += n;
-    c.classList.toggle("is-orbit-active", d === 0);
-    c.classList.toggle("is-orbit-neighbor", Math.abs(d) === 1);
-    if (d === 0) { c.style.transform = "translateX(0) scale(1)"; c.style.opacity = "1"; c.style.zIndex = "3"; c.style.filter = "none"; }
-    else if (Math.abs(d) === 1) { c.style.transform = `translateX(${d * 290}px) scale(0.84)`; c.style.opacity = "0.55"; c.style.zIndex = "2"; c.style.filter = "brightness(0.75)"; }
-    else { c.style.transform = `translateX(${d * 420}px) scale(0.7)`; c.style.opacity = "0"; c.style.zIndex = "1"; c.style.filter = "none"; }
+  cards.forEach((card, i) => {
+    card.classList.remove("is-orbit-active", "is-orbit-neighbor");
+    card.style.transform = "none";
+    card.style.opacity = "1";
+    card.style.zIndex = "1";
+    card.style.filter = "none";
+    card.setAttribute("aria-label", brands[i]?.title || "Mradi wa Lumbwa Digital");
   });
-  dots.forEach((dot, i) => dot.classList.toggle("active", i === peekIndex));
 }
 function renderProjects(items) {
   brands = (items || []).filter(item => item && item.title);
