@@ -275,7 +275,7 @@ function renderAnnouncements(items) {
     copy.append(eyebrow, title, body);
 
     const href = typeof item.link_url === "string" ? item.link_url : (typeof item.url === "string" ? item.url : "");
-    if (href && /^(https?:|\\/|#)/i.test(href)) {
+    if (href && /^(https?:|\/|#)/i.test(href)) {
       const cta = document.createElement("a");
       cta.className = "announcement-cta";
       cta.href = href;
