@@ -586,3 +586,32 @@ body.menu-overlay-open{overflow:hidden}
  .iris-socials{width:100%;margin:3px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.nav-drawer,.iris-menu-links a,.iris-image-frame img{transition:none!important;animation:none!important}}
+
+
+/* Unified Inset Menu across the public website: page becomes a rounded frame beside the panel. */
+body.menu-overlay-open{overflow:hidden!important}
+body.menu-overlay-open> :not(#navDrawer){transform:translateX(-12vw) scale(.9);transform-origin:center center;border-radius:26px;transition:transform .58s cubic-bezier(.2,.75,.2,1),border-radius .58s,box-shadow .58s;box-shadow:0 20px 75px #0004}
+#navDrawer{position:fixed!important;inset:0 0 0 auto!important;z-index:10050!important;width:min(410px,34vw)!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:clamp(24px,4vw,52px) clamp(20px,3vw,38px)!important;border:0!important;border-left:1px solid #ffffff20!important;border-radius:0!important;background:#090909!important;color:#f7f5f1!important;box-shadow:-24px 0 80px #0005!important;overflow-y:auto!important;display:flex!important;align-items:stretch!important;justify-content:flex-start!important;clip-path:inset(0 0 0 100%);visibility:hidden;pointer-events:none;transition:clip-path .52s cubic-bezier(.2,.75,.2,1),visibility .52s}
+#navDrawer[hidden]{display:flex!important}
+#navDrawer.is-visible{clip-path:inset(0 0 0 0);visibility:visible;pointer-events:auto}
+#navDrawer .iris-menu-layout{width:100%;min-height:100%;display:flex;flex-direction:column}
+#navDrawer .iris-menu-top{padding-bottom:18px}
+#navDrawer .iris-menu-content{display:flex;flex-direction:column;gap:0;flex:1;padding:22px 0}
+#navDrawer .iris-image-panel{display:none!important}
+#navDrawer .iris-menu-links{gap:clamp(5px,1.2vh,12px)}
+#navDrawer .iris-menu-links a{grid-template-columns:25px 1fr 18px!important;gap:10px;font-size:clamp(17px,1.8vw,22px)!important;letter-spacing:-.035em;line-height:1.2;padding:8px 0!important;border-bottom:1px solid #ffffff12!important}
+#navDrawer.is-visible .iris-menu-links a{transition-delay:calc(var(--menu-item-index,0)*48ms)}
+#navDrawer .iris-menu-links .iris-index{font-size:9px}
+#navDrawer .iris-menu-links a i{font-size:15px}
+#navDrawer .iris-menu-footer{margin-top:auto;gap:9px;padding-top:17px;font-size:11px}
+#navDrawer .iris-socials{margin:5px 0 0;display:flex;gap:14px}
+@media(max-width:760px){
+ body.menu-overlay-open> :not(#navDrawer){transform:translateX(-28vw) scale(.91);border-radius:20px}
+ #navDrawer{width:min(78vw,350px)!important;padding:25px 19px!important}
+ #navDrawer .iris-menu-content{padding:16px 0}
+ #navDrawer .iris-menu-links{gap:4px}
+ #navDrawer .iris-menu-links a{grid-template-columns:21px 1fr 16px!important;font-size:clamp(16px,4.5vw,20px)!important;padding:9px 0!important}
+ #navDrawer .iris-menu-footer{font-size:10px}
+ #navDrawer .iris-socials{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){body.menu-overlay-open> :not(#navDrawer),#navDrawer,#navDrawer .iris-menu-links a{transition:none!important;animation:none!important}}
