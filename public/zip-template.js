@@ -310,21 +310,23 @@ function renderAnnouncements(items) {
   window.addEventListener("resize", update, { passive: true });
   update();
 }
-async function loadProductionData() {
+async function loadWebsiteData() {
   try {
-    const response = await fetch("/api/preview-data", { cache: "no-store" });
-    if (!response.ok) throw new Error("Production data endpoint returned " + response.status);
-    const data = await response.json();
-    renderProjects(data.projects);
-    renderAnnouncements(data.announcements);
+    const endpoints = ["/api/public/projects", "/api/public/announcements", "/api/public/content"];
+    const responses = await Promise.all(endpoints.map(url => fetch(url, { cache: "no-store" })));
+    const failed = responses.find(response => !response.ok);
+    if (failed) throw new Error("Website data endpoint returned " + failed.status);
+    const [projects, announcements] = await Promise.all(responses.map(response => response.json()));
+    renderProjects(Array.isArray(projects.items) ? projects.items : []);
+    renderAnnouncements(Array.isArray(announcements.items) ? announcements.items : []);
   } catch (error) {
-    console.error("Could not load live production data:", error);
+    console.error("Could not load website data:", error);
     const root = document.getElementById("liveAnnouncements");
-    if (root) root.innerHTML = '<p class="live-empty">Taarifa za production hazijapatikana kwa sasa.</p>';
-    peekTrack.innerHTML = '<p class="live-empty">Miradi ya production haijapatikana kwa sasa.</p>';
+    if (root) root.innerHTML = '<p class="live-empty">Taarifa za website hazijapatikana kwa sasa.</p>';
+    peekTrack.innerHTML = '<p class="live-empty">Miradi haijapatikana kwa sasa.</p>';
   }
 }
-loadProductionData();
+loadWebsiteData();
 
 // Activate the Orbit 360 floating image motion only while Kazi Zetu is visible.
 const projectsSection = document.querySelector(".dark-showcase");
