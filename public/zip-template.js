@@ -303,6 +303,18 @@ async function loadProductionData() {
 }
 loadProductionData();
 
+// Start the 3D announcement image orbit only while the announcement section is in view.
+const announcementSection = document.getElementById("matangazo");
+if (announcementSection && "IntersectionObserver" in window) {
+  const announcementMotionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      announcementSection.classList.toggle("announcements-in-view", entry.isIntersecting);
+    });
+  }, { threshold: 0.22 });
+  announcementMotionObserver.observe(announcementSection);
+}
+
+
 // Modal Logic
 const modal = document.getElementById("contactModal");
 const formStatus = document.getElementById("formStatus");
