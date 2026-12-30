@@ -1,9 +1,9 @@
 // Focus-slice inspired service gallery: images appear only after a service is selected.
 const services = [
-  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development" },
-  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation" },
-  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products" },
-  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Kompyuta yenye mwonekano wa utengenezaji wa tovuti" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Mfumo wa AI na automation" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Bidhaa na majukwaa ya kidijitali" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Ubunifu wa picha na utambulisho wa chapa" }
 ];
 let selectedServiceIndex = -1;
 const focusServiceList = document.getElementById("focusServiceList");
@@ -20,6 +20,18 @@ function renderScrollService(index) {
   });
   document.getElementById("serviceDetailTitle").textContent = service.title;
   document.getElementById("serviceDetailDescription").textContent = service.longDesc;
+  const detailImage = document.getElementById("serviceDetailImg");
+  if (detailImage) {
+    detailImage.classList.remove("focus-image-visible");
+    detailImage.src = service.img;
+    detailImage.alt = service.alt || service.title;
+    detailImage.onload = () => detailImage.classList.add("focus-image-visible");
+    detailImage.onerror = () => {
+      detailImage.src = "/jumaa-said-hero.jpg";
+      detailImage.alt = service.title;
+      detailImage.classList.add("focus-image-visible");
+    };
+  }
   focusServiceDetail.hidden = false;
   focusServiceDetail.setAttribute("aria-label", service.title);
 }
@@ -41,6 +53,10 @@ services.forEach((service, index) => {
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "↗";
   item.append(number, title, tags, arrow);
+  item.addEventListener("click", () => {
+    renderScrollService(index);
+    focusServiceDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   focusServiceList.appendChild(item);
 });
 let serviceScrollTicking = false;
@@ -60,6 +76,14 @@ function requestServiceScrollUpdate() {
 }
 window.addEventListener("scroll", requestServiceScrollUpdate, { passive: true });
 window.addEventListener("resize", requestServiceScrollUpdate);
+document.getElementById("svcPrev")?.addEventListener("click", () => {
+  const next = (Math.max(0, selectedServiceIndex) - 1 + services.length) % services.length;
+  renderScrollService(next);
+});
+document.getElementById("svcNext")?.addEventListener("click", () => {
+  const next = (Math.max(-1, selectedServiceIndex) + 1) % services.length;
+  renderScrollService(next);
+});
 requestServiceScrollUpdate();
 document.getElementById("serviceDetailCta").addEventListener("click", () => {
   if (selectedServiceIndex < 0) return;
@@ -265,6 +289,41 @@ function renderAnnouncements(items) {
 
   viewport.appendChild(track);
   root.appendChild(viewport);
+}
+
+async function loadWebsiteData() {
+  const load = async (url) => {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error(url + " returned " + response.status);
+    return response.json();
+  };
+  const [projects, announcements, content] = await Promise.allSettled([
+    load("/api/public/projects"),
+    load("/api/public/announcements"),
+    load("/api/public/content")
+  ]);
+  if (projects.status === "fulfilled") renderProjects(Array.isArray(projects.value.items) ? projects.value.items : []);
+  else {
+    console.error("Could not load public projects:", projects.reason);
+    renderProjects([]);
+  }
+  if (announcements.status === "fulfilled") renderAnnouncements(Array.isArray(announcements.value.items) ? announcements.value.items : []);
+  else {
+    console.error("Could not load public announcements:", announcements.reason);
+    renderAnnouncements([]);
+  }
+  if (content.status === "fulfilled") renderManagedContent(Array.isArray(content.value.items) ? content.value.items : []);
+  else console.error("Could not load managed public content:", content.reason);
+}
+loadWebsiteData();
+
+// Keep the existing scroll-driven motion active only while its section is visible.
+const announcementSection = document.getElementById("matangazo");
+if (announcementSection && "IntersectionObserver" in window) {
+  const announcementMotionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => announcementSection.classList.toggle("announcements-in-view", entry.isIntersecting));
+  }, { threshold: 0.22 });
+  announcementMotionObserver.observe(announcementSection);
 }
 
 function openModal(pkg = "") { const serviceSelect = document.getElementById("productionService"); if (serviceSelect) { const match = Array.from(serviceSelect.options).find(o => o.textContent === pkg || (pkg.includes("AI") && o.textContent.includes("AI")) || (pkg.includes("Picha") && o.textContent.includes("Picha")) || (pkg.includes("Bidhaa") && o.textContent.includes("Bidhaa")) || (pkg.includes("Tovuti") && o.textContent.includes("Tovuti"))); serviceSelect.value = match ? match.value : ""; } formStatus.textContent = ""; modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
