@@ -1,9 +1,9 @@
 // Services Carousel (Huduma Zetu)
 const services = [
-  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", desc: "Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.", badge: "Digital Solutions", img: "/jumaa-said-hero.jpg" },
-  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", desc: "Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.", badge: "AI Powered", img: "/ai-automation.svg" },
-  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", desc: "Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.", badge: "Digital Growth", img: "/canva-logo.svg" },
-  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", desc: "Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.", badge: "Creative Studio", img: "/jumaa-said-hero.jpg" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", desc: "Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Laptop na skrini yenye msimbo wa kutengeneza tovuti" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", desc: "Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Dashibodi ya AI automation na miundombinu ya seva" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", desc: "Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Mfumo wa biashara ya mtandaoni kwenye kompyuta na vifaa vya mkononi" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", desc: "Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Wabunifu wakipanga rangi na michoro ya utambulisho wa chapa" }
 ];
 let svcIndex = 0;
 function renderService() {
@@ -14,6 +14,7 @@ function renderService() {
   document.getElementById("svcBadge").textContent = s.badge;
   const img = document.getElementById("svcImg");
   img.src = s.img;
+  img.alt = s.alt;
   img.onerror = () => { img.src = "https://placehold.co/700x520/111111/94F500?text=" + encodeURIComponent(s.title); };
 }
 document.getElementById("svcPrev").addEventListener("click", () => { svcIndex = (svcIndex - 1 + services.length) % services.length; renderService(); });
@@ -144,4 +145,25 @@ document.getElementById("contactForm").addEventListener("submit", e => {
   e.preventDefault();
   formStatus.textContent = "Asante! Ujumbe wako umepokelewa. Tutawasiliana nawe hivi punde.";
   setTimeout(closeModal, 1600);
+});
+
+const menuToggle = document.getElementById("menuToggleBtn");
+const menuDrawer = document.getElementById("navDrawer");
+menuToggle?.addEventListener("click", () => {
+  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-expanded", String(!isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Fungua menyu" : "Funga menyu");
+  menuDrawer.hidden = isOpen;
+});
+menuDrawer?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+  menuDrawer.hidden = true;
+  menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.setAttribute("aria-label", "Fungua menyu");
+}));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuDrawer && !menuDrawer.hidden) {
+    menuDrawer.hidden = true;
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Fungua menyu");
+  }
 });
