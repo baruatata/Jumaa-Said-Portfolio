@@ -1,6 +1,6 @@
 /* Mafunzo hutumia mfumo uleule wa rangi, font na mwonekano wa tovuti kuu. */
 .training-page{
-  --bg:#FFFFFF;--surface:#F5F5F5;--surface-alt:#EEEEEE;--text:#0A0A0A;
+  --bg:#F4F4F2;--surface:#FFFFFF;--surface-alt:#EEEEEE;--text:#0A0A0A;
   --muted:#525252;--border:#E5E5E5;--accent:#DC2626;--accent-dark:#B91C1C;--pill:#0A0A0A;
   min-height:100vh;background:var(--bg);color:var(--text);
   font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;
@@ -11,15 +11,15 @@ body.dark .training-page{--bg:#0A0A0A;--surface:#141414;--surface-alt:#1A1A1A;--
 .training-page button,.training-page input,.training-page textarea,.training-page select{font:inherit}
 .training-site-header{position:fixed;top:14px;left:0;right:0;z-index:1000;display:block;height:auto;min-height:0;padding:0 16px;background:transparent;border:0;box-shadow:none;pointer-events:none}
 .training-header-container{max-width:920px;margin:0 auto;position:relative;pointer-events:auto}
-.training-header-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:999px;background:#0A0A0A;border:1px solid #262626;box-shadow:0 20px 35px #0003}
+.training-header-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(17,17,17,.08);box-shadow:0 10px 30px rgba(0,0,0,.06)}
 .training-brand{display:flex;align-items:center;flex-shrink:0;min-width:0;text-decoration:none}
-.training-wordmark{color:#fff;font-size:15px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
+.training-wordmark{color:#111;font-size:15px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
 .training-wordmark b{color:#DC2626}
 .training-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.training-header-icon,.training-header-menu{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
-.training-header-icon{background:transparent;border:1px solid #ffffff40}
+.training-header-icon,.training-header-menu{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
+.training-header-icon{background:#111;border:1px solid #111}
 .training-header-menu{background:#DC2626;border:1px solid #DC2626}
-.training-header-icon:hover{border-color:#DC2626;background:#DC262633}
+.training-header-icon:hover{border-color:#DC2626;background:#DC2626}
 .training-header-menu:hover{background:#B91C1C;border-color:#B91C1C}
 .training-header-icon svg,.training-header-menu svg{width:20px;height:20px;pointer-events:none}
 .training-nav-drawer{position:absolute;left:0;right:0;top:calc(100% + 10px);z-index:999;padding:16px;border-radius:24px;background:#0A0A0A;border:1px solid #262626;box-shadow:0 20px 35px #0005;color:#fff}
@@ -80,7 +80,7 @@ body.dark .training-card{box-shadow:0 8px 24px #0003}
  .training-header-pill{padding:7px 10px}
  .training-wordmark{font-size:14px}
  .training-header-actions{gap:7px}
- .training-header-icon,.training-header-menu{width:40px;height:40px;min-width:40px;min-height:40px}
+ .training-header-icon,.training-header-menu{width:42px;height:42px;min-width:42px;min-height:42px}
  .training-wrap{padding-top:88px}
  .training-intro{padding:20px 0 24px}
  .training-title{font-size:clamp(33px,9vw,42px);letter-spacing:-.04em}
