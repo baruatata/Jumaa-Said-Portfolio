@@ -61,3 +61,13 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
 .modal-box { width: min(460px, 100%); background: #FFF; border-radius: 28px; padding: 28px; position: relative; } .modal-close { position: absolute; top: 18px; right: 18px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #FFF; font-size: 1.2rem; cursor: pointer; }
 .modal-box h3 { font-size: 1.45rem; font-weight: 800; margin-bottom: 16px; } #contactForm { display: grid; gap: 12px; } #contactForm label { display: grid; gap: 6px; font-size: 0.84rem; font-weight: 700; } #contactForm input, #contactForm textarea { font: inherit; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(17,17,17,0.16); } .form-status { font-size: 0.86rem; font-weight: 700; color: #15803d; min-height: 18px; }
 @media (max-width: 900px) { .nav-links { display: none; } .service-card, .community-grid, .pricing-grid, .black-cta { grid-template-columns: 1fr; } .dark-showcase { margin: 16px 0; border-radius: 28px; } }
+
+/* Live production content in the ZIP preview */
+.live-announcements-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.live-announcement-card{overflow:hidden;border:1px solid var(--border);border-radius:24px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.05)}
+.live-announcement-card img{width:100%;height:190px;object-fit:cover;background:#111}
+.live-announcement-card>div{padding:18px 20px 22px}
+.live-announcement-card h3{font-size:1.05rem;font-weight:800;line-height:1.3}
+.live-announcement-card p{margin-top:8px;color:var(--muted);font-size:.9rem;line-height:1.6}
+.live-empty{grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:18px}
+@media(max-width:620px){.live-announcement-card img{height:165px}.live-announcements-grid{grid-template-columns:1fr}}
