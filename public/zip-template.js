@@ -178,6 +178,7 @@ function renderAnnouncements(items) {
   prev.addEventListener("click",()=>{announcementIndex=Math.max(0,announcementIndex-1);update();});
   next.addEventListener("click",()=>{announcementIndex=Math.min(announcementItems.length-1,announcementIndex+1);update();});
   update();
+  window.addEventListener("resize",update,{passive:true});
 }
 async function loadProductionData() {
   try {
