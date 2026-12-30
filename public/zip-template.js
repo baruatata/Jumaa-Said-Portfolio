@@ -1,9 +1,9 @@
 // Focus-slice inspired service gallery: images appear only after a service is selected.
 const services = [
-  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Laptop na skrini yenye msimbo wa kutengeneza tovuti" },
-  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Dashibodi ya AI automation na miundombinu ya seva" },
-  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Mfumo wa biashara ya mtandaoni kwenye kompyuta na vifaa vya mkononi" },
-  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Ubunifu wa picha na utambulisho wa chapa" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design" }
 ];
 let selectedServiceIndex = -1;
 const focusServiceList = document.getElementById("focusServiceList");
@@ -20,12 +20,6 @@ function renderScrollService(index) {
   });
   document.getElementById("serviceDetailTitle").textContent = service.title;
   document.getElementById("serviceDetailDescription").textContent = service.longDesc;
-  const image = document.getElementById("serviceDetailImg");
-  image.classList.remove("focus-image-visible");
-  image.src = service.img;
-  image.alt = service.alt;
-  image.onerror = () => { image.onerror = null; image.src = "https://placehold.co/900x600/111111/FF6A00?text=" + encodeURIComponent(service.title); };
-  requestAnimationFrame(() => image.classList.add("focus-image-visible"));
   focusServiceDetail.hidden = false;
   focusServiceDetail.setAttribute("aria-label", service.title);
 }
@@ -150,30 +144,40 @@ document.getElementById("peekNext").addEventListener("click", () => {
   peekIndex = (peekIndex + 1) % brands.length;
   updatePeek();
 });
+let announcementItems = [];
+let announcementIndex = 0;
 function renderAnnouncements(items) {
   const root = document.getElementById("liveAnnouncements");
   if (!root) return;
+  announcementItems = Array.isArray(items) ? items : [];
+  announcementIndex = 0;
   root.innerHTML = "";
-  if (!items || !items.length) {
-    root.innerHTML = '<p class="live-empty">Hakuna tangazo jipya kwa sasa.</p>';
-    return;
-  }
-  items.forEach(item => {
-    const card = document.createElement("article");
-    card.className = "live-announcement-card";
-    const img = document.createElement("img");
-    img.src = item.image_url || "/jumaa-said-hero.jpg";
-    img.alt = item.title || "Tangazo la Lumbwa Digital";
-    img.loading = "lazy";
-    const copy = document.createElement("div");
-    const title = document.createElement("h3");
-    title.textContent = item.title || "Tangazo";
-    const body = document.createElement("p");
-    body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
-    copy.append(title, body);
-    card.append(img, copy);
-    root.appendChild(card);
+  if (!announcementItems.length) { root.innerHTML = '<p class="live-empty">Hakuna tangazo jipya kwa sasa.</p>'; return; }
+  const viewport = document.createElement("div"); viewport.className = "announcement-carousel-viewport";
+  const track = document.createElement("div"); track.className = "announcement-carousel-track";
+  announcementItems.forEach((item,index) => {
+    const card = document.createElement("article"); card.className = "live-announcement-card";
+    const img = document.createElement("img"); img.src = item.image_url || "/jumaa-said-hero.jpg"; img.alt = item.title || "Tangazo la Lumbwa Digital"; img.loading = "lazy";
+    const copy = document.createElement("div"); copy.className = "announcement-copy";
+    const title = document.createElement("h3"); title.textContent = item.title || "Tangazo";
+    const body = document.createElement("p"); body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
+    copy.append(title,body); card.append(img,copy); track.appendChild(card);
   });
+  viewport.appendChild(track);
+  const controls = document.createElement("div"); controls.className = "announcement-carousel-controls";
+  const prev = document.createElement("button"); prev.type="button"; prev.className="announcement-arrow"; prev.textContent="←"; prev.setAttribute("aria-label","Tangazo lililopita");
+  const count = document.createElement("span"); count.className="announcement-count";
+  const next = document.createElement("button"); next.type="button"; next.className="announcement-arrow"; next.textContent="→"; next.setAttribute("aria-label","Tangazo linalofuata");
+  controls.append(prev,count,next); root.append(viewport,controls);
+  function update(){
+    Array.from(track.children).forEach((card,i)=>{ card.classList.toggle("is-centered",i===announcementIndex); card.classList.toggle("is-neighbor",Math.abs(i-announcementIndex)===1); card.setAttribute("aria-hidden",String(Math.abs(i-announcementIndex)>1)); });
+    track.style.transform = "translateX(calc(50% - " + ((announcementIndex + .5) * 100) + "%))";
+    count.textContent=String(announcementIndex+1).padStart(2,"0")+" / "+String(announcementItems.length).padStart(2,"0");
+    prev.disabled=announcementIndex===0; next.disabled=announcementIndex===announcementItems.length-1;
+  }
+  prev.addEventListener("click",()=>{announcementIndex=Math.max(0,announcementIndex-1);update();});
+  next.addEventListener("click",()=>{announcementIndex=Math.min(announcementItems.length-1,announcementIndex+1);update();});
+  update();
 }
 async function loadProductionData() {
   try {
@@ -239,3 +243,12 @@ document.addEventListener("keydown", event => {
     menuToggle?.setAttribute("aria-label", "Fungua menyu");
   }
 });
+
+
+(function setupScrollReveal(){
+ const targets=document.querySelectorAll("main section:not(#huduma) .section-head, main section:not(#huduma) .container > :not(.section-head), .price-card, .community-copy, .black-cta, .founder-quote");
+ targets.forEach((el,i)=>{el.classList.add("scroll-reveal");el.style.setProperty("--reveal-delay",((i%4)*85)+"ms");});
+ if(!("IntersectionObserver" in window)){targets.forEach(el=>el.classList.add("is-visible"));return;}
+ const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}});},{threshold:.12,rootMargin:"0px 0px -5% 0px"});
+ targets.forEach(el=>observer.observe(el));
+})();
