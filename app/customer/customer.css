@@ -133,3 +133,26 @@
  .customer-wheel-stage{width:min(min(66vh,440px),calc(100vw - 14px));max-height:calc(100dvh - 86px)}
  .customer-wheel-links a{transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(-min(27vh,150px)) rotate(var(--wheel-counter-angle,0deg))!important}
 }
+
+
+/* Iris fullscreen menu on the customer portal. */
+.customer-header{position:sticky;top:0;z-index:10030}
+.customer-menu-toggle{position:relative;z-index:10032}
+.iris-customer-menu{position:fixed;inset:0;z-index:10020;display:block!important;padding:clamp(86px,10vh,118px) clamp(22px,7vw,104px) 28px!important;background:#090909!important;color:#f7f5f1;overflow-y:auto;clip-path:circle(0 at calc(100% - 42px) 34px);animation:irisCustomerOpen .68s cubic-bezier(.76,0,.24,1) both}
+@keyframes irisCustomerOpen{to{clip-path:circle(150% at calc(100% - 42px) 34px)}}
+.iris-customer-layout{width:min(100%,1440px);min-height:100%;margin:0 auto;display:flex;flex-direction:column}
+.iris-customer-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #ffffff29;color:#999;font-size:10px;letter-spacing:.18em}
+.iris-customer-wordmark{font-size:16px;font-weight:900;letter-spacing:-.06em;color:#fff}.iris-customer-wordmark span{color:#ff6a00}
+.iris-customer-content{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.8fr);gap:clamp(24px,7vw,110px);align-items:center;flex:1;padding:30px 0}
+.iris-customer-links{display:flex;flex-direction:column;gap:clamp(2px,.65vh,9px)}
+.iris-customer-links a{display:grid;grid-template-columns:42px 1fr 30px;gap:12px;align-items:center;padding:2px 0;color:#f7f5f1;text-decoration:none;font-size:clamp(1.8rem,4.4vw,4.3rem);font-weight:800;line-height:1.08;letter-spacing:-.065em;animation:irisCustomerLink .48s both;animation-delay:calc(var(--n,0)*55ms)}
+.iris-customer-links a:nth-child(2){--n:1}.iris-customer-links a:nth-child(3){--n:2}.iris-customer-links a:nth-child(4){--n:3}.iris-customer-links a:nth-child(5){--n:4}.iris-customer-links a:nth-child(6){--n:5}.iris-customer-links a:nth-child(7){--n:6}.iris-customer-links a:nth-child(8){--n:7}
+@keyframes irisCustomerLink{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.iris-customer-links a:hover{color:#ff6a00}.iris-customer-links b{font-size:11px;color:#858585}.iris-customer-links i{font-style:normal;color:#ff6a00;opacity:0}.iris-customer-links a:hover i{opacity:1}
+.iris-customer-image>div{height:clamp(270px,48vh,540px);position:relative;overflow:hidden;border-radius:5px 100px 5px 5px;background:#171717}
+.iris-customer-image img{width:100%;height:100%;object-fit:cover;opacity:.84;transition:opacity .3s,transform .6s}
+.iris-customer-image span{position:absolute;bottom:14px;left:16px;color:#fff;font-size:10px;letter-spacing:.15em;text-shadow:0 2px 8px #000}
+.iris-customer-footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #ffffff29;color:#999;font-size:12px}
+.iris-customer-footer>span{color:#fff;font-weight:700}.iris-customer-footer>a,.iris-customer-footer div a{color:#ff8a38;text-decoration:none}.iris-customer-footer div{display:flex;gap:16px;margin-left:auto}
+@media(max-width:760px){.iris-customer-menu{padding:88px 22px 24px!important}.iris-customer-content{grid-template-columns:1fr;gap:20px;padding:18px 0}.iris-customer-image{order:-1}.iris-customer-image>div{height:clamp(150px,24vh,220px);border-radius:4px 55px 4px 4px}.iris-customer-links{gap:7px}.iris-customer-links a{grid-template-columns:28px 1fr 22px;font-size:clamp(1.65rem,7.4vw,2.8rem)}.iris-customer-links b{font-size:9px}.iris-customer-footer{gap:10px;font-size:10px}.iris-customer-footer div{width:100%;margin:3px 0 0}}
+@media(prefers-reduced-motion:reduce){.iris-customer-menu,.iris-customer-links a{animation:none!important}}
