@@ -129,7 +129,34 @@ function renderProjects(items) {
   });
   peekIndex = 0;
   updatePeek();
+  setupBusinessImageScrollAnimation();
 }
+let businessScrollDirection = "down";
+let businessLastScrollY = window.scrollY;
+let businessImageObserver = null;
+function setupBusinessImageScrollAnimation() {
+  if (!("IntersectionObserver" in window)) return;
+  if (businessImageObserver) businessImageObserver.disconnect();
+  businessImageObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && businessScrollDirection === "up") {
+        entry.target.classList.remove("image-open");
+        void entry.target.offsetWidth;
+        entry.target.classList.add("image-open");
+      } else if (!entry.isIntersecting && businessScrollDirection === "down") {
+        entry.target.classList.remove("image-open");
+      }
+    });
+  }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
+  peekTrack.querySelectorAll(".peek-card").forEach(card => businessImageObserver.observe(card));
+}
+window.addEventListener("scroll", () => {
+  const currentY = window.scrollY;
+  if (Math.abs(currentY - businessLastScrollY) > 2) {
+    businessScrollDirection = currentY < businessLastScrollY ? "up" : "down";
+    businessLastScrollY = currentY;
+  }
+}, { passive: true });
 document.getElementById("peekPrev").addEventListener("click", () => {
   if (!brands.length) return;
   peekIndex = (peekIndex - 1 + brands.length) % brands.length;
