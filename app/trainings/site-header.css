@@ -1,0 +1,46 @@
+/* Shared Lumbwa Digital header and the same right-side Inset Menu used by the main ZIP website. */
+.zip-site-header{position:sticky;top:14px;z-index:10030;width:min(1140px,92%);margin:14px auto 0}
+.zip-header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 14px 10px 22px;border:1px solid rgba(17,17,17,.08);border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.zip-brand{display:flex;align-items:center;gap:5px;color:#111;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.055em;white-space:nowrap}
+.zip-brand b{color:#ff6a00}
+.zip-header-actions{display:flex;align-items:center;gap:10px}
+.zip-account-link,.zip-menu-toggle{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer}
+.zip-account-link{background:#111;color:#fff;border:1px solid rgba(17,17,17,.12)}
+.zip-account-link svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zip-menu-toggle{background:#dc2626;color:#fff;transition:background .2s,transform .2s}
+.zip-menu-toggle:hover{background:#b91c1c;transform:scale(.97)}
+.zip-menu-toggle svg,.zip-menu-close svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.zip-menu-backdrop{position:fixed;inset:0;z-index:10040;background:transparent}
+.zip-nav-drawer{position:absolute;top:0;right:0;width:min(410px,34vw);height:100dvh;min-height:100vh;display:flex;flex-direction:column;padding:clamp(24px,4vw,48px) clamp(20px,3vw,38px);overflow-y:auto;background:#090909;color:#f7f5f1;border-left:1px solid #ffffff20;box-shadow:-24px 0 80px #0005;transform:translateX(101%);transition:transform .52s cubic-bezier(.2,.75,.2,1)}
+.zip-menu-backdrop .zip-nav-drawer{transform:translateX(0)}
+.zip-menu-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid #ffffff26}
+.zip-menu-wordmark{font-size:14px;font-weight:900;letter-spacing:-.05em;color:#fff}
+.zip-menu-wordmark b{color:#ff6a00}
+.zip-menu-close{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid #ffffff2b;border-radius:50%;background:#ffffff0b;color:#fff;cursor:pointer}
+.zip-menu-links{display:flex;flex-direction:column;gap:clamp(5px,1.2vh,12px);margin:auto 0;padding:22px 0}
+.zip-menu-links a{display:grid;grid-template-columns:25px 1fr 18px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff12;color:#f7f5f1;text-decoration:none;opacity:0;transform:translateY(16px);animation:zipMenuLink .42s ease forwards;animation-delay:calc(var(--zip-index,0)*48ms)}
+.zip-menu-links a:nth-child(1){--zip-index:0}.zip-menu-links a:nth-child(2){--zip-index:1}.zip-menu-links a:nth-child(3){--zip-index:2}.zip-menu-links a:nth-child(4){--zip-index:3}.zip-menu-links a:nth-child(5){--zip-index:4}.zip-menu-links a:nth-child(6){--zip-index:5}.zip-menu-links a:nth-child(7){--zip-index:6}.zip-menu-links a:nth-child(8){--zip-index:7}
+.zip-menu-links a span{font-size:10px;letter-spacing:.1em;color:#858585;font-weight:700}
+.zip-menu-links a strong{font-size:clamp(17px,1.8vw,22px);font-weight:750;letter-spacing:-.035em;line-height:1.2}
+.zip-menu-links a i{font-size:15px;font-style:normal;color:#ff6a00;opacity:0;transition:opacity .2s}
+.zip-menu-links a:hover,.zip-menu-links a:focus-visible{color:#ff7a1a}
+.zip-menu-links a:hover i,.zip-menu-links a:focus-visible i{opacity:1}
+.zip-menu-footer{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding-top:17px;border-top:1px solid #ffffff26;color:#aaa;font-size:11px}
+.zip-menu-footer strong{color:#fff;font-weight:700}
+.zip-menu-footer a{color:#ff8a38;text-decoration:none}
+@keyframes zipMenuLink{to{opacity:1;transform:translateY(0)}}
+body.zip-menu-open{overflow:hidden}
+body.zip-menu-open .training-page,body.zip-menu-open .customer-shell{position:relative;z-index:10030;transform:translateX(-12vw) scale(.9);transform-origin:center center;border-radius:24px;box-shadow:0 18px 60px #0004;transition:transform .55s cubic-bezier(.2,.75,.2,1),border-radius .55s,box-shadow .55s}
+@media(max-width:760px){
+ .zip-site-header{top:12px;width:calc(100% - 24px);margin-top:12px}
+ .zip-header-inner{padding:7px 9px 7px 17px}
+ .zip-brand{font-size:17px}
+ .zip-header-actions{gap:8px}
+ .zip-account-link,.zip-menu-toggle{width:40px;height:40px;flex-basis:40px}
+ .zip-nav-drawer{width:min(78vw,350px);padding:25px 19px}
+ .zip-menu-links{gap:4px}
+ .zip-menu-links a{grid-template-columns:21px 1fr 16px;padding:10px 0}
+ .zip-menu-links a strong{font-size:clamp(16px,4.5vw,20px)}
+ body.zip-menu-open .training-page,body.zip-menu-open .customer-shell{transform:translateX(-28vw) scale(.91);border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){.zip-menu-links a,.zip-nav-drawer,body.zip-menu-open .training-page,body.zip-menu-open .customer-shell{animation:none!important;transition:none!important}}
