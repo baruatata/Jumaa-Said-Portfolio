@@ -1,37 +1,60 @@
-// Services Carousel (Huduma Zetu)
+// Focus-slice inspired service gallery: images appear only after a service is selected.
 const services = [
-  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Laptop na skrini yenye msimbo wa kutengeneza tovuti" },
-  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Dashibodi ya AI automation na miundombinu ya seva" },
-  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Mfumo wa biashara ya mtandaoni kwenye kompyuta na vifaa vya mkononi" },
-  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Wabunifu wakipanga rangi na michoro ya utambulisho wa chapa" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tovuti na mifumo ya biashara inayojengwa kulingana na mahitaji yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Laptop na skrini yenye msimbo wa kutengeneza tovuti" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "AI na automation zinazorahisisha kazi na huduma kwa wateja.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Dashibodi ya AI automation na miundombinu ya seva" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Majukwaa, maduka ya mtandaoni na bidhaa za kidijitali.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Mfumo wa biashara ya mtandaoni kwenye kompyuta na vifaa vya mkononi" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Utambulisho wa chapa, matangazo na michoro ya biashara.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Ubunifu wa picha na utambulisho wa chapa" }
 ];
-let svcIndex = 0;
-function renderService() {
-  const s = services[svcIndex];
-  document.getElementById("svcTags").innerHTML = s.tags.map(t => `<span>${t}</span>`).join("");
-  document.getElementById("svcTitle").textContent = s.title;
-  document.getElementById("svcDesc").textContent = s.desc;
-  document.getElementById("svcBadge").textContent = s.badge;
-  const img = document.getElementById("svcImg");
-  img.src = s.img;
-  img.alt = s.alt;
-  img.onerror = () => { img.src = "https://placehold.co/700x520/111111/94F500?text=" + encodeURIComponent(s.title); };
+let selectedServiceIndex = -1;
+const focusServiceList = document.getElementById("focusServiceList");
+const focusServiceDetail = document.getElementById("focusServiceDetail");
+function chooseService(index) {
+  selectedServiceIndex = index;
+  const service = services[index];
+  focusServiceList.querySelectorAll(".focus-service-item").forEach((item, i) => item.setAttribute("aria-expanded", String(i === index)));
+  document.getElementById("serviceDetailTitle").textContent = service.title;
+  document.getElementById("serviceDetailDescription").textContent = service.longDesc;
+  const image = document.getElementById("serviceDetailImg");
+  image.src = service.img;
+  image.alt = service.alt;
+  image.onerror = () => { image.onerror = null; image.src = "https://placehold.co/900x600/111111/FF6A00?text=" + encodeURIComponent(service.title); };
+  focusServiceDetail.hidden = false;
+  focusServiceDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
-document.getElementById("svcPrev").addEventListener("click", () => { svcIndex = (svcIndex - 1 + services.length) % services.length; renderService(); });
-document.getElementById("svcNext").addEventListener("click", () => { svcIndex = (svcIndex + 1) % services.length; renderService(); });
-document.getElementById("svcCta").addEventListener("click", () => {
-  const s = services[svcIndex], panel = document.getElementById("serviceDetailPanel");
-  document.getElementById("serviceDetailTitle").textContent = s.title;
-  document.getElementById("serviceDetailDescription").textContent = s.longDesc;
-  const detailImg = document.getElementById("serviceDetailImg"); detailImg.src = s.img; detailImg.alt = s.alt;
-  panel.hidden = false; panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  document.getElementById("serviceDetailCta").onclick = () => {
-    openModal(s.title);
-    const option = Array.from(document.getElementById("productionService").options).find(o => o.textContent.toLowerCase().includes(s.title.toLowerCase().split(" ")[0]) || (s.title.includes("AI") && o.textContent.includes("AI")) || (s.title.includes("Picha") && o.textContent.includes("Picha")) || (s.title.includes("Bidhaa") && o.textContent.includes("Bidhaa")));
-    if (option) document.getElementById("productionService").value = option.value || option.textContent;
-  };
+services.forEach((service, index) => {
+  const item = document.createElement("button");
+  item.type = "button";
+  item.className = "focus-service-item";
+  item.setAttribute("aria-expanded", "false");
+  const number = document.createElement("span");
+  number.className = "focus-service-number";
+  number.textContent = "0" + (index + 1);
+  const title = document.createElement("strong");
+  title.textContent = service.title;
+  const tags = document.createElement("span");
+  tags.className = "focus-service-tags";
+  tags.textContent = service.tags.join(" · ");
+  const arrow = document.createElement("span");
+  arrow.className = "focus-service-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  item.append(number, title, tags, arrow);
+  item.addEventListener("click", () => chooseService(index));
+  focusServiceList.appendChild(item);
 });
-renderService();
+document.getElementById("serviceDetailCta").addEventListener("click", () => {
+  if (selectedServiceIndex < 0) return;
+  const service = services[selectedServiceIndex];
+  openModal(service.title);
+  const select = document.getElementById("productionService");
+  const match = Array.from(select.options).find(option =>
+    (service.title.includes("AI") && option.textContent.includes("AI")) ||
+    (service.title.includes("Picha") && option.textContent.includes("Picha")) ||
+    (service.title.includes("Bidhaa") && option.textContent.includes("Bidhaa")) ||
+    (service.title.includes("Tovuti") && option.textContent.includes("Tovuti"))
+  );
+  if (match) select.value = match.value || match.textContent;
+});
 
 // Dark 3D Peek Carousel (Biashara Tunazofanya Nazo Kazi)
 let brands = [];
