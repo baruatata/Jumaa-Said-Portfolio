@@ -171,7 +171,7 @@ function renderAnnouncements(items) {
   controls.append(prev,count,next); root.append(viewport,controls);
   function update(){
     Array.from(track.children).forEach((card,i)=>{ card.classList.toggle("is-centered",i===announcementIndex); card.classList.toggle("is-neighbor",Math.abs(i-announcementIndex)===1); card.setAttribute("aria-hidden",String(Math.abs(i-announcementIndex)>1)); });
-    track.style.transform = "translateX(calc(50% - " + ((announcementIndex + .5) * 100) + "%))";
+    const firstCard=track.children[0]; const gap=parseFloat(getComputedStyle(track).gap)||0; const cardWidth=firstCard?firstCard.getBoundingClientRect().width:0; track.style.transform="translateX("+(root.clientWidth/2-cardWidth/2-announcementIndex*(cardWidth+gap))+"px)";
     count.textContent=String(announcementIndex+1).padStart(2,"0")+" / "+String(announcementItems.length).padStart(2,"0");
     prev.disabled=announcementIndex===0; next.disabled=announcementIndex===announcementItems.length-1;
   }
