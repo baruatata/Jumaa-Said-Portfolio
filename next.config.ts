@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/", destination: "/template.html" }
+        { source: "/", destination: "/zip-preview.html" }
       ]
     };
   },
