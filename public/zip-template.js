@@ -221,6 +221,33 @@ function renderManagedContent(items) {
     if (contact.body && footer) footer.textContent = contact.body;
   }
 }
+function openAnnouncementImage(src, alt) {
+  let lightbox = document.getElementById("announcementImageLightbox");
+  if (!lightbox) {
+    lightbox = document.createElement("div");
+    lightbox.id = "announcementImageLightbox";
+    lightbox.className = "announcement-image-lightbox";
+    lightbox.setAttribute("role", "dialog");
+    lightbox.setAttribute("aria-modal", "true");
+    lightbox.setAttribute("aria-label", "Picha ya tangazo");
+    lightbox.innerHTML = '<button type="button" class="announcement-lightbox-close" aria-label="Funga picha">×</button><img alt="">';
+    document.body.appendChild(lightbox);
+    lightbox.addEventListener("click", event => {
+      if (event.target === lightbox || event.target.closest(".announcement-lightbox-close")) {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("announcement-lightbox-open");
+      }
+    });
+  }
+  const image = lightbox.querySelector("img");
+  image.src = src;
+  image.alt = alt || "Picha ya tangazo";
+  lightbox.setAttribute("aria-hidden", "false");
+  lightbox.classList.add("is-open");
+  document.body.classList.add("announcement-lightbox-open");
+}
+
 function renderAnnouncements(items) {
   const root = document.getElementById("liveAnnouncements");
   if (!root) return;
@@ -245,22 +272,27 @@ function renderAnnouncements(items) {
 
     const media = document.createElement("div");
     media.className = "announcement-media";
+    const imageButton = document.createElement("button");
+    imageButton.type = "button";
+    imageButton.className = "announcement-image-open";
+    imageButton.setAttribute("aria-label", "Fungua picha ya tangazo");
     const img = document.createElement("img");
     img.src = item.image_url || "/jumaa-said-hero.jpg";
     img.alt = item.title || "Tangazo la Lumbwa Digital";
     img.loading = "lazy";
-    media.appendChild(img);
+    imageButton.appendChild(img);
+    media.appendChild(imageButton);
 
     const copy = document.createElement("div");
     copy.className = "announcement-copy";
     const eyebrow = document.createElement("span");
     eyebrow.className = "announcement-eyebrow";
     eyebrow.textContent = item.category || "LUMBWA DIGITAL";
-    const title = document.createElement("h3");
-    title.textContent = item.title || "Tangazo";
     const body = document.createElement("p");
     body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
-    copy.append(eyebrow, title, body);
+    copy.append(eyebrow, body);
+
+    imageButton.addEventListener("click", () => openAnnouncementImage(img.src, img.alt));
 
     const href = typeof item.link_url === "string" ? item.link_url : (typeof item.url === "string" ? item.url : "");
     if (href && /^(https?:|\/|#)/i.test(href)) {
@@ -355,7 +387,9 @@ function setMenuOpen(open) {
   if (open) {
     menuDrawer.hidden = false;
     menuDrawer.setAttribute("aria-hidden", "false");
+    menuDrawer.style.visibility = "visible";
     menuDrawer.style.pointerEvents = "auto";
+    menuDrawer.classList.add("is-open");
     requestAnimationFrame(() => menuDrawer.classList.add("is-visible"));
   } else {
     menuDrawer.classList.remove("is-visible");
@@ -363,7 +397,9 @@ function setMenuOpen(open) {
     menuCloseTimer = window.setTimeout(() => {
       menuDrawer.hidden = true;
       menuDrawer.setAttribute("aria-hidden", "true");
-    }, 520);
+      menuDrawer.classList.remove("is-open");
+      menuDrawer.style.visibility = "hidden";
+    }, 540);
   }
 }
 menuToggle?.addEventListener("click", () => {
