@@ -776,3 +776,8 @@ body.menu-overlay-open>footer{
 .announcement-stack-card p{font-size:clamp(.92rem,1.2vw,1.04rem)}
 @media(max-width:680px){.announcement-stack-card{top:88px;grid-template-columns:1fr;min-height:0;margin-bottom:15vh!important;border-radius:22px;transform:scale(calc(1 - var(--stack-index)*.008))!important}.announcement-stack-card .announcement-media{height:clamp(190px,55vw,250px);min-height:0}.announcement-stack-card .announcement-copy{padding:20px}.announcement-stack-card h3{font-size:1.35rem}.announcement-stack-card:last-child{margin-bottom:5vh!important}}
 @media(prefers-reduced-motion:reduce){.announcement-stack-card{transform:none!important;scroll-behavior:auto!important}}
+
+
+/* Keep the closed navigation drawer from intercepting taps on iOS. */
+#navDrawer[aria-hidden="true"]{pointer-events:none!important}
+#navDrawer[aria-hidden="false"]{pointer-events:auto!important}
