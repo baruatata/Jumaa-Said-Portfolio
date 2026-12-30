@@ -518,3 +518,26 @@ body.menu-overlay-open{overflow:hidden}
  .wheel-number{width:19px;height:19px;flex-basis:19px}
 }
 @media(prefers-reduced-motion:reduce){.wheel-links a,.wheel-preview img{transition:none!important}}
+
+
+/* Wheel Scale correction: true radial wheel positions (Safari/iOS-safe). */
+.nav-drawer{padding:64px 12px 24px!important}
+.wheel-stage{width:min( min(78vh,760px), calc(100vw - 54px));max-height:calc(100dvh - 90px)}
+.wheel-links a{
+ left:50%;top:50%;
+ transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(34vh,245px))) rotate(var(--wheel-counter-angle,0deg)) scale(.9)!important;
+ transform-origin:center;
+}
+.nav-drawer.is-visible .wheel-links a{
+ transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(34vh,245px))) rotate(var(--wheel-counter-angle,0deg)) scale(1)!important;
+}
+.wheel-links a:before{content:"";position:absolute;left:50%;top:-13px;width:5px;height:5px;border-radius:50%;background:#ff6a00;box-shadow:0 0 0 4px rgba(255,106,0,.14);transform:translateX(-50%)}
+.wheel-links a.is-active{border-color:rgba(255,106,0,.9)!important;box-shadow:0 0 24px rgba(255,106,0,.18)}
+.wheel-preview img{transition:opacity .3s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.wheel-links a.is-active ~ a{opacity:.9}
+@media(max-width:700px){
+ .wheel-stage{width:min(min(66vh,450px),calc(100vw - 18px));max-height:calc(100dvh - 88px)}
+ .wheel-links a,.nav-drawer.is-visible .wheel-links a{
+  transform:translate(-50%,-50%) rotate(var(--wheel-angle,0deg)) translateY(calc(-1 * min(29vh,155px))) rotate(var(--wheel-counter-angle,0deg)) scale(1)!important;
+ }
+}
