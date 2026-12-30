@@ -1,9 +1,9 @@
 // Services Carousel (Huduma Zetu)
 const services = [
-  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", desc: "Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Laptop na skrini yenye msimbo wa kutengeneza tovuti" },
-  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", desc: "Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Dashibodi ya AI automation na miundombinu ya seva" },
-  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", desc: "Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Mfumo wa biashara ya mtandaoni kwenye kompyuta na vifaa vya mkononi" },
-  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", desc: "Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Wabunifu wakipanga rangi na michoro ya utambulisho wa chapa" }
+  { tags: ["Tovuti", "Booking", "Dashboard"], title: "Utengenezaji wa Tovuti", longDesc: "Tunachambua mahitaji ya biashara yako, tunapanga muundo na uzoefu wa mtumiaji, kisha tunajenga tovuti au mfumo unaofanya kazi kwenye simu na kompyuta. Tunaweza kujumuisha booking, dashibodi za usimamizi, akaunti za wateja, malipo na muunganisho wa huduma nyingine. Tunakupa mfumo unaoweza kukua pamoja na biashara yako.", desc: "Tunatengeneza tovuti za kisasa zinazofanya kazi vizuri kwenye simu na kompyuta, pamoja na mifumo maalumu ya biashara kama booking, usimamizi wa wateja na dashboards. Kila mfumo hujengwa kulingana na mahitaji ya biashara yako.", badge: "Web Development", img: "https://frank-silva-techfolio.netlify.app/static/media/slide1.ed5c00e9.jpeg", alt: "Laptop na skrini yenye msimbo wa kutengeneza tovuti" },
+  { tags: ["AI", "Automation", "Integrations"], title: "Uendeshaji wa AI", longDesc: "Tunatengeneza mtiririko wa kazi unaotumia AI na automation kupunguza kazi za kurudia. Tunaweza kuunganisha chatbot za huduma kwa wateja, majibu ya kiotomatiki, uchakataji wa taarifa, arifa za SMS na mifumo unayotumia tayari. Kila automation hupangwa kulingana na mchakato halisi wa biashara yako.", desc: "Tunaunganisha zana za AI na mifumo ya biashara ili kurahisisha kazi zinazojirudia, kujibu wateja, kuchakata taarifa na kuunganisha programu tofauti. Lengo letu ni kuokoa muda, kupunguza makosa na kuongeza ufanisi.", badge: "AI Automation", img: "https://www.opennetcloud.co/_next/image?q=75&url=%2Fimgs%2Fimg-Artificial+Intelligence+Systems.jpg&w=1080", alt: "Dashibodi ya AI automation na miundombinu ya seva" },
+  { tags: ["Platforms", "Subscriptions", "eBooks"], title: "Bidhaa za Kidijitali", longDesc: "Tunabuni majukwaa na bidhaa za kidijitali kama maduka ya mtandaoni, mifumo ya usajili, majukwaa ya maudhui, eBooks na programu za huduma. Tunazingatia urahisi wa matumizi, usalama, usimamizi wa akaunti na uwezo wa kuongeza vipengele kadri mahitaji yanavyokua.", desc: "Tunabuni na kutengeneza bidhaa za kidijitali kama majukwaa ya mtandaoni, mifumo ya usajili, maduka ya kidijitali na programu zinazorahisisha huduma kwa wateja. Bidhaa zetu huzingatia matumizi rahisi na ukuaji wa biashara.", badge: "Digital Products", img: "https://dgtlinnovations.in/uploads/industries/1773391027_banner.png", alt: "Mfumo wa biashara ya mtandaoni kwenye kompyuta na vifaa vya mkononi" },
+  { tags: ["Branding", "Graphics", "Content"], title: "Ubunifu wa Picha", longDesc: "Tunatengeneza utambulisho wa chapa unaoonekana na kukumbukwa. Huduma inajumuisha logo, rangi na mwongozo wa brand, mabango ya matangazo, machapisho ya mitandao ya kijamii, cover za vitabu na nyenzo za kampeni. Tunalinganisha ubunifu na ujumbe, hadhira na malengo ya biashara yako.", desc: "Tunatengeneza utambulisho wa chapa na maudhui ya picha yanayoifanya biashara ionekane kitaalamu. Huduma hii inajumuisha ubunifu wa logo, michoro ya matangazo, picha za mitandao ya kijamii na nyenzo nyingine za mawasiliano.", badge: "Creative Design", img: "https://www.adobe.com/express/learn/blog/media_184b42cafd1121adc5762d8ff44af1979a1e09eaf.png?format=pjpg&optimize=medium&width=1200", alt: "Wabunifu wakipanga rangi na michoro ya utambulisho wa chapa" }
 ];
 let svcIndex = 0;
 function renderService() {
@@ -19,7 +19,18 @@ function renderService() {
 }
 document.getElementById("svcPrev").addEventListener("click", () => { svcIndex = (svcIndex - 1 + services.length) % services.length; renderService(); });
 document.getElementById("svcNext").addEventListener("click", () => { svcIndex = (svcIndex + 1) % services.length; renderService(); });
-document.getElementById("svcCta").addEventListener("click", () => { openModal(services[svcIndex].title); });
+document.getElementById("svcCta").addEventListener("click", () => {
+  const s = services[svcIndex], panel = document.getElementById("serviceDetailPanel");
+  document.getElementById("serviceDetailTitle").textContent = s.title;
+  document.getElementById("serviceDetailDescription").textContent = s.longDesc;
+  const detailImg = document.getElementById("serviceDetailImg"); detailImg.src = s.img; detailImg.alt = s.alt;
+  panel.hidden = false; panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("serviceDetailCta").onclick = () => {
+    openModal(s.title);
+    const option = Array.from(document.getElementById("productionService").options).find(o => o.textContent.toLowerCase().includes(s.title.toLowerCase().split(" ")[0]) || (s.title.includes("AI") && o.textContent.includes("AI")) || (s.title.includes("Picha") && o.textContent.includes("Picha")) || (s.title.includes("Bidhaa") && o.textContent.includes("Bidhaa")));
+    if (option) document.getElementById("productionService").value = option.value || option.textContent;
+  };
+});
 renderService();
 
 // Dark 3D Peek Carousel (Biashara Tunazofanya Nazo Kazi)
@@ -141,10 +152,24 @@ function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria
 document.querySelectorAll("[data-open-modal]").forEach(btn => { btn.addEventListener("click", () => openModal(btn.dataset.openModal)); });
 document.getElementById("closeModal").addEventListener("click", closeModal);
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-document.getElementById("contactForm").addEventListener("submit", e => {
+document.getElementById("contactForm").addEventListener("submit", async e => {
   e.preventDefault();
-  formStatus.textContent = "Asante! Ujumbe wako umepokelewa. Tutawasiliana nawe hivi punde.";
-  setTimeout(closeModal, 1600);
+  const form = e.currentTarget, button = form.querySelector('button[type="submit"]');
+  formStatus.textContent = "Tafadhali subiri...";
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/production-book-call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      name: document.getElementById("productionName").value,
+      email: document.getElementById("productionEmail").value,
+      phone: document.getElementById("productionPhone").value,
+      service: document.getElementById("productionService").value,
+      message: document.getElementById("productionMessage").value
+    })});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Imeshindikana kutuma ombi.");
+    form.reset(); formStatus.textContent = "Asante! Ombi lako limepokelewa. Timu ya Lumbwa Digital itawasiliana nawe hivi karibuni.";
+  } catch (error) { formStatus.textContent = error.message || "Imeshindikana kutuma ombi. Jaribu tena."; }
+  finally { button.disabled = false; }
 });
 
 const menuToggle = document.getElementById("menuToggleBtn");
