@@ -89,9 +89,11 @@ function updatePeek() {
     let d = i - peekIndex;
     if (d > n / 2) d -= n;
     if (d < -n / 2) d += n;
+    c.classList.toggle("is-orbit-active", d === 0);
+    c.classList.toggle("is-orbit-neighbor", Math.abs(d) === 1);
     if (d === 0) { c.style.transform = "translateX(0) scale(1)"; c.style.opacity = "1"; c.style.zIndex = "3"; c.style.filter = "none"; }
     else if (Math.abs(d) === 1) { c.style.transform = `translateX(${d * 290}px) scale(0.84)`; c.style.opacity = "0.55"; c.style.zIndex = "2"; c.style.filter = "brightness(0.75)"; }
-    else { c.style.transform = `translateX(${d * 420}px) scale(0.7)`; c.style.opacity = "0"; c.style.zIndex = "1"; }
+    else { c.style.transform = `translateX(${d * 420}px) scale(0.7)`; c.style.opacity = "0"; c.style.zIndex = "1"; c.style.filter = "none"; }
   });
   dots.forEach((dot, i) => dot.classList.toggle("active", i === peekIndex));
 }
