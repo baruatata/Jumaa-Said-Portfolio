@@ -479,3 +479,29 @@ menuDrawer?.querySelectorAll("[data-wheel-preview]").forEach(link => {
   link.addEventListener("mouseenter", showPreview);
   link.addEventListener("focus", showPreview);
 });
+
+
+/* Wheel Scale: assign browser-safe angular positions and per-link image previews. */
+(function initWheelScale(){
+ const drawer=document.getElementById("navDrawer");
+ if(!drawer)return;
+ const preview=document.getElementById("wheelPreviewImage");
+ const links=[...drawer.querySelectorAll("[data-wheel-preview]")];
+ links.forEach((link,index)=>{
+   const angle=index*(360/Math.max(links.length,1));
+   link.style.setProperty("--wheel-angle",angle+"deg");
+   link.style.setProperty("--wheel-counter-angle",(-angle)+"deg");
+   const getPreview=()=>{
+     const href=link.getAttribute("href")||"";
+     const target=href.startsWith("#")?document.querySelector(href):null;
+     const image=target?.querySelector("img");
+     const src=image?.currentSrc||image?.getAttribute("src")||"/jumaa-said-hero.jpg";
+     if(preview){preview.src=src;preview.alt="Muonekano wa "+(link.textContent||"sehemu iliyochaguliwa").trim();}
+     links.forEach(item=>item.classList.toggle("is-active",item===link));
+   };
+   link.addEventListener("mouseenter",getPreview);
+   link.addEventListener("focus",getPreview);
+   link.addEventListener("touchstart",getPreview,{passive:true});
+ });
+ if(links[0]) links[0].classList.add("is-active");
+})();
