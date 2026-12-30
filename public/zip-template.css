@@ -615,3 +615,43 @@ body.menu-overlay-open> :not(#navDrawer){transform:translateX(-12vw) scale(.9);t
  #navDrawer .iris-socials{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){body.menu-overlay-open> :not(#navDrawer),#navDrawer,#navDrawer .iris-menu-links a{transition:none!important;animation:none!important}}
+
+
+/* Inset menu refinements: keep the close control above the drawer. */
+body.menu-overlay-open>.site-header{
+  position:sticky!important;
+  top:0!important;
+  z-index:10060!important;
+  transform:none!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body.menu-overlay-open>.site-header .menu-toggle{
+  position:relative!important;
+  z-index:10061!important;
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  color:#fff!important;
+}
+body.menu-overlay-open>.site-header .menu-toggle #menuCloseIcon{
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:rotate(0) scale(1)!important;
+}
+body.menu-overlay-open>.site-header .menu-toggle #menuOpenIcon{
+  display:none!important;
+}
+#navDrawer .iris-menu-links a{
+  grid-template-columns:minmax(0,1fr) 18px!important;
+}
+#navDrawer .iris-menu-links .iris-index,
+#navDrawer .iris-menu-footer .iris-socials{
+  display:none!important;
+}
+@media(max-width:760px){
+  #navDrawer .iris-menu-links a{
+    grid-template-columns:minmax(0,1fr) 16px!important;
+  }
+}
