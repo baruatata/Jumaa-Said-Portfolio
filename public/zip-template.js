@@ -145,9 +145,8 @@ loadProductionData();
 
 // Modal Logic
 const modal = document.getElementById("contactModal");
-const modalPackage = document.getElementById("modalPackage");
 const formStatus = document.getElementById("formStatus");
-function openModal(pkg = "") { modalPackage.value = pkg; formStatus.textContent = ""; modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
+function openModal(pkg = "") { const serviceSelect = document.getElementById("productionService"); if (serviceSelect) { const match = Array.from(serviceSelect.options).find(o => o.textContent === pkg || (pkg.includes("AI") && o.textContent.includes("AI")) || (pkg.includes("Picha") && o.textContent.includes("Picha")) || (pkg.includes("Bidhaa") && o.textContent.includes("Bidhaa")) || (pkg.includes("Tovuti") && o.textContent.includes("Tovuti"))); serviceSelect.value = match ? match.value : ""; } formStatus.textContent = ""; modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
 function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
 document.querySelectorAll("[data-open-modal]").forEach(btn => { btn.addEventListener("click", () => openModal(btn.dataset.openModal)); });
 document.getElementById("closeModal").addEventListener("click", closeModal);
