@@ -21,20 +21,23 @@
       </button>
     </div>
     <div class="nav-drawer" id="navDrawer" hidden>
-      <nav aria-label="Menu kuu">
-        <a href="#hero">Nyumbani</a>
-        <a href="#jamii">Kuhusu Sisi</a>
-        <a href="#huduma">Huduma</a>
-        <a href="/trainings">Mafunzo</a>
-        <a href="/ai">Lumbwa Digital AI</a>
-        <a href="#huduma">Teknolojia</a>
-        <a href="#biashara">Miradi</a>
-        <a href="#matangazo">Matangazo</a>
-        <a href="#bei">Vifurushi</a>
-        <a href="https://jumaasaidi.vercel.app/#faq" target="_blank" rel="noopener">Maswali (FAQ)</a>
-        <button type="button" data-open-modal="Wasiliana">Wasiliana</button>
-        <a class="drawer-account" href="/customer">Akaunti ↗</a>
-      </nav>
+      <div class="wheel-navigation" aria-label="Wheel scale navigation">
+        <div class="wheel-stage">
+          <div class="wheel-orbit wheel-orbit-one"></div><div class="wheel-orbit wheel-orbit-two"></div>
+          <div class="wheel-preview"><img id="wheelPreviewImage" src="/jumaa-said-hero.jpg" alt="Muonekano wa sehemu iliyochaguliwa"/><span>GUNDUA LUMBWA DIGITAL</span></div>
+          <nav class="wheel-links" aria-label="Menu kuu">
+            <a href="#hero" style="--wheel-index:0" data-wheel-preview><span class="wheel-number">01</span><span>Nyumbani</span></a>
+            <a href="#huduma" style="--wheel-index:1" data-wheel-preview><span class="wheel-number">02</span><span>Huduma</span></a>
+            <a href="/trainings" style="--wheel-index:2" data-wheel-preview><span class="wheel-number">03</span><span>Mafunzo</span></a>
+            <a href="/ai" style="--wheel-index:3" data-wheel-preview><span class="wheel-number">04</span><span>Lumbwa AI</span></a>
+            <a href="#biashara" style="--wheel-index:4" data-wheel-preview><span class="wheel-number">05</span><span>Miradi & Wateja</span></a>
+            <a href="#matangazo" style="--wheel-index:5" data-wheel-preview><span class="wheel-number">06</span><span>Matangazo</span></a>
+            <a href="#bei" style="--wheel-index:6" data-wheel-preview><span class="wheel-number">07</span><span>Vifurushi</span></a>
+            <a href="https://jumaasaidi.vercel.app/#faq" target="_blank" rel="noopener" style="--wheel-index:7" data-wheel-preview><span class="wheel-number">08</span><span>Maswali FAQ</span></a>
+          </nav>
+          <div class="wheel-bottom-note">CHAGUA NAMBA AU ZUNGUKA KWENYE MENU <span>↗</span></div>
+        </div>
+      </div>
     </div>
   </div></header>
   <main>
