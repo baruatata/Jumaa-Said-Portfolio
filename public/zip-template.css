@@ -65,8 +65,8 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
 /* Live production announcements — focused, responsive interactive carousel */
 .brand-lockup{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.05}
 .brand-lockup .brand-name{font-size:1.25rem;font-weight:800;letter-spacing:-.04em}
-.brand-lockup .brand-name>span{color:var(--orange)}
-.brand-subtitle{display:block;margin-top:4px;font-size:.62rem;font-weight:650;letter-spacing:.015em;color:var(--muted);white-space:nowrap}
+.brand-lockup .brand-name{color:#111}.brand-lockup .brand-name>span{color:#dc2626}
+.brand-subtitle{display:block;margin-top:4px;font-size:.62rem;font-weight:650;letter-spacing:.015em;color:#111;white-space:nowrap}
 .live-announcements-grid{--announcement-gap:22px;position:relative;width:100%;overflow:hidden;padding:14px 0 22px}
 .announcement-carousel-viewport{width:100%;overflow:hidden;touch-action:pan-y;outline:none;cursor:grab}
 .announcement-carousel-viewport:active{cursor:grabbing}
@@ -299,3 +299,13 @@ a { color: inherit; text-decoration: none; } img { display: block; max-width: 10
 .scroll-reveal{opacity:0;transform:translate3d(0,34px,0);transition:opacity .75s ease,transform .85s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
 .scroll-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
 @media(prefers-reduced-motion:reduce){.scroll-reveal,.announcement-carousel-track,.live-announcement-card{transition:none!important}.scroll-reveal{opacity:1;transform:none}}
+
+
+/* 3D orbit motion for announcement images, activated only while scrolling through announcements */
+#matangazo .announcement-media{position:relative;overflow:hidden;perspective:1100px;transform-style:preserve-3d;background:#111}
+#matangazo .announcement-media:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 42%,rgba(0,0,0,.12));opacity:.65}
+#matangazo .announcement-media img{transform:perspective(1100px) rotateY(0deg) rotateX(0deg) scale(1.01);transform-origin:center;backface-visibility:hidden;will-change:transform}
+#matangazo.announcements-in-view .live-announcement-card.is-centered .announcement-media img{animation:announcementOrbit3D 6.8s ease-in-out infinite alternate}
+#matangazo.announcements-in-view .live-announcement-card.is-neighbor .announcement-media img{animation:announcementOrbit3D 8s ease-in-out infinite alternate-reverse}
+@keyframes announcementOrbit3D{0%{transform:perspective(1100px) rotateY(-9deg) rotateX(3deg) scale(1.035)}50%{transform:perspective(1100px) rotateY(0deg) rotateX(-2deg) scale(1.075)}100%{transform:perspective(1100px) rotateY(9deg) rotateX(3deg) scale(1.035)}}
+@media(prefers-reduced-motion:reduce){#matangazo .announcement-media img{animation:none!important;transform:none!important}}
