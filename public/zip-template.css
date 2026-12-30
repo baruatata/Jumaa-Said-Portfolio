@@ -655,3 +655,51 @@ body.menu-overlay-open>.site-header .menu-toggle #menuOpenIcon{
     grid-template-columns:minmax(0,1fr) 16px!important;
   }
 }
+
+/* Fix: floating close control stays above the inset drawer after it is portalled to body. */
+body.menu-overlay-open #menuToggleBtn{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top,0px) + 18px)!important;
+  right:18px!important;
+  z-index:10080!important;
+  display:grid!important;
+  width:46px!important;height:46px!important;
+  background:#dc2626!important;color:#fff!important;
+  opacity:1!important;visibility:visible!important;
+}
+body.menu-overlay-open #menuToggleBtn #menuOpenIcon{display:none!important;opacity:0!important}
+body.menu-overlay-open #menuToggleBtn #menuCloseIcon{
+  display:block!important;opacity:1!important;visibility:visible!important;
+  transform:rotate(0) scale(1)!important;
+}
+#navDrawer .iris-menu-footer a{display:none!important}
+#navDrawer .iris-menu-footer{padding-right:58px!important}
+.hoverflex-faq-section{background:#f2f0eb;color:#171717;overflow:hidden}
+.faq-heading-row{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:34px}
+.faq-heading-row .section-title{max-width:680px}
+.faq-intro{max-width:330px;color:#6d6b66;font-size:14px;line-height:1.7;margin:0 0 5px}
+.hoverflex-faq{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(24px,5vw,72px);align-items:stretch}
+.hoverflex-faq-list{border-top:1px solid #d4d0c8}
+.hoverflex-faq-item{border-bottom:1px solid #d4d0c8;outline:none}
+.hoverflex-faq-item>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:21px 2px;background:transparent;border:0;color:#171717;text-align:left;cursor:pointer;font:600 clamp(16px,1.6vw,20px)/1.35 'Plus Jakarta Sans',sans-serif}
+.hoverflex-faq-item .faq-plus{width:30px;height:30px;flex:0 0 30px;border:1px solid #c7c2b9;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:400;transition:transform .35s,background .35s,color .35s,border-color .35s}
+.hoverflex-faq-answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.2,.75,.2,1)}
+.hoverflex-faq-answer p{overflow:hidden;max-width:540px;margin:0;padding:0 42px 0 2px;color:#686660;font-size:14px;line-height:1.8;opacity:0;transform:translateY(-7px);transition:opacity .3s,transform .3s,padding .3s}
+.hoverflex-faq-item.is-active .hoverflex-faq-answer{grid-template-rows:1fr}
+.hoverflex-faq-item.is-active .hoverflex-faq-answer p{padding:0 42px 22px 2px;opacity:1;transform:translateY(0)}
+.hoverflex-faq-item.is-active .faq-plus{background:#ff7625;border-color:#ff7625;color:#fff;transform:rotate(45deg)}
+.hoverflex-faq-visual{position:relative;min-height:450px;border-radius:20px;overflow:hidden;background:#171717}
+.hoverflex-faq-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s,transform .7s cubic-bezier(.2,.75,.2,1)}
+.hoverflex-faq-visual:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009)}
+.hoverflex-faq-visual-caption{position:absolute;z-index:1;left:24px;right:24px;bottom:24px;display:flex;flex-direction:column;gap:7px;color:#fff}
+.hoverflex-faq-visual-caption span{font-size:10px;letter-spacing:.16em;color:#ff9a54;font-weight:800}
+.hoverflex-faq-visual-caption strong{font-size:22px;letter-spacing:-.04em}
+@media(max-width:760px){
+ .faq-heading-row{display:block;margin-bottom:24px}
+ .faq-intro{margin-top:12px}
+ .hoverflex-faq{grid-template-columns:1fr;gap:20px}
+ .hoverflex-faq-visual{min-height:260px;grid-row:1}
+ .hoverflex-faq-item>button{padding:17px 1px;font-size:16px}
+ .hoverflex-faq-answer p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.hoverflex-faq-answer,.hoverflex-faq-item .faq-plus,.hoverflex-faq-visual img{transition:none!important}}
