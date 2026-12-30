@@ -424,29 +424,29 @@ document.getElementById("contactForm").addEventListener("submit", async e => {
 const menuToggle = document.getElementById("menuToggleBtn");
 const menuDrawer = document.getElementById("navDrawer");
 let menuCloseTimer = null;
+if (menuDrawer && menuDrawer.parentElement !== document.body) document.body.appendChild(menuDrawer);
 function setMenuOpen(open) {
   if (!menuToggle || !menuDrawer) return;
   window.clearTimeout(menuCloseTimer);
   const rect=menuToggle.getBoundingClientRect();
-  menuDrawer.style.setProperty("--iris-origin-x",(rect.left+rect.width/2)+"px");
-  menuDrawer.style.setProperty("--iris-origin-y",(rect.top+rect.height/2)+"px");
+  menuDrawer.style.setProperty("--inset-origin-y",(rect.top+rect.height/2)+"px");
   menuToggle.setAttribute("aria-expanded", String(open));
   menuToggle.setAttribute("aria-label", open ? "Funga menyu" : "Fungua menyu");
   menuDrawer.setAttribute("aria-hidden", String(!open));
-  menuDrawer.classList.toggle("is-closing",!open);
   document.body.classList.toggle("menu-overlay-open", open);
   if (open) {
     menuDrawer.hidden = false;
-    menuDrawer.classList.remove("is-closing");
     requestAnimationFrame(() => menuDrawer.classList.add("is-visible"));
   } else {
     menuDrawer.classList.remove("is-visible");
-    menuDrawer.classList.add("is-closing");
-    menuCloseTimer = window.setTimeout(() => { menuDrawer.hidden = true; menuDrawer.classList.remove("is-closing"); }, 650);
+    menuCloseTimer = window.setTimeout(() => { menuDrawer.hidden = true; }, 520);
   }
 }
 menuToggle?.addEventListener("click", () => {
   setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+});
+menuDrawer?.addEventListener("click", event => {
+  if (event.target === menuDrawer) setMenuOpen(false);
 });
 menuDrawer?.querySelectorAll("a,button").forEach((link, index) => {
   link.style.setProperty("--menu-item-index", String(index));
