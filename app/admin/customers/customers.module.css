@@ -110,3 +110,15 @@
  .cards{padding:0 10px 12px}
  .booking{padding:13px}
 }
+
+
+/* Admin service-delivery form: constrain fields and keep the send action fully visible. */
+.requestActions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:min(100%,320px);min-width:0;flex:0 1 320px;box-sizing:border-box}
+.requestDeliveryForm{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0;padding:12px;border:1px solid #e8e9ec;border-radius:11px;background:#fffafa;box-sizing:border-box}
+.requestDeliveryForm b{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.requestDeliveryForm input,.requestDeliveryForm textarea{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#222;font:inherit;font-size:14px}
+.requestDeliveryForm input{min-height:44px}
+.requestDeliveryForm textarea{min-height:76px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+.requestDeliveryForm button{display:flex;align-items:center;justify-content:center;width:100%;max-width:100%;min-width:0;min-height:48px;box-sizing:border-box;padding:11px 12px;border:0;border-radius:8px;background:#d71920;color:#fff;font-size:14px;font-weight:700;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.requestDeliveryForm button:disabled{opacity:.6;cursor:wait}
+@media(max-width:680px){.requestActions{width:100%;max-width:100%;flex-basis:auto}.requestDeliveryForm{padding:11px}.requestDeliveryForm input,.requestDeliveryForm textarea{font-size:16px}}
