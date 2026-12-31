@@ -66,7 +66,11 @@ async function ensureRequestColumns() {
       ADD COLUMN IF NOT EXISTS request_admin_sms_status VARCHAR(24),
       ADD COLUMN IF NOT EXISTS request_admin_sms_response JSONB,
       ADD COLUMN IF NOT EXISTS request_customer_sms_status VARCHAR(24),
-      ADD COLUMN IF NOT EXISTS request_customer_sms_response JSONB
+      ADD COLUMN IF NOT EXISTS request_customer_sms_response JSONB,
+      ADD COLUMN IF NOT EXISTS package_name VARCHAR(80),
+      ADD COLUMN IF NOT EXISTS reference_file_id UUID REFERENCES media_assets(id),
+      ADD COLUMN IF NOT EXISTS reference_file_name VARCHAR(255),
+      ADD COLUMN IF NOT EXISTS reference_mime_type VARCHAR(120)
   `);
 }
 
@@ -75,7 +79,7 @@ export async function GET() {
   if (!customer) return NextResponse.json({ error: "Ingia kwanza." }, { status: 401 });
   await ensureRequestColumns();
   const { rows } = await db.query(
-    "SELECT id,service,details,budget,status,admin_note,created_at,delivery_file_id,delivery_file_name,delivery_message,completed_at,delivery_sms_status,request_customer_sms_status FROM customer_service_requests WHERE customer_id=$1 ORDER BY created_at DESC",
+    "SELECT id,service,package_name,details,budget,status,admin_note,created_at,reference_file_id,reference_file_name,reference_mime_type,delivery_file_id,delivery_file_name,delivery_message,completed_at,delivery_sms_status,request_customer_sms_status FROM customer_service_requests WHERE customer_id=$1 ORDER BY created_at DESC",
     [customer.id]
   );
   return NextResponse.json({ items: rows }, { headers: { "Cache-Control": "no-store" } });
@@ -86,46 +90,64 @@ export async function POST(req: Request) {
   if (!customer) return NextResponse.json({ error: "Ingia kwanza." }, { status: 401 });
 
   try {
-    const body = await req.json();
-    const service = String(body.service || "").trim();
-    const details = String(body.details || "").trim();
-    const budget = String(body.budget || "").trim();
+    const form = await req.formData();
+    const service = String(form.get("service") || "").trim();
+    const details = String(form.get("details") || "").trim();
+    const budget = String(form.get("budget") || "").trim();
+    const packageName = String(form.get("packageName") || "").trim();
+    const reference = form.get("reference");
+    const allowedTypes = new Set(["image/jpeg","image/png","image/webp","application/pdf"]);
     if (!service || details.length < 8) {
       return NextResponse.json({ error: "Chagua huduma na eleza hitaji lako kwa ufupi." }, { status: 400 });
     }
+    if (service === "Utengenezaji wa Tovuti" && !packageName) {
+      return NextResponse.json({ error: "Chagua kifurushi cha tovuti kinachoendana na bajeti yako." }, { status: 400 });
+    }
+    if (reference instanceof File && reference.size > 0 && (!allowedTypes.has(reference.type) || reference.size > 10 * 1024 * 1024)) {
+      return NextResponse.json({ error: "Reference iwe JPG, PNG, WEBP au PDF na isizidi 10MB." }, { status: 400 });
+    }
 
     await ensureRequestColumns();
+    let referenceId: string | null = null;
+    let referenceName: string | null = null;
+    let referenceMime: string | null = null;
+    if (reference instanceof File && reference.size > 0) {
+      const bytes = Buffer.from(await reference.arrayBuffer());
+      const saved = await db.query(
+        "INSERT INTO media_assets(file_name,mime_type,data_base64,alt_text) VALUES($1,$2,$3,$4) RETURNING id",
+        [reference.name.slice(0,255), reference.type, bytes.toString("base64"), "Reference ya ombi la huduma kutoka " + customer.name]
+      );
+      referenceId = saved.rows[0].id;
+      referenceName = reference.name.slice(0,255);
+      referenceMime = reference.type;
+    }
     const { rows } = await db.query(
-      "INSERT INTO customer_service_requests(customer_id,service,details,budget) VALUES($1,$2,$3,$4) RETURNING id,service,details,budget,status,created_at",
-      [customer.id, service, details, budget || null]
+      "INSERT INTO customer_service_requests(customer_id,service,details,budget,package_name,reference_file_id,reference_file_name,reference_mime_type) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,service,details,budget,package_name,status,created_at,reference_file_id,reference_file_name,reference_mime_type",
+      [customer.id, service, details, budget || null, packageName || null, referenceId, referenceName, referenceMime]
     );
     const item = rows[0];
-
+    const serviceLabel = service + (packageName ? " · " + packageName : "");
     const adminMessage =
       "LUMBWA DIGITAL: Ombi jipya la huduma. Mteja: " + customer.name +
-      " | Simu: " + customer.phone + " | Huduma: " + service +
-      " | Maelezo: " + details.slice(0, 220);
+      " | Simu: " + customer.phone + " | Huduma: " + serviceLabel +
+      " | Maelezo: " + details.slice(0, 180) +
+      (referenceName ? " | Reference: " + referenceName : "");
     const customerMessage =
       "LUMBWA DIGITAL: Habari " + customer.name +
-      ", tumepokea ombi lako la huduma ya " + service +
+      ", tumepokea ombi lako la huduma ya " + serviceLabel +
       ". Timu yetu itawasiliana nawe hivi karibuni. Asante.";
 
     const [adminSms, customerSms] = await Promise.all([
       safeSendSms(process.env.BOOKING_NOTIFICATION_PHONE, adminMessage),
       safeSendSms(customer.phone, customerMessage),
     ]);
-
     await db.query(
       `UPDATE customer_service_requests
        SET request_admin_sms_status=$1, request_admin_sms_response=$2,
            request_customer_sms_status=$3, request_customer_sms_response=$4
        WHERE id=$5`,
-      [
-        adminSms.status, JSON.stringify(adminSms.response),
-        customerSms.status, JSON.stringify(customerSms.response), item.id,
-      ]
+      [adminSms.status, JSON.stringify(adminSms.response), customerSms.status, JSON.stringify(customerSms.response), item.id]
     );
-
     return NextResponse.json({
       item: { ...item, request_admin_sms_status: adminSms.status, request_customer_sms_status: customerSms.status },
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
