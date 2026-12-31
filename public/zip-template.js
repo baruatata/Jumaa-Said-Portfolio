@@ -354,15 +354,31 @@ const formStatus = document.getElementById("formStatus");
 function openModal(pkg = "") {
   if (!modal) return;
   const serviceSelect = document.getElementById("productionService");
+  const messageField = document.getElementById("productionMessage");
+  const packageMatch = String(pkg).match(/^(Starter|Growth|Scale AI)\\s*\\(TZS\\s*([\\d,]+)\\)$/i);
   if (serviceSelect) {
-    const match = Array.from(serviceSelect.options).find(o =>
-      o.textContent === pkg ||
-      (pkg.includes("AI") && o.textContent.includes("AI")) ||
-      (pkg.includes("Picha") && o.textContent.includes("Picha")) ||
-      (pkg.includes("Bidhaa") && o.textContent.includes("Bidhaa")) ||
-      (pkg.includes("Tovuti") && o.textContent.includes("Tovuti"))
-    );
-    serviceSelect.value = match ? match.value : "";
+    serviceSelect.querySelectorAll('option[data-package-option="true"]').forEach(option => option.remove());
+    if (packageMatch) {
+      const packageName = packageMatch[1];
+      const packageLabel = packageName + " (TZS " + packageMatch[2] + ")";
+      const option = document.createElement("option");
+      option.value = packageLabel;
+      option.textContent = packageLabel;
+      option.dataset.packageOption = "true";
+      serviceSelect.appendChild(option);
+      serviceSelect.value = packageLabel;
+      serviceSelect.setCustomValidity("");
+      const serviceLabel = serviceSelect.closest("label");
+      if (serviceLabel) serviceLabel.firstChild.textContent = "Kifurushi ulichochagua";
+      if (messageField) {
+        messageField.value = "Nimechagua kifurushi cha " + packageLabel + ". Naomba kuanza mradi kwa kutumia kifurushi hiki.";
+      }
+    } else {
+      serviceSelect.value = "";
+      const serviceLabel = serviceSelect.closest("label");
+      if (serviceLabel) serviceLabel.firstChild.textContent = "Huduma unayohitaji";
+      if (messageField) messageField.value = "";
+    }
   }
   if (formStatus) formStatus.textContent = "";
   modal.classList.add("open");
