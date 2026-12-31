@@ -355,7 +355,7 @@ function openModal(pkg = "") {
   if (!modal) return;
   const serviceSelect = document.getElementById("productionService");
   const messageField = document.getElementById("productionMessage");
-  const packageMatch = String(pkg).match(/^(Starter|Growth|Scale AI)\\s*\\(TZS\\s*([\\d,]+)\\)$/i);
+  const packageMatch = String(pkg).match(/^(Starter|Growth|Scale AI)\s*\(TZS\s*([\d,]+)\)$/i);
   if (serviceSelect) {
     serviceSelect.querySelectorAll('option[data-package-option="true"]').forEach(option => option.remove());
     if (packageMatch) {
