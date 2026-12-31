@@ -83,13 +83,12 @@ export default function Trainings() {
     setPlaybackUrl("");
     setVideoError("");
     const needsMuxToken = !!course.mux_video || isMuxStream(course.video_url);
-    if (!needsMuxToken) return;
     setVideoBusy(true);
     try {
       const response = await fetch("/api/trainings/" + encodeURIComponent(course.id) + "/playback", { cache: "no-store" });
       const result = await response.json();
-      if (!response.ok || !result.url) throw new Error(result.error || "Imeshindikana kufungua video.");
-      setPlaybackUrl(result.url);
+      if (!response.ok || (needsMuxToken && !result.url) || (!needsMuxToken && !result.authorized)) throw new Error(result.error || "Imeshindikana kufungua video.");
+      setPlaybackUrl(needsMuxToken ? result.url : "authorized");
     } catch (error: any) {
       setVideoError(error.message || "Imeshindikana kufungua video salama.");
     } finally {
@@ -130,7 +129,7 @@ export default function Trainings() {
           {courses.map(course => {
             const enrollment = access.find(item => item.course_id === course.id);
             const free = Number(course.price) === 0;
-            const unlocked = free || (course.content_type === "video" ? lifetimeAccess?.status === "approved" : lifetimeAccess?.status === "approved" || enrollment?.status === "approved");
+            const unlocked = course.content_type === "video" ? logged && (free || lifetimeAccess?.status === "approved") : free || (lifetimeAccess?.status === "approved" || enrollment?.status === "approved");
             const isExpanded = expanded === course.id;
             return <article key={course.id} className="training-card">
               <div className="training-cover">
@@ -154,7 +153,7 @@ export default function Trainings() {
                 {enrollment?.status === "rejected" && <p className="training-status rejected">Ombi limekataliwa. {enrollment.admin_note || ""}</p>}
                 <div className="training-card-actions">
                   {unlocked ? <button className="training-action" onClick={() => course.content_type === "video" ? openVideo(course) : setExpanded(isExpanded ? "" : course.id)}>{course.content_type === "video" ? "Tazama video" : isExpanded ? "Funga somo" : free ? "Anza kujifunza" : "Fungua mafunzo"}</button> :
-                    <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>{enrollment?.status === "pending" ? "Maelekezo ya malipo" : enrollment?.status === "rejected" ? "Lipa / Tuma tena" : "Lipa na ufungue kozi"}</button>}
+                    <button className="training-action" onClick={() => { if (!logged) { location.href = "/?account=login"; return; } setSelected(course); }}>{course.content_type === "video" && !logged ? "Ingia kutazama video" : enrollment?.status === "pending" ? "Maelekezo ya malipo" : enrollment?.status === "rejected" ? "Lipa / Tuma tena" : "Lipa na ufungue kozi"}</button>}
                 </div>
                 {isExpanded && unlocked && <div className="training-open-content">
                   {course.content_type === "video" ? (isMuxStream(course.video_url) ? <video className="training-video" src={course.video_url} controls playsInline preload="metadata" /> : <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />) :
@@ -208,22 +207,22 @@ export default function Trainings() {
         </header>
         {videoSelected.description && <p className="training-video-summary">{videoSelected.description}</p>}
         <div className="training-video-stage">
-          {(!!videoSelected.mux_video || isMuxStream(videoSelected.video_url)) ? (playbackUrl
+          {(!!videoSelected.mux_video || isMuxStream(videoSelected.video_url)) ? (playbackUrl && playbackUrl !== "authorized"
             ? <video className="training-video" src={playbackUrl} controls playsInline autoPlay preload="metadata" />
             : <p className="training-status" role="status">{videoBusy ? "Inafungua video salama..." : videoError || "Video haipatikani kwa sasa."}</p>) :
-            <iframe className="training-video" src={videoEmbed(videoSelected.video_url) + (videoEmbed(videoSelected.video_url).includes("?") ? "&" : "?") + "autoplay=1"} title={videoSelected.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
+            playbackUrl === "authorized" ? <iframe className="training-video" src={videoEmbed(videoSelected.video_url) + (videoEmbed(videoSelected.video_url).includes("?") ? "&" : "?") + "autoplay=1"} title={videoSelected.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <p className="training-status" role="status">{videoBusy ? "Inathibitisha akaunti..." : videoError || "Video haipatikani kwa sasa."}</p> }
         </div>
         <div className="training-video-lessons">
           <h3>Masomo mengine ya video</h3>
           {courses.filter(item => item.content_type === "video").map(item => {
             const itemFree = Number(item.price) === 0;
-            const itemUnlocked = itemFree || lifetimeAccess?.status === "approved";
+            const itemUnlocked = logged && (itemFree || lifetimeAccess?.status === "approved");
             return <button type="button" key={item.id} className={"training-video-lesson" + (item.id === videoSelected.id ? " active" : "")} onClick={() => {
               if (itemUnlocked) openVideo(item);
               else { closeVideo(); if (!logged) location.href = "/?account=login"; else setSelected(item); }
             }}>
               <span className="training-video-play" aria-hidden="true">▶</span>
-              <span><strong>{item.title}</strong><small>{itemFree ? "Somo la bure" : "TSh " + Number(item.price).toLocaleString("en-US") + (itemUnlocked ? " · Limefunguliwa" : " · Lipa kwanza")}</small></span>
+              <span><strong>{item.title}</strong><small>{itemFree ? (logged ? "Somo la bure" : "Ingia kutazama") : "TSh " + Number(item.price).toLocaleString("en-US") + (itemUnlocked ? " · Limefunguliwa" : " · Lipa kwanza")}</small></span>
               {!itemUnlocked && <span className="training-video-lock">LIPA</span>}
             </button>;
           })}
