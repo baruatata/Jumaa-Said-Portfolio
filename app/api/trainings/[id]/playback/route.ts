@@ -53,9 +53,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "Video halipatikani." }, { status: 404 });
     }
 
+    const customer = await getCustomer();
+    if (!customer) return NextResponse.json({ error: "Ingia kwenye akaunti yako kwanza." }, { status: 401 });
     if (Number(course.price) > 0) {
-      const customer = await getCustomer();
-      if (!customer) return NextResponse.json({ error: "Ingia kwenye akaunti yako kwanza." }, { status: 401 });
       const access = await db.query(
         "SELECT 1 FROM training_lifetime_enrollments WHERE customer_id=$1 AND status='approved' LIMIT 1",
         [customer.id]
@@ -72,7 +72,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       }
     } catch {}
     if (!playbackId || !/^[A-Za-z0-9_-]+$/.test(playbackId)) {
-      return NextResponse.json({ error: "Video hii haijaunganishwa na Mux Signed Playback." }, { status: 503 });
+      return NextResponse.json({ authorized: true }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
     }
 
     const token = createMuxPlaybackToken(playbackId);
