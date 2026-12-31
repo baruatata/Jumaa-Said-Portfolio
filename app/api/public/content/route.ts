@@ -8,7 +8,7 @@ export const revalidate = 0;
 export async function GET() {
   try {
     const { rows } = await db.query(
-      "SELECT id, section, title, body, image_url FROM admin_content WHERE is_published = true ORDER BY updated_at DESC NULLS LAST, created_at DESC"
+      "SELECT id, section, title, body, image_url, is_published FROM admin_content WHERE is_published = true ORDER BY updated_at DESC NULLS LAST, created_at DESC"
     );
     return NextResponse.json(
       { items: rows },
