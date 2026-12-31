@@ -346,29 +346,62 @@ if (announcementSection && "IntersectionObserver" in window) {
   announcementMotionObserver.observe(announcementSection);
 }
 
-function openModal(pkg = "") { const serviceSelect = document.getElementById("productionService"); if (serviceSelect) { const match = Array.from(serviceSelect.options).find(o => o.textContent === pkg || (pkg.includes("AI") && o.textContent.includes("AI")) || (pkg.includes("Picha") && o.textContent.includes("Picha")) || (pkg.includes("Bidhaa") && o.textContent.includes("Bidhaa")) || (pkg.includes("Tovuti") && o.textContent.includes("Tovuti"))); serviceSelect.value = match ? match.value : ""; } formStatus.textContent = ""; modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
-function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
-document.querySelectorAll("[data-open-modal]").forEach(btn => { btn.addEventListener("click", () => openModal(btn.dataset.openModal)); });
-document.getElementById("closeModal").addEventListener("click", closeModal);
-modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-document.getElementById("contactForm").addEventListener("submit", async e => {
+const modal = document.getElementById("contactModal");
+const formStatus = document.getElementById("formStatus");
+
+function openModal(pkg = "") {
+  if (!modal) return;
+  const serviceSelect = document.getElementById("productionService");
+  if (serviceSelect) {
+    const match = Array.from(serviceSelect.options).find(o =>
+      o.textContent === pkg ||
+      (pkg.includes("AI") && o.textContent.includes("AI")) ||
+      (pkg.includes("Picha") && o.textContent.includes("Picha")) ||
+      (pkg.includes("Bidhaa") && o.textContent.includes("Bidhaa")) ||
+      (pkg.includes("Tovuti") && o.textContent.includes("Tovuti"))
+    );
+    serviceSelect.value = match ? match.value : "";
+  }
+  if (formStatus) formStatus.textContent = "";
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+}
+function closeModal() {
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+document.querySelectorAll("[data-open-modal]").forEach(btn => {
+  btn.addEventListener("click", () => openModal(btn.dataset.openModal));
+});
+document.getElementById("closeModal")?.addEventListener("click", closeModal);
+modal?.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+document.getElementById("contactForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.currentTarget, button = form.querySelector('button[type="submit"]');
-  formStatus.textContent = "Tafadhali subiri...";
-  button.disabled = true;
+  if (formStatus) formStatus.textContent = "Tafadhali subiri...";
+  if (button) button.disabled = true;
   try {
-    const response = await fetch("/api/production-book-call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-      name: document.getElementById("productionName").value,
-      email: document.getElementById("productionEmail").value,
-      phone: document.getElementById("productionPhone").value,
-      service: document.getElementById("productionService").value,
-      message: document.getElementById("productionMessage").value
-    })});
+    const response = await fetch("/api/production-book-call", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("productionName")?.value || "",
+        email: document.getElementById("productionEmail")?.value || "",
+        phone: document.getElementById("productionPhone")?.value || "",
+        service: document.getElementById("productionService")?.value || "",
+        message: document.getElementById("productionMessage")?.value || ""
+      })
+    });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Imeshindikana kutuma ombi.");
-    form.reset(); formStatus.textContent = "Asante! Ombi lako limepokelewa. Timu ya Lumbwa Digital itawasiliana nawe hivi karibuni.";
-  } catch (error) { formStatus.textContent = error.message || "Imeshindikana kutuma ombi. Jaribu tena."; }
-  finally { button.disabled = false; }
+    form.reset();
+    if (formStatus) formStatus.textContent = "Asante! Ombi lako limepokelewa. Timu ya Lumbwa Digital itawasiliana nawe hivi karibuni.";
+  } catch (error) {
+    if (formStatus) formStatus.textContent = error.message || "Imeshindikana kutuma ombi. Jaribu tena.";
+  } finally {
+    if (button) button.disabled = false;
+  }
 });
 
 const menuToggle = document.getElementById("menuToggleBtn");
