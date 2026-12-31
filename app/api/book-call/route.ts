@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Jaza taarifa zote kwa usahihi." }, { status: 400 });
     }
     // Package selections are service requests, not Book a Call.
-    const isPackage = /^(Starter|Growth|Scale AI)\\s*\\(TZS\\s*[\\d,]+\\)$/i.test(service);
+    const isPackage = /^(Starter|Growth|Scale AI)\s*\(TZS\s*[\d,]+\)$/i.test(service);
     if (isPackage) {
       await db.query("ALTER TABLE customer_service_requests ALTER COLUMN customer_id DROP NOT NULL, ADD COLUMN IF NOT EXISTS guest_name VARCHAR(120), ADD COLUMN IF NOT EXISTS guest_email VARCHAR(254), ADD COLUMN IF NOT EXISTS guest_phone VARCHAR(40), ADD COLUMN IF NOT EXISTS request_admin_sms_status VARCHAR(24), ADD COLUMN IF NOT EXISTS request_admin_sms_response JSONB, ADD COLUMN IF NOT EXISTS request_customer_sms_status VARCHAR(24), ADD COLUMN IF NOT EXISTS request_customer_sms_response JSONB");
       const savedPackage = await db.query("INSERT INTO customer_service_requests (customer_id,service,details,budget,guest_name,guest_email,guest_phone) VALUES (NULL,$1,$2,NULL,$3,$4,$5) RETURNING id,created_at", [service,message,name,email,phone]);
