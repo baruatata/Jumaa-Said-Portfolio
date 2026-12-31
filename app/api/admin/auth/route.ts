@@ -29,7 +29,7 @@ async function isLoginBlocked(keys: string[]) {
     "SELECT 1 FROM admin_login_attempt_limits WHERE fingerprint = ANY($1::char(64)[]) AND blocked_until > NOW() LIMIT 1",
     [keys]
   );
-  return result.rowCount > 0;
+  return result.rows.length > 0;
 }
 
 async function recordFailedLogin(keys: string[]) {
