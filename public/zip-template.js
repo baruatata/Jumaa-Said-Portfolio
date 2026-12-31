@@ -189,7 +189,7 @@ function renderManagedContent(items) {
     const heading = document.querySelector(".hero-title");
     const subtitle = document.querySelector(".hero-subtitle");
     const heroImage = document.querySelector(".hero-avatar-circle img");
-    if (home.title && heading) heading.textContent = home.title;
+    if (home.title && heading && home.title.trim().toLowerCase() !== 'home') heading.textContent = home.title;
     if (home.body && subtitle) subtitle.textContent = home.body;
     if (home.image_url && heroImage) heroImage.src = home.image_url;
     const footerImage = document.querySelector('.black-cta-img img');
