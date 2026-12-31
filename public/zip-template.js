@@ -289,7 +289,7 @@ function renderAnnouncements(items) {
     eyebrow.className = "announcement-eyebrow";
     eyebrow.textContent = item.category || "LUMBWA DIGITAL";
     const body = document.createElement("p");
-    body.textContent = item.body || "Taarifa kutoka Lumbwa Digital.";
+    body.textContent = item.body || "";
     copy.append(eyebrow, body);
 
     imageButton.addEventListener("click", () => openAnnouncementImage(img.src, img.alt));
