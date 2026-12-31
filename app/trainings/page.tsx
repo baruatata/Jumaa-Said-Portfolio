@@ -46,10 +46,6 @@ export default function Trainings() {
   const [logged, setLogged] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [emailCourse, setEmailCourse] = useState<Course | null>(null);
-  const [deliveryEmail, setDeliveryEmail] = useState("");
-  const [emailMessage, setEmailMessage] = useState("");
-  const [emailBusy, setEmailBusy] = useState(false);
 
   async function load() {
     setLoading(true); setLoadError("");
@@ -158,7 +154,7 @@ export default function Trainings() {
                 </div>
                 {isExpanded && unlocked && <div className="training-open-content">
                   {course.content_type === "video" ? (isMuxStream(course.video_url) ? <video className="training-video" src={course.video_url} controls playsInline preload="metadata" /> : <iframe className="training-video" src={videoEmbed(course.video_url)} title={course.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />) :
-                    course.content_type === "pdf" ? <div className="training-pdf-reader"><div className="training-article-content"><strong>{course.pdf_file_name || course.title}</strong><p>PDF itatumwa moja kwa moja kwenye barua pepe yako. Haitafunguka ndani ya tovuti.</p><button type="button" className="training-action" onClick={() => { setEmailCourse(course); setDeliveryEmail(""); setEmailMessage(""); }}>Tuma PDF kwa barua pepe</button></div></div> :
+                    course.content_type === "pdf" ? <div className="training-pdf-reader"><iframe src={"/api/trainings/" + encodeURIComponent(course.id) + "/pdf"} title={course.pdf_file_name || course.title} loading="lazy" /> <a href={"/api/trainings/" + encodeURIComponent(course.id) + "/pdf"} target="_blank" rel="noopener noreferrer">Fungua PDF kwenye ukurasa mpya</a></div> :
                     <div className="training-article-content">{course.body}</div>}
                 </div>}
               </div>
@@ -177,27 +173,6 @@ export default function Trainings() {
         <p className="training-payment-note">Baada ya kulipa, jaza taarifa hizi. Kozi itafunguliwa baada ya Admin kuthibitisha malipo.</p>
         {(["transaction_id", "payer_name", "payer_phone"] as const).map(key => <label key={key} className="training-field">{key === "transaction_id" ? "Transaction ID" : key === "payer_name" ? "Jina la aliyelipa" : "Namba aliyotumia kulipa"}<input required value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} /></label>)}
         <button disabled={busy} className="training-submit">{busy ? "Inatuma..." : "Nimelipa · Tuma uthibitisho"}</button>
-      </form>
-    </div>}
-    {emailCourse && <div className="training-modal" role="dialog" aria-modal="true" aria-labelledby="trainingEmailTitle" onClick={e => { if (e.target === e.currentTarget && !emailBusy) setEmailCourse(null); }}>
-      <form className="training-form" onSubmit={async e => {
-        e.preventDefault(); if (!emailCourse || emailBusy) return;
-        setEmailBusy(true); setEmailMessage("");
-        try {
-          const response = await fetch("/api/trainings/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ course_id: emailCourse.id, email: deliveryEmail }) });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Imeshindikana kutuma PDF.");
-          setEmailMessage("PDF imetumwa kwenye " + deliveryEmail + ". Tafadhali angalia Inbox na Spam/Junk.");
-        } catch (error: any) { setEmailMessage(error.message || "Imeshindikana kutuma PDF. Jaribu tena."); }
-        finally { setEmailBusy(false); }
-      }}>
-        <button type="button" className="training-close" aria-label="Funga" disabled={emailBusy} onClick={() => setEmailCourse(null)}>×</button>
-        <span className="training-type">LUMBWA DIGITAL · UTUMAJI WA PDF</span>
-        <h2 id="trainingEmailTitle">Pokea PDF kwa barua pepe</h2>
-        <p>{emailCourse.title}</p>
-        <label className="training-field">Barua pepe yako<input type="email" required maxLength={254} autoComplete="email" placeholder="mfano@gmail.com" value={deliveryEmail} onChange={e => setDeliveryEmail(e.target.value)} /></label>
-        {emailMessage && <p className="training-status" role="status">{emailMessage}</p>}
-        <button disabled={emailBusy} className="training-submit">{emailBusy ? "Inatuma PDF..." : "Tuma PDF kwenye email"}</button>
       </form>
     </div>}
     {videoSelected && <div className="training-video-modal" role="dialog" aria-modal="true" aria-label={"Somo la video: " + videoSelected.title} onClick={e => { if (e.target === e.currentTarget) closeVideo(); }}>
