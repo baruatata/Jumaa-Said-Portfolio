@@ -192,6 +192,8 @@ function renderManagedContent(items) {
     if (home.title && heading) heading.textContent = home.title;
     if (home.body && subtitle) subtitle.textContent = home.body;
     if (home.image_url && heroImage) heroImage.src = home.image_url;
+    const footerImage = document.querySelector('.black-cta-img img');
+    if (home.image_url && footerImage) footerImage.src = home.image_url;
   }
   const about = bySection.about;
   if (about) {
