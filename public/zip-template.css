@@ -800,3 +800,25 @@ body.menu-overlay-open>footer{
 .announcement-lightbox-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;width:46px;height:46px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-size:30px;line-height:1;cursor:pointer}
 body.announcement-lightbox-open{overflow:hidden!important}
 @media(max-width:680px){.announcement-image-lightbox{padding:12px}.announcement-image-lightbox>img{max-width:96vw;max-height:84dvh}}
+
+
+/* Requested mobile and footer refinements. */
+@media(max-width:680px){
+  .modal-backdrop{padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)!important;overflow-y:auto!important;align-items:center!important}
+  .modal-box{width:100%!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding:18px 16px!important;border-radius:22px!important}
+  .modal-box h3{font-size:1.25rem!important;margin:4px 0 9px!important}
+  #contactForm{gap:7px!important}
+  #contactForm label{gap:3px!important;font-size:.78rem!important}
+  #contactForm input,#contactForm select,#contactForm textarea{min-height:38px!important;padding:8px 11px!important;border-radius:11px!important;font-size:16px!important}
+  #contactForm textarea{height:68px!important;min-height:68px!important;resize:vertical}
+  #contactForm .full-btn{min-height:42px!important;padding-top:5px!important;padding-bottom:5px!important}
+  .modal-close{top:12px!important;right:12px!important}
+}
+/* The black account shortcut is hidden while the red menu-close control is active. */
+body.menu-overlay-open .account-icon-link{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* Center the footer identity and give the wordmark a restrained dimensional finish. */
+.footer-inner{justify-content:center!important;text-align:center!important}
+.footer-inner>div:first-child{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.footer-inner .brand{display:inline-block;transform:perspective(520px) rotateX(12deg);transform-origin:center bottom;text-shadow:0 1px 0 #b8b8b8,0 2px 0 #999,0 3px 0 #777,0 5px 8px rgba(0,0,0,.24);filter:drop-shadow(0 5px 5px rgba(0,0,0,.16));letter-spacing:-.045em}
+.footer-inner .brand span{ text-shadow:0 1px 0 #a91d1d,0 2px 0 #851515,0 3px 0 #641010,0 5px 8px rgba(0,0,0,.24)}
+.footer-inner .footer-sub,.footer-inner .footer-copy{width:100%;text-align:center}
