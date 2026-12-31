@@ -284,3 +284,16 @@ input,textarea,select{font-size:16px}
 
 /* Match the exact Preview typography across all Next.js dashboards. */
 html,body,button,input,textarea,select{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+
+
+/* Customer website package picker and reference upload */
+.customer-package-picker{display:grid;gap:10px;padding:14px;border:1px solid #dedede;border-radius:12px;background:#fafafa;min-width:0}
+.customer-package-picker>b{font-size:14px;line-height:1.4}
+.customer-package-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.customer-package-options button{display:grid;gap:6px;min-width:0;padding:12px 8px;border:1px solid #d6d6d6;border-radius:10px;background:#fff;color:#171717;text-align:left;cursor:pointer}
+.customer-package-options button span{font-size:14px;font-weight:800}
+.customer-package-options button strong{font-size:12px;overflow-wrap:anywhere}
+.customer-package-options button.active{border:2px solid #d71920;background:#fff4f4;box-shadow:0 0 0 1px #d71920}
+.customer-package-picker small,.customer-request label small{display:block;color:#666;font-size:12px;line-height:1.5}
+.customer-request input[type=file]{width:100%;max-width:100%;min-width:0;padding:10px;border:1px dashed #bbb;border-radius:9px;background:#fff;box-sizing:border-box}
+@media(max-width:560px){.customer-package-options{grid-template-columns:1fr}.customer-package-options button{grid-template-columns:1fr auto;align-items:center}.customer-package-options button strong{text-align:right}}
