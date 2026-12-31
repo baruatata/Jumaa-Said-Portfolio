@@ -20,7 +20,7 @@ export default function CustomerSessionGuard() {
     };
 
     const activity = () => {
-      if (signedOut) return;
+      signedOut = false;
       const now = Date.now();
       lastActivity = now;
       window.localStorage.setItem(ACTIVITY_KEY, String(now));
@@ -32,7 +32,9 @@ export default function CustomerSessionGuard() {
 
     const onStorage = (event: StorageEvent) => {
       if (event.key === ACTIVITY_KEY && event.newValue) {
-        lastActivity = Math.max(lastActivity, Number(event.newValue) || 0);
+        const nextActivity = Number(event.newValue) || 0;
+        if (nextActivity > lastActivity) signedOut = false;
+        lastActivity = Math.max(lastActivity, nextActivity);
       }
     };
 
