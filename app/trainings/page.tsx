@@ -69,6 +69,9 @@ export default function Trainings() {
   useEffect(() => {
     load();
     fetch("/api/customer/auth").then(r => r.json()).then(d => setLogged(!!d.authenticated)).catch(() => setLogged(false));
+    const expired = () => { setLogged(false); closeVideo(); setSelected(null); };
+    window.addEventListener("customer-session-expired", expired);
+    return () => window.removeEventListener("customer-session-expired", expired);
   }, []);
 
   function closeVideo() {
