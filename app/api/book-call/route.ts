@@ -45,6 +45,20 @@ export async function POST(req: Request) {
     if (!name || !email || !phone || !service || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Jaza taarifa zote kwa usahihi." }, { status: 400 });
     }
+    // Package selections are service requests, not Book a Call.
+    const isPackage = /^(Starter|Growth|Scale AI)\\s*\\(TZS\\s*[\\d,]+\\)$/i.test(service);
+    if (isPackage) {
+      await db.query("ALTER TABLE customer_service_requests ALTER COLUMN customer_id DROP NOT NULL, ADD COLUMN IF NOT EXISTS guest_name VARCHAR(120), ADD COLUMN IF NOT EXISTS guest_email VARCHAR(254), ADD COLUMN IF NOT EXISTS guest_phone VARCHAR(40), ADD COLUMN IF NOT EXISTS request_admin_sms_status VARCHAR(24), ADD COLUMN IF NOT EXISTS request_admin_sms_response JSONB, ADD COLUMN IF NOT EXISTS request_customer_sms_status VARCHAR(24), ADD COLUMN IF NOT EXISTS request_customer_sms_response JSONB");
+      const savedPackage = await db.query("INSERT INTO customer_service_requests (customer_id,service,details,budget,guest_name,guest_email,guest_phone) VALUES (NULL,$1,$2,NULL,$3,$4,$5) RETURNING id,created_at", [service,message,name,email,phone]);
+      const adminMessage = "LUMBWA DIGITAL: Ombi jipya la kifurushi/huduma. Mteja: " + name + " | Simu: " + phone + " | Email: " + email + " | Kifurushi: " + service + " | Maelezo: " + message.slice(0,180);
+      const customerMessage = "LUMBWA DIGITAL: Habari " + name + ", tumepokea ombi lako la kifurushi " + service + ". Timu yetu itawasiliana nawe hivi karibuni. Asante."; 
+      let adminSms = { status: "not_configured", response: null as unknown };
+      let customerSms = { status: "not_configured", response: null as unknown };
+      try { adminSms = await sendEhubSms(process.env.BOOKING_NOTIFICATION_PHONE, adminMessage); } catch (error) { adminSms = { status: "failed", response: { error: error instanceof Error ? error.message : "SMS request failed" } }; }
+      try { customerSms = await sendEhubSms(phone, customerMessage); } catch (error) { customerSms = { status: "failed", response: { error: error instanceof Error ? error.message : "SMS request failed" } }; }
+      await db.query("UPDATE customer_service_requests SET request_admin_sms_status=$1,request_admin_sms_response=$2,request_customer_sms_status=$3,request_customer_sms_response=$4 WHERE id=$5", [adminSms.status,JSON.stringify(adminSms.response),customerSms.status,JSON.stringify(customerSms.response),savedPackage.rows[0].id]);
+      return NextResponse.json({ ok:true,id:savedPackage.rows[0].id,requestType:"service",smsStatus:adminSms.status,customerSmsStatus:customerSms.status }, { status:201,headers:{"Cache-Control":"no-store"} });
+    }
     await db.query(`
       CREATE TABLE IF NOT EXISTS book_call_requests (
         id BIGSERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL, email VARCHAR(254) NOT NULL,
