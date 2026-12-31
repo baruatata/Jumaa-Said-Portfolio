@@ -4,6 +4,17 @@ import { db } from "@/lib/master-db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// This endpoint is intentionally public only for website images.
+// Customer deliverables share the media_assets table but must be fetched
+// through /api/customer/deliveries/[id], which verifies ownership.
+const publicImageTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+];
+
 export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
@@ -12,16 +23,26 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
 
   try {
     const { rows } = await db.query(
-      "SELECT mime_type, data_base64 FROM media_assets WHERE id=$1 LIMIT 1",
-      [id]
+      `SELECT m.mime_type, m.data_base64
+       FROM media_assets m
+       WHERE m.id = $1
+         AND m.mime_type = ANY($2::text[])
+         AND NOT EXISTS (
+           SELECT 1
+           FROM customer_service_requests r
+           WHERE r.delivery_file_id = m.id
+         )
+       LIMIT 1`,
+      [id, publicImageTypes]
     );
     if (!rows[0]) return new NextResponse("Not found", { status: 404 });
 
     return new NextResponse(Buffer.from(rows[0].data_base64, "base64"), {
       headers: {
         "Content-Type": rows[0].mime_type,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "inline",
       },
     });
   } catch (error) {
