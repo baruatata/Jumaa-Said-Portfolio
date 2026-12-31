@@ -73,8 +73,12 @@ export async function POST(req: Request) {
       smsStatus = "failed"; smsResponse = { error: error instanceof Error ? error.message : "SMS request failed" };
     }
     try {
+      const isPackage = /^(Starter|Growth|Scale AI)\s*\(TZS\s*[\d,]+\)$/i.test(service);
+      const confirmation = isPackage
+        ? `tumepokea ombi lako la kifurushi ${service}`
+        : `tumepokea ombi lako la huduma ya ${service}`;
       const sms = await sendEhubSms(phone,
-        `LUMBWA DIGITAL: Habari ${name}, tumepokea ombi lako la mazungumzo kuhusu ${service}. Tutawasiliana nawe hivi karibuni. Asante.`);
+        `LUMBWA DIGITAL: Habari ${name}, ${confirmation}. Tutawasiliana nawe hivi karibuni. Asante.`);
       customerSmsStatus = sms.status; customerSmsResponse = sms.response;
     } catch (error) {
       console.error("[book-call] Customer eHub SMS error:", error);
