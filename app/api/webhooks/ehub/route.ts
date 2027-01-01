@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Event mismatch." }, { status: 400 });
   }
   const event = String(headerEvent || payloadEvent || "");
-  if (!["webhook.test", "sms.delivered", "sms.failed"].includes(event)) return NextResponse.json({ error: "Unsupported webhook event." }, { status: 400 });
+  if (!event || event.length > 64) return NextResponse.json({ error: "Invalid webhook event." }, { status: 400 });
   if (event === "webhook.test") {
     return NextResponse.json({ received: true, event: "webhook.test" });
   }
