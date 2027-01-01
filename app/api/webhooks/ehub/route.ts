@@ -20,6 +20,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Webhook is not configured." }, { status: 503 });
   }
 
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return NextResponse.json({ error: "Webhook content type must be JSON." }, { status: 415 });
+  }
+
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > 64 * 1024) return NextResponse.json({ error: "Webhook payload too large." }, { status: 413 });
   let rawBody = "";
@@ -60,12 +65,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Event mismatch." }, { status: 400 });
   }
   const event = String(headerEvent || payloadEvent || "");
-  if (!event || event.length > 64) return NextResponse.json({ error: "Invalid webhook event." }, { status: 400 });
+  const allowedEvents = new Set(["webhook.test", "sms.delivered", "sms.failed"]);
+  if (!allowedEvents.has(event)) {
+    console.warn("[ehub-webhook] Rejected unsupported event", { event: event.slice(0, 64) });
+    return NextResponse.json({ error: "Unsupported webhook event." }, { status: 400 });
+  }
   if (event === "webhook.test") {
     return NextResponse.json({ received: true, event: "webhook.test" });
   }
 
-  const messageId = String(payload.message_id || "").trim();
+  const messageId = typeof payload.message_id === "string" ? payload.message_id.trim() : "";
   if (!messageId || messageId.length > 128) {
     console.warn("[ehub-webhook] Signed event missing message_id", { event });
     return NextResponse.json({ error: "Missing message_id." }, { status: 400 });
