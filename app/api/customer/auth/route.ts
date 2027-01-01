@@ -8,6 +8,27 @@ const scrypt=promisify(scryptCallback);
 async function hash(password:string){const salt=randomBytes(16).toString("hex");const key=await scrypt(password,salt,64) as Buffer;return salt+":"+key.toString("hex")}
 async function verify(password:string,stored:string){const [salt,key]=stored.split(":");if(!salt||!key)return false;const actual=await scrypt(password,salt,64) as Buffer,expected=Buffer.from(key,"hex");return actual.length===expected.length&&timingSafeEqual(actual,expected)}
 function normalizePhone(value:unknown){const digits=String(value??"").replace(/[^0-9]/g,"");if(digits.startsWith("0")&&digits.length===10)return "255"+digits.slice(1);if(digits.startsWith("255")&&digits.length===12)return digits;if(digits.length===9)return "255"+digits;return ""}
+async function customerRateLimitKeys(req:Request,email:string){
+ const secret=process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_SESSION_SECRET;
+ if(!secret)throw new Error("Customer session secret is not configured.");
+ const ip=req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||req.headers.get("x-real-ip")||"unknown";
+ const digest=(value:string)=>createHmac("sha256",secret).update(value).digest("hex");
+ return [digest("customer-ip:"+ip),digest("customer-email:"+email.trim().toLowerCase())];
+}
+async function ensureCustomerRateLimitTable(){
+ await db.query("CREATE TABLE IF NOT EXISTS customer_login_attempt_limits(fingerprint CHAR(64) PRIMARY KEY,attempts INTEGER NOT NULL DEFAULT 0,window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),blocked_until TIMESTAMPTZ)");
+}
+async function customerLoginBlocked(keys:string[]){
+ await ensureCustomerRateLimitTable();
+ const result=await db.query("SELECT 1 FROM customer_login_attempt_limits WHERE fingerprint=ANY($1::char(64)[]) AND blocked_until>NOW() LIMIT 1",[keys]);
+ return result.rows.length>0;
+}
+async function recordCustomerLoginFailure(keys:string[]){
+ await db.query("INSERT INTO customer_login_attempt_limits(fingerprint,attempts,window_started_at) SELECT value,1,NOW() FROM unnest($1::char(64)[]) AS value ON CONFLICT(fingerprint) DO UPDATE SET attempts=CASE WHEN customer_login_attempt_limits.window_started_at<NOW()-INTERVAL '15 minutes' THEN 1 ELSE customer_login_attempt_limits.attempts+1 END,window_started_at=CASE WHEN customer_login_attempt_limits.window_started_at<NOW()-INTERVAL '15 minutes' THEN NOW() ELSE customer_login_attempt_limits.window_started_at END,blocked_until=CASE WHEN (CASE WHEN customer_login_attempt_limits.window_started_at<NOW()-INTERVAL '15 minutes' THEN 1 ELSE customer_login_attempt_limits.attempts+1 END)>=5 THEN NOW()+INTERVAL '15 minutes' ELSE NULL END",[keys]);
+}
+async function clearCustomerLoginFailures(keys:string[]){
+ await db.query("DELETE FROM customer_login_attempt_limits WHERE fingerprint=ANY($1::char(64)[])",[keys]);
+}
 function otpSecret(){return process.env.CUSTOMER_OTP_SECRET||process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_SESSION_SECRET||""}
 function otpDigest(code:string){return createHmac("sha256",otpSecret()).update(code).digest("hex")}
 async function ensureOtpTable(){await db.query(`CREATE TABLE IF NOT EXISTS customer_registration_otps(email VARCHAR(254) PRIMARY KEY,phone VARCHAR(20) NOT NULL,name VARCHAR(120) NOT NULL,password_hash TEXT NOT NULL,otp_hash VARCHAR(64) NOT NULL,expires_at TIMESTAMPTZ NOT NULL,last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),attempts INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);await db.query("CREATE INDEX IF NOT EXISTS customer_registration_otps_phone_idx ON customer_registration_otps(phone)")}
@@ -62,9 +83,16 @@ export async function POST(req:Request){
    return NextResponse.json({customer},{status:201});
   }
   if(action==="register")return NextResponse.json({error:"Usajili mpya unahitaji uthibitisho wa OTP kwa SMS."},{status:400});
+  let loginKeys:string[];
+  try{loginKeys=await customerRateLimitKeys(req,email);if(await customerLoginBlocked(loginKeys))return NextResponse.json({error:"Majaribio mengi ya kuingia. Subiri dakika 15 kisha ujaribu tena."},{status:429})}
+  catch(error){console.error("[customer-auth] Rate limiter unavailable:",error);return NextResponse.json({error:"Uthibitisho wa usalama haupatikani kwa sasa. Jaribu tena baadaye."},{status:503})}
   const {rows}=await db.query("SELECT id,name,email,phone,password_hash FROM customers WHERE email=$1",[email]);
-  if(!rows[0]||!(await verify(password,rows[0].password_hash)))return NextResponse.json({error:"Barua pepe au nenosiri si sahihi."},{status:401});
-  await createCustomerSession(rows[0].id,rows[0].email);const {password_hash,...customer}=rows[0];return NextResponse.json({customer});
+  if(!rows[0]||!(await verify(password,rows[0].password_hash))){
+   try{await recordCustomerLoginFailure(loginKeys)}catch(error){console.error("[customer-auth] Failed to record login attempt:",error);return NextResponse.json({error:"Uthibitisho wa usalama haupatikani kwa sasa. Jaribu tena baadaye."},{status:503})}
+   return NextResponse.json({error:"Barua pepe au nenosiri si sahihi."},{status:401});
+  }
+  try{await clearCustomerLoginFailures(loginKeys)}catch(error){console.error("[customer-auth] Failed to clear login attempts:",error)}
+  await createCustomerSession(rows[0].id,rows[0].email);const {password_hash,...customer}=rows[0];return NextResponse.json({customer},{headers:{"Cache-Control":"no-store"}});
  }catch(e:any){if(e?.code==="23505")return NextResponse.json({error:"Barua pepe au namba hii tayari imesajiliwa."},{status:409});console.error("[customer-auth] Authentication failed:",e);return NextResponse.json({error:"Imeshindikana kuhifadhi taarifa. Jaribu tena."},{status:500})}
 }
 export async function DELETE(){await clearCustomerSession();return NextResponse.json({ok:true})}
