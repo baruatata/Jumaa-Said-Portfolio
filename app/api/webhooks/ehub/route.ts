@@ -20,7 +20,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Webhook is not configured." }, { status: 503 });
   }
 
-  const rawBody = await request.text();
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (declaredLength > 64 * 1024) return NextResponse.json({ error: "Webhook payload too large." }, { status: 413 });
+  let rawBody = "";
+  const reader = request.body?.getReader();
+  if (reader) {
+    const decoder = new TextDecoder(); let total = 0;
+    while (true) {
+      const { done, value } = await reader.read(); if (done) break;
+      total += value.byteLength;
+      if (total > 64 * 1024) { await reader.cancel(); return NextResponse.json({ error: "Webhook payload too large." }, { status: 413 }); }
+      rawBody += decoder.decode(value, { stream: true });
+    }
+    rawBody += decoder.decode();
+  }
   const signature = request.headers.get("x-ehub-signature") ?? "";
   const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
 
@@ -47,6 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Event mismatch." }, { status: 400 });
   }
   const event = String(headerEvent || payloadEvent || "");
+  if (!["webhook.test", "sms.delivered", "sms.failed"].includes(event)) return NextResponse.json({ error: "Unsupported webhook event." }, { status: 400 });
   if (event === "webhook.test") {
     return NextResponse.json({ received: true, event: "webhook.test" });
   }
