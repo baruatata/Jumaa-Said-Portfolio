@@ -114,4 +114,9 @@ export async function POST(req:Request){
   await createCustomerSession(rows[0].id,rows[0].email);const {password_hash,...customer}=rows[0];return NextResponse.json({customer},{headers:{"Cache-Control":"no-store"}});
  }catch(e:any){if(e?.code==="23505")return NextResponse.json({error:"Barua pepe au namba hii tayari imesajiliwa."},{status:409});console.error("[customer-auth] Authentication failed:",e);return NextResponse.json({error:"Imeshindikana kuhifadhi taarifa. Jaribu tena."},{status:500})}
 }
-export async function DELETE(){await clearCustomerSession();return NextResponse.json({ok:true})}
+export async function DELETE(){
+ await clearCustomerSession();
+ const response=NextResponse.json({ok:true},{headers:{"Cache-Control":"no-store, max-age=0"}});
+ response.cookies.set("lumbwa_ai_session","",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:0});
+ return response;
+}
