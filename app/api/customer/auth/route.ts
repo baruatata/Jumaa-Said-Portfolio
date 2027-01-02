@@ -32,6 +32,22 @@ async function clearCustomerLoginFailures(keys:string[]){
 function otpSecret(){return process.env.CUSTOMER_OTP_SECRET||process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_SESSION_SECRET||""}
 function otpDigest(code:string){return createHmac("sha256",otpSecret()).update(code).digest("hex")}
 async function ensureOtpTable(){await db.query(`CREATE TABLE IF NOT EXISTS customer_registration_otps(email VARCHAR(254) PRIMARY KEY,phone VARCHAR(20) NOT NULL,name VARCHAR(120) NOT NULL,password_hash TEXT NOT NULL,otp_hash VARCHAR(64) NOT NULL,expires_at TIMESTAMPTZ NOT NULL,last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),attempts INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);await db.query("CREATE INDEX IF NOT EXISTS customer_registration_otps_phone_idx ON customer_registration_otps(phone)")}
+async function enforceOtpRequestLimit(req:Request,email:string,phone:string){
+ const secret=process.env.CUSTOMER_OTP_SECRET||process.env.CUSTOMER_SESSION_SECRET||process.env.ADMIN_SESSION_SECRET||"";
+ if(!secret)throw new Error("OTP rate-limit secret is not configured.");
+ const ip=req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||req.headers.get("x-real-ip")||"unknown";
+ const digest=(value:string)=>createHmac("sha256",secret).update(value).digest("hex");
+ const keys=[digest("otp-ip:"+ip),digest("otp-email:"+email),digest("otp-phone:"+phone)];
+ await db.query("CREATE TABLE IF NOT EXISTS customer_otp_request_limits(fingerprint CHAR(64) PRIMARY KEY,attempts INTEGER NOT NULL DEFAULT 0,window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+ const result=await db.query(`INSERT INTO customer_otp_request_limits(fingerprint,attempts,window_started_at)
+ SELECT value,1,NOW() FROM unnest($1::char(64)[]) AS value
+ ON CONFLICT(fingerprint) DO UPDATE SET
+ attempts=CASE WHEN customer_otp_request_limits.window_started_at<NOW()-INTERVAL '1 hour' THEN 1 ELSE customer_otp_request_limits.attempts+1 END,
+ window_started_at=CASE WHEN customer_otp_request_limits.window_started_at<NOW()-INTERVAL '1 hour' THEN NOW() ELSE customer_otp_request_limits.window_started_at END
+ RETURNING attempts`,[keys]);
+ return result.rows.some((row:any)=>Number(row.attempts)>5);
+}
+
 async function sendRegistrationOtp(to:string,code:string){const apiKey=process.env.EHUB_SMS_API_KEY,secret=process.env.EHUB_SMS_API_SECRET,senderId=process.env.EHUB_SMS_SENDER_ID;if(!apiKey||!secret||!senderId)return {status:"not_configured"};const path="/api/v1/sms/send",message="LUMBWA DIGITAL: OTP yako ya kuthibitisha usajili ni "+code+". Itatumika ndani ya dakika 5. Usiishirikishe na mtu yeyote.",body=JSON.stringify({to,message,sender_id:senderId}),timestamp=String(Math.floor(Date.now()/1000)),payload=[timestamp,"POST",path,body].join("\n"),signature=createHmac("sha256",secret).update(payload).digest("hex");const response=await fetch("https://sms.ehub.co.tz"+path,{method:"POST",headers:{Authorization:"Bearer "+apiKey,"X-Timestamp":timestamp,"X-Signature":signature,"Content-Type":"application/json"},body,cache:"no-store",signal:AbortSignal.timeout(12000)});const data=await response.json().catch(()=>({}));return {status:response.ok&&data?.success?"sent":"failed"}}
 export async function GET(){const customer=await getCustomer();return NextResponse.json({authenticated:!!customer,customer},{headers:{"Cache-Control":"no-store"}})}
 export async function POST(req:Request){
@@ -43,6 +59,9 @@ export async function POST(req:Request){
    if(name.length<2)return NextResponse.json({error:"Weka jina lako kamili."},{status:400});
    if(!phone)return NextResponse.json({error:"Weka namba sahihi ya simu ya Tanzania, mfano 07XXXXXXXX au +2557XXXXXXXX."},{status:400});
    if(!otpSecret())return NextResponse.json({error:"Uthibitisho wa OTP haujaandaliwa kwenye mfumo."},{status:503});
+   let otpLimited=false;
+   try{otpLimited=await enforceOtpRequestLimit(req,email,phone)}catch(error){console.error("[customer-auth] OTP rate limiter unavailable:",error);return NextResponse.json({error:"Uthibitisho wa usalama haupatikani kwa sasa. Jaribu tena baadaye."},{status:503})}
+   if(otpLimited)return NextResponse.json({error:"Umefikia kikomo cha maombi ya OTP. Subiri saa moja kisha ujaribu tena."},{status:429});
    await ensureOtpTable();
    const existing=await db.query("SELECT id,email,phone FROM customers WHERE lower(email)=lower($1) OR phone=$2 LIMIT 1",[email,phone]);
    if(existing.rows[0])return NextResponse.json({error:existing.rows[0].email?.toLowerCase()===email?"Barua pepe hii tayari imesajiliwa. Ingia badala yake.":"Namba hii ya simu tayari imetumika kwenye akaunti nyingine."},{status:409});
