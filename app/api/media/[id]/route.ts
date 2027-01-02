@@ -27,6 +27,7 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
        FROM media_assets m
        WHERE m.id = $1
          AND m.mime_type = ANY($2::text[])
+         AND COALESCE(m.alt_text, '') NOT LIKE 'Reference ya ombi la huduma%'
          AND NOT EXISTS (
            SELECT 1
            FROM customer_service_requests r
