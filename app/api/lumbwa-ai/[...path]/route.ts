@@ -6,6 +6,7 @@ const routes: Record<string, { path: string; methods: string[] }> = {
   "auth/otp/send": { path: "/api/auth/otp/send", methods: ["POST"] },
   "auth/otp/verify": { path: "/api/auth/otp/verify", methods: ["POST"] },
   "sso/issue": { path: "/api/sso/issue", methods: ["POST"] },
+  "auth/logout": { path: "/api/auth/logout", methods: ["POST"] },
   "session": { path: "/api/session", methods: ["GET"] },
   "ai/chat": { path: "/api/ai/chat", methods: ["POST"] },
   "conversations": { path: "/api/conversations", methods: ["GET", "DELETE"] },
