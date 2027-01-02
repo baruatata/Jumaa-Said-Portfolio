@@ -42,7 +42,7 @@ export async function POST(req: Request) {
 
     const { rows } = await db.query(
       "INSERT INTO media_assets(file_name,mime_type,data_base64,alt_text) VALUES($1,$2,$3,$4) RETURNING id",
-      [file.name.replace(/[\\/\\r\\n]/g, "_").slice(0, 255), file.type, bytes.toString("base64"), String(form.get("alt") || "").slice(0, 300)]
+      [file.name.replace(/[\/\\\r\n]/g, "_").slice(0, 255), file.type, bytes.toString("base64"), String(form.get("alt") || "").slice(0, 300)]
     );
 
     return NextResponse.json({ url: "/api/media/" + rows[0].id, id: rows[0].id }, { status: 201 });
