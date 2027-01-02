@@ -34,6 +34,22 @@ async function sendEhubSms(toValue: unknown, message: string) {
   return { status: response.ok && data?.success ? "sent" : "failed", response: data };
 }
 
+async function enforceBookCallRateLimit(req:Request,phone:string,email:string){
+  const secret=process.env.ADMIN_SESSION_SECRET;
+  if(!secret)throw new Error("Rate-limit secret is not configured.");
+  const ip=req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||req.headers.get("x-real-ip")||"unknown";
+  const digest=(value:string)=>createHmac("sha256",secret).update(value).digest("hex");
+  const keys=[digest("book-call-ip:"+ip),digest("book-call-phone:"+phone),digest("book-call-email:"+email.toLowerCase())];
+  await db.query("CREATE TABLE IF NOT EXISTS public_request_rate_limits(fingerprint CHAR(64) PRIMARY KEY,attempts INTEGER NOT NULL DEFAULT 0,window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+  const result=await db.query(`INSERT INTO public_request_rate_limits(fingerprint,attempts,window_started_at)
+    SELECT value,1,NOW() FROM unnest($1::char(64)[]) AS value
+    ON CONFLICT(fingerprint) DO UPDATE SET
+      attempts=CASE WHEN public_request_rate_limits.window_started_at<NOW()-INTERVAL '15 minutes' THEN 1 ELSE public_request_rate_limits.attempts+1 END,
+      window_started_at=CASE WHEN public_request_rate_limits.window_started_at<NOW()-INTERVAL '15 minutes' THEN NOW() ELSE public_request_rate_limits.window_started_at END
+    RETURNING attempts`,[keys]);
+  return result.rows.some((row:any)=>Number(row.attempts)>5);
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -45,6 +61,10 @@ export async function POST(req: Request) {
     if (!name || !email || !phone || !service || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Jaza taarifa zote kwa usahihi." }, { status: 400 });
     }
+    let limited=false;
+    try{limited=await enforceBookCallRateLimit(req,normalizePhone(phone)||phone,email)}
+    catch(error){console.error("[book-call] Rate limiter unavailable:",error);return NextResponse.json({error:"Uthibitisho wa usalama haupatikani kwa sasa. Jaribu tena baadaye."},{status:503})}
+    if(limited)return NextResponse.json({error:"Maombi mengi yametumwa. Subiri dakika 15 kisha ujaribu tena."},{status:429});
     // Package selections are service requests, not Book a Call.
     const isPackage = /^(Starter|Growth|Scale AI)\s*\(TZS\s*[\d,]+\)$/i.test(service);
     if (isPackage) {
