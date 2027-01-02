@@ -113,6 +113,14 @@ export async function POST(req: Request) {
     let referenceMime: string | null = null;
     if (reference instanceof File && reference.size > 0) {
       const bytes = Buffer.from(await reference.arrayBuffer());
+      const validSignature =
+        (reference.type === "image/jpeg" && bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) ||
+        (reference.type === "image/png" && bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) ||
+        (reference.type === "image/webp" && bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") ||
+        (reference.type === "application/pdf" && bytes.subarray(0, 5).toString("ascii") === "%PDF-");
+      if (!validSignature) {
+        return NextResponse.json({ error: "Maudhui ya faili hayaendani na aina yake. Pakia faili halisi la JPG, PNG, WEBP au PDF." }, { status: 400 });
+      }
       const saved = await db.query(
         "INSERT INTO media_assets(file_name,mime_type,data_base64,alt_text) VALUES($1,$2,$3,$4) RETURNING id",
         [reference.name.slice(0,255), reference.type, bytes.toString("base64"), "Reference ya ombi la huduma kutoka " + customer.name]
