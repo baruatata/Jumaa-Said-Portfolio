@@ -17,13 +17,13 @@ export async function GET() {
 
   const timestamp = String(Date.now());
   const signature = createHmac("sha256", secret)
-    .update(timestamp + "." + adminEmail + ".workforce-overview")
+    .update(timestamp + ":" + adminEmail + ":workforce-overview")
     .digest("base64url");
 
   try {
     const upstream = await fetch(base + "/api/internal/workforce/overview", {
       method: "GET",
-      headers: { "x-lumbwa-workforce-auth": timestamp + "." + adminEmail + "." + signature },
+      headers: { "x-lumbwa-workforce-auth": timestamp + ":" + adminEmail + ":" + signature },
       cache: "no-store",
       signal: AbortSignal.timeout(12_000),
     });
