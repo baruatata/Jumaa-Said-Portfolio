@@ -25,6 +25,15 @@
   launcher.addEventListener('click',function(){panel.classList.contains('ld-open')?shut():open();});
   close.addEventListener('click',shut);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('ld-open'))shut();});
+  function readableError(value,fallback){
+    if(typeof value==='string'&&value.trim())return value;
+    if(value&&typeof value==='object'){
+      if(typeof value.message==='string'&&value.message.trim())return value.message;
+      if(typeof value.error==='string'&&value.error.trim())return value.error;
+      if(typeof value.detail==='string'&&value.detail.trim())return value.detail;
+    }
+    return fallback;
+  }
   async function submit(text){
     text=(text||input.value).trim();if(!text||busy)return;
     busy=true;send.disabled=true;send.textContent='…';status.textContent='';
@@ -32,12 +41,12 @@
     var typing=addMessage('assistant','Lumbwa AI inafikiri…');
     try{
       var response=await fetch('/api/lumbwa/public-chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({message:text,history:history.slice(-8)})});
-      var data=await response.json();
+      var raw=await response.text();var data;try{data=JSON.parse(raw);}catch(_){data={ok:false,error:'Msaidizi amepata hitilafu ya muda. Tafadhali jaribu tena.'};}
       typing.remove();
-      if(!response.ok||!data.ok||typeof data.message!=='string')throw new Error(data.error||'Imeshindikana kupata jibu. Jaribu tena.');
+      if(!response.ok||!data.ok||typeof data.message!=='string')throw new Error(readableError(data&&data.error,'Imeshindikana kupata jibu. Tafadhali jaribu tena.'));
       history.push({role:'user',content:text},{role:'assistant',content:data.message});history=history.slice(-8);
       addMessage('assistant',data.message);
-    }catch(error){typing.remove();status.textContent=error&&error.message?error.message:'Msaidizi hapatikani kwa sasa.';input.value=text;}
+    }catch(error){typing.remove();status.textContent=readableError(error&&error.message,'Msaidizi hapatikani kwa sasa.');input.value=text;}
     finally{busy=false;send.disabled=false;send.textContent='Tuma';input.focus();}
   }
   form.addEventListener('submit',function(e){e.preventDefault();submit();});
