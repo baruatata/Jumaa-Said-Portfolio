@@ -670,7 +670,7 @@ footer{background:#0a0a0a!important;border-color:#222!important}
     }
     @media(prefers-reduced-motion:reduce){.approach-portrait::before{animation:none!important}}
   </style>
-</head>
+  <link rel="stylesheet" href="/lumbwa-ai-widget.css" />\n</head>
 <body id="top" class="min-h-screen flex flex-col">
 
   <div id="contactModal" class="fixed inset-0 z-[3000] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" aria-hidden="true">
@@ -2180,5 +2180,5 @@ footer{background:#0a0a0a!important;border-color:#222!important}
     })();
   </script>
 <script id="lumbwa-testimonials-controls">(function(){var t=document.getElementById('testimonialsTrack'),c=document.getElementById('testimonialCounter'),p=document.getElementById('testimonialPrev'),n=document.getElementById('testimonialNext');if(!t||!c||!p||!n)return;var a=[].slice.call(t.querySelectorAll('.testimonial-card')),i=0;function go(x){i=(x+a.length)%a.length;var e=a[i];t.scrollTo({left:e.offsetLeft-t.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});c.textContent=String(i+1).padStart(2,'0')+' / '+String(a.length).padStart(2,'0')}p.addEventListener('click',function(){go(i-1)});n.addEventListener('click',function(){go(i+1)});var timer;function stop(){if(timer)clearInterval(timer);timer=null}function start(){stop();if(a.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go(i+1)},6500)}t.addEventListener('mouseenter',stop);t.addEventListener('mouseleave',start);t.addEventListener('focusin',stop);t.addEventListener('focusout',start);t.addEventListener('touchstart',stop,{passive:true});t.addEventListener('touchend',start,{passive:true});start()})();</script>
-</body>
+  <script src="/lumbwa-ai-widget.js" defer></script>\n</body>
 </html>
