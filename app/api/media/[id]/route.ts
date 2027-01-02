@@ -31,6 +31,7 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
            SELECT 1
            FROM customer_service_requests r
            WHERE r.delivery_file_id = m.id
+              OR r.reference_file_id = m.id
          )
        LIMIT 1`,
       [id, publicImageTypes]
