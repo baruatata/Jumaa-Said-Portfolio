@@ -33,9 +33,9 @@ export async function GET() {
       });
       return response;
     }
-    const secret = process.env.LUMBWA_AI_SESSION_SECRET;
+    const secret = process.env.MASTER_AI_COOKIE_SECRET;
     if (!secret || secret.length < 32) {
-      return NextResponse.json({ error: "Mipangilio ya AI haijakamilika." }, { status: 503 });
+      return NextResponse.json({ error: "Mipangilio salama ya kuunganisha AI haijakamilika." }, { status: 503 });
     }
     // Match the AI app's timed-session parser; never issue permanent SSO cookies.
     const maxAge = 60 * 60 * 24 * 30;
